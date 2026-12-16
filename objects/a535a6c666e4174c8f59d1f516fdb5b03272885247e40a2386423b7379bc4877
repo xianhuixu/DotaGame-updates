@@ -1,0 +1,170 @@
+/* Shared theatre for the local sign-in and the hall. Leave the central action unobstructed. */
+#arenaShell .allstar {
+  --rim:#dfbd79;--ink:#060e17;--pale:#fff1d0;
+  --left:max(3.2vw,calc(env(safe-area-inset-left,0px) + 10px));
+  --right:max(3.2vw,calc(env(safe-area-inset-right,0px) + 10px));
+  --safe:env(safe-area-inset-bottom,0px);
+  --head:max(43px,min(13.8vh,8.8vw));--dock:max(60px,min(17.8vh,11.8vw));
+  --brand:min(34vw,62vh);--center:calc(var(--left) + var(--brand) * .53);
+  --serif:"Noto Serif CJK SC","Songti SC","STSong",serif;
+  position:absolute;inset:0;padding:0;margin:0;overflow:hidden;pointer-events:none;
+  background:none;color:var(--pale);font-family:var(--serif);user-select:none;-webkit-user-select:none;
+}
+#arenaShell .allstar[hidden],#arenaShell .allstar [hidden]{display:none!important}
+#arenaShell .allstar button{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5em;
+  width:auto;height:auto;min-width:0;min-height:0;margin:0;padding:0;
+  background:none;border:0;border-radius:0;box-shadow:none;color:inherit;
+  white-space:nowrap;cursor:pointer;pointer-events:auto;touch-action:manipulation;
+  font:600 clamp(12px,min(1.76vw,3.45vh),23px)/1.25 var(--serif);
+  letter-spacing:.06em;text-shadow:0 1px 4px #000;
+  transition:filter .13s,transform .16s;-webkit-tap-highlight-color:transparent;
+}
+#arenaShell .allstar button:active:not(:disabled){filter:brightness(1.6);transform:scale(.94);transition-duration:40ms}
+@media(hover:hover){#arenaShell .allstar button:hover{filter:brightness(1.25);color:#fff8de}}
+.allstar button svg,.allstar form svg{display:block;width:1.42em;height:1.42em;fill:none;stroke:var(--rim);stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#arenaShell #starStage{background:#081622;isolation:isolate}
+.starArt,.starArt img,.starShade,.starEmbers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.starArt img{opacity:0;object-fit:cover;transition:opacity 0s 1.25s}
+.starArt img.lit{opacity:1;z-index:1;transition:opacity 1.25s ease-in-out}
+.starArt{isolation:isolate}
+.starArt img.motion{animation:starDrift 12s ease-out both}
+.starShade{
+  background:linear-gradient(90deg,#030a12db,#07142293 23%,#06132017 54%,transparent 85%,#080c1226),
+    linear-gradient(0deg,#030811ed,#07101a99 17%,transparent 38%,transparent 77%,#060e1a80 89%,#040810df),
+    radial-gradient(ellipse 85% 88% at 58% 43%,transparent 43%,#01050c70);
+}
+.starEmbers{overflow:hidden}
+.starEmbers i{position:absolute;bottom:0;left:var(--x);border-radius:50%;width:var(--size);height:var(--size);background:#ffe6aa;box-shadow:0 0 4px #ff9a48,0 0 10px #ff6b15;animation:starAsh var(--life) linear infinite var(--delay)}
+@keyframes starAsh{0%{opacity:0;transform:translate3d(0,0,0)}28%{opacity:.95}60%{opacity:.58}100%{opacity:0;transform:translate3d(var(--wind),-85vh,0)}}
+@keyframes starDrift{from{transform:scale(1.015) translateX(-.5%)}to{transform:scale(1.085) translateX(1%)}}
+@keyframes starBlink{0%,32%,60%,100%{opacity:.25;transform:scale(.58)}45%{opacity:1;transform:scale(1.2)}}
+.starBrand{position:absolute;left:var(--center);top:39%;width:var(--brand);transform:translate(-50%,-50%);text-align:center;filter:drop-shadow(0 4px 9px #000a)}
+.starBrand>svg{width:100%;display:block;overflow:visible}
+.starGlint{transform-box:fill-box;transform-origin:center;animation:starBlink 5.2s ease infinite}
+.starSub{display:flex;align-items:center;justify-content:center;gap:.7em;color:#ffdf9e;font:600 min(2.35vw,4.3vh)/1.1 Georgia,serif;letter-spacing:.3em;text-shadow:0 2px 3px #170900,0 0 15px #f9a43680}
+.starSub:before,.starSub:after{content:"";height:.46em;width:18%;background:linear-gradient(90deg,#b78a4666,#ffe1a0);clip-path:polygon(0 50%,81% 35%,88% 0,100% 50%,88% 100%,81% 65%)}
+.starSub:after{transform:rotate(180deg);margin-left:-.3em}
+.starSubtitle{margin-top:1.6vh;padding-left:.47em;color:#f8ead0;font:600 min(1.68vw,3.2vh)/1.25 var(--serif);letter-spacing:.47em;text-shadow:0 1px 5px #000}
+.starReel{position:absolute;left:50%;bottom:calc(var(--dock) + var(--safe) + 1.9vh);transform:translateX(-50%);display:flex;align-items:center}
+#arenaShell .starReel button{width:clamp(29px,3.7vw,54px);height:max(38px,7vh)}
+.starReel [data-chart]:before{content:"";display:block;width:.58em;height:.58em;transform:rotate(45deg);border:1px solid #fceac3;background:#0c1723bc;box-shadow:0 1px 6px #050b12}
+.starReel [aria-pressed=true]:before{background:#ffe8a7;border-color:#ffe7a5;outline:1px solid #e5b663;outline-offset:3px;box-shadow:0 0 12px 3px #ff981e}
+#starPause svg{width:1.2em;height:1.2em;stroke:#ffe9bb;stroke-width:3;filter:drop-shadow(0 2px 2px #000)}
+#starStage.rest :is(.starArt img,.starEmbers i,.starGlint){animation-play-state:paused}
+#arenaShell .allstar header,#arenaShell .allstar footer{
+  position:absolute;left:0;right:0;padding:0 var(--right) 0 var(--left);display:flex;align-items:center;
+}
+#arenaShell .allstar header{top:0;height:calc(var(--head) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);background:linear-gradient(#070f18e8,#081422b8 67%,#07142152);gap:1.1vw}
+.allstar header:after,.allstar footer:before{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,#98744055,#ffdb8fa6 12%,#8d78564a 45%,#f3d49485 86%,#d2923a36)}
+#arenaShell .allstar header button{height:100%}
+#arenaShell .allstar header #changeAlias{gap:.82vw;max-width:20vw;justify-content:flex-start;padding-right:1.6vw}
+#changeAlias:after,.allstar nav button+button:after,#hallSettings:after{content:"";position:absolute;height:52%;width:1px;top:24%;left:0;background:linear-gradient(transparent,#e1bd7d94,transparent)}
+#changeAlias:after{left:auto;right:0}
+.starPortrait{height:73%;aspect-ratio:1;flex:none;position:relative;background:linear-gradient(135deg,#966e39,#fff3b6 40%,#78441e 70%,#f4cf7a);padding:2px;clip-path:polygon(0 15%,15% 0,87% 0,100% 13%,100% 85%,85% 100%,13% 100%,0 87%)}
+.starPortrait img{display:block;height:100%;width:100%;object-fit:cover;clip-path:inherit}
+.starProfile{text-align:left;min-width:0}
+#arenaShell #battleName{display:block;max-width:10vw;overflow:hidden;text-overflow:ellipsis;letter-spacing:.08em}
+.starProfile small{display:block;margin-top:.35em;font:normal max(9px,.7em)/1 Georgia,serif;letter-spacing:.08em;color:#e8c689}
+#changeAlias svg{width:.93em;flex:none}
+.allstar nav{height:100%;display:flex}
+#arenaShell .allstar nav button{padding:0 1.65vw}
+#arenaShell #arenaHome.allstar #hallBar3{margin:0 0 0 auto;padding:0;display:flex;align-items:center;height:100%;position:static;width:auto;transform:none;border:none;background:none;box-shadow:none}
+#arenaShell .allstar header :is(#hallBuild3,#hallNext3,#hallSettings,#hallExit){width:max(34px,3.8vw)}
+#arenaShell .allstar header #hallPlay3{font:500 clamp(11px,1.44vw,19px)/1.2 var(--serif);padding-left:.65vw;color:#f6d190}
+#arenaShell .allstar header #hallNext3{width:max(32px,3.1vw)}
+#hallNext3 svg{width:1.05em}
+#hallSettings:after{left:-.45vw}
+.starEq{height:1.25em;display:flex;align-items:center;gap:.16em}
+.starEq i{width:.14em;min-width:1px;height:38%;background:#ffda87;transform-origin:center}
+.starEq i:nth-child(2),.starEq i:nth-child(4){height:80%}
+.starEq i:nth-child(3){height:100%}
+[data-state="playing"] .starEq i{animation:starBeat 1s ease-in-out infinite alternate}
+.starEq i:nth-child(2n){animation-delay:-.6s}
+.starEq i:nth-child(3n){animation-delay:-.25s}
+@keyframes starBeat{from{transform:scaleY(.27)}to{transform:scaleY(1)}}
+#arenaShell #arenaHome.allstar article{display:flex;position:absolute;flex-direction:column;align-items:flex-start;left:var(--center);bottom:calc(var(--dock) + var(--safe) + 5vh);transform:translateX(-50%)}
+#arenaShell #arenaHome.allstar #hallTrial{color:#f7deab;gap:.6em;line-height:1;margin:0;min-height:max(32px,7vh);font-size:clamp(12px,min(1.55vw,3.2vh),22px)}
+#hallTrial:before{content:"";width:.48em;height:.48em;transform:rotate(45deg);background:#ffd692;box-shadow:0 0 8px #ffae4480}
+#hallTrial svg{height:1em;width:1em}
+#arenaShell #arenaHome.allstar #hallFaces{display:flex;padding:0;gap:1.1vw}
+#arenaShell #arenaHome.allstar #hallFaces button{
+  flex:none;width:clamp(32px,min(5.35vw,10vh),86px);aspect-ratio:1;min-height:0;min-width:0;
+  padding:2px;border-radius:50%;background:linear-gradient(155deg,#f7da9e,#644932 57%,#c9a975);box-shadow:0 2px 7px #020509;
+}
+#arenaShell #arenaHome.allstar #hallFaces button[aria-pressed=true]{background:#ffe4a1;outline:1px solid #e2aa55;outline-offset:2px;box-shadow:0 0 15px #ff972485}
+#arenaShell #arenaHome.allstar #hallFaces img{margin:0;width:100%;height:100%;object-fit:cover;border-radius:50%;border:1px solid #130f0a;background:#16273a;box-shadow:none}
+#arenaHome.allstar aside{position:absolute;right:var(--right);bottom:calc(var(--dock) + var(--safe) + 6vh);max-width:35vw;text-align:right}
+#arenaShell #arenaHome.allstar aside :is(#resumeRoom,#homeNotice){margin:0;padding:.65em 1em;position:static;background:#07131de6;color:#ffe0a5;font:clamp(12px,3vh,18px)/1.45 system-ui}
+#arenaHome.allstar #homeNotice:empty{display:none}
+#arenaShell .allstar footer{
+  bottom:0;height:calc(var(--dock) + var(--safe));padding-bottom:var(--safe);
+  background:linear-gradient(#0b1b2cce,#07121af7 77%,#05090d);box-shadow:0 -12px 32px #040a1160;
+}
+.allstar footer:before{bottom:auto;top:0}
+#arenaShell .allstar footer button{height:90%;flex:1;gap:.85vw;font:600 clamp(13px,min(1.97vw,4.3vh),32px)/1.2 var(--serif);letter-spacing:.09em}
+#arenaShell .allstar footer button:nth-child(2){flex:1.14}
+.allstar footer button:not(:first-child,:last-child):before{content:"";position:absolute;left:0;width:1px;height:55%;background:linear-gradient(transparent,#cfb17f9e,transparent)}
+.allstar footer button:not(:last-child) svg{width:1.78em;height:1.78em;stroke-width:1.45;stroke:#f1cd87;filter:drop-shadow(0 0 .4em #f9b75443)}
+#arenaShell .allstar .starStart{
+  --cut:polygon(0 50%,6% 16%,12% 10%,14% 0,86% 0,88% 10%,94% 16%,100% 50%,94% 84%,88% 90%,86% 100%,14% 100%,12% 90%,6% 84%);
+  color:#fff7da;isolation:isolate;background:linear-gradient(#fff9bf,#ad6c26 25%,#ffde80 50%,#713110 75%,#ffcd64);
+  clip-path:var(--cut);text-shadow:0 2px 3px #4d1005,0 0 10px #ffba4590;font-weight:900;
+}
+#arenaShell .allstar .starStart:before,#arenaShell .allstar .starStart:after{
+  content:"";position:absolute;inset:2px 4px;clip-path:var(--cut);pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse at 50% 0%,#ffde72,transparent 42%),
+    linear-gradient(115deg,transparent 8%,#ffb43e69 9%,transparent 13%,transparent 86%,#ffb43e69 91%,transparent 92%),
+    linear-gradient(#f79a2c,#b34013 43%,#862308 51%,#b23f0f 76%,#f79820);
+}
+#arenaShell .allstar .starStart:after{inset:7% 4%;background:linear-gradient(106deg,transparent 36%,#fff7c573,transparent 63%) -120% 0/45% 100% no-repeat;animation:starShine 6s infinite}
+@keyframes starShine{0%,68%{background-position:-120% 0}96%,100%{background-position:220% 0}}
+#arenaShell #arenaHome.allstar #soloRoom{flex:0 0 32%;height:96%;aspect-ratio:auto;margin:0 0 2vh 2vw;padding:0;font-size:clamp(19px,min(3.08vw,6.2vh),48px);gap:1vw}
+#soloRoom.starStart>*{visibility:visible}
+#soloRoom.starStart small{display:block;font:600 max(10px,.39em)/1.15 Georgia,serif;color:#ffe7a2;letter-spacing:.18em;margin-top:.38em}
+#soloRoom.starStart .starBlades{width:1.58em;height:1.58em;fill:#ffe29b;stroke:#fff5cb;stroke-width:1;filter:drop-shadow(0 2px 2px #490900)}
+#starStage.login .starBrand{top:32%}
+#enterArena{position:absolute;top:54%;left:var(--center);width:calc(var(--brand) * .94);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2.3vh;pointer-events:auto}
+#enterArena label{display:flex;align-items:center;gap:1vw;padding:0 1em;width:90%;height:max(34px,9vh);color:var(--rim);background:linear-gradient(90deg,#071520ba,#081117e6,#071520ba);border:1px solid #cd995f96}
+#battleAlias{background:none;padding:0;min-width:0;width:100%;outline:0;border:none;color:var(--pale);font:500 clamp(13px,3.5vh,24px) var(--serif)}
+#battleAlias::placeholder{color:#c9bda3}
+#arenaShell #enterArena .starStart{font-size:min(3vw,5.2vh);width:100%;height:max(42px,13vh);letter-spacing:.24em;padding-left:.24em}
+#enterArena small,.starEdition{font:clamp(10px,min(1.45vw,2.6vh),18px) system-ui;color:#e1d4be;letter-spacing:.06em;text-shadow:0 1px 4px #000}
+.starEdition{position:absolute;left:var(--left);bottom:max(4vh,var(--safe));color:var(--rim)}
+#starStage.login .starReel{bottom:max(2vh,var(--safe))}
+@media(max-aspect-ratio:3/2){
+  #arenaShell .allstar{--brand:38vw}
+  #arenaShell .allstar header{gap:.35vw}
+  #arenaShell .allstar nav button{padding:0 1vw}
+  .starSub{font-size:2.65vw}.starSubtitle{font-size:1.9vw}
+  .starBrand{top:38%}
+  #arenaShell #arenaHome.allstar article{bottom:calc(var(--dock) + var(--safe) + 7vh)}
+  #arenaShell #arenaHome.allstar #hallFaces button{width:6vw}
+  #arenaShell .allstar footer button{font-size:2.1vw}
+}
+@media(max-width:720px){
+  #arenaShell .allstar{--left:max(2.2vw,env(safe-area-inset-left));--right:max(2.2vw,env(safe-area-inset-right))}
+  #hallPlay3 span{display:none}
+  #arenaShell .allstar header #hallPlay3{width:32px;padding:0}
+  #arenaShell .allstar nav button{padding:0 1vw}
+  #arenaShell .allstar nav svg{display:none}
+  #arenaShell .allstar header #changeAlias{max-width:18vw}
+  #arenaShell #arenaHome.allstar #hallFaces{gap:1vw}
+  #arenaShell .allstar footer button{font-size:2vw}
+}
+@media(max-width:540px){
+  #arenaShell .allstar nav button{font-size:0;width:8vw}
+  #arenaShell .allstar nav button svg{display:block;width:5vw;height:5vw}
+  .starProfile small,#changeAlias svg{display:none}
+  #arenaShell .allstar footer button:not(:last-child){flex-direction:column;font-size:12px}
+  #soloRoom.starStart .starBlades{display:none}
+  .starReel{left:auto;right:var(--right);transform:none}
+}
+@media(max-height:320px){
+  #arenaShell .allstar{--brand:51vh;--dock:52px}
+  #enterArena small,.starEdition,.starSubtitle{display:none}
+  #arenaShell #arenaHome.allstar article{bottom:calc(var(--dock) + var(--safe) + 2vh)}
+}
+@media(prefers-reduced-motion:reduce){
+  #arenaShell .allstar *,#arenaShell .allstar :after{animation:none!important;transition:none!important}
+}

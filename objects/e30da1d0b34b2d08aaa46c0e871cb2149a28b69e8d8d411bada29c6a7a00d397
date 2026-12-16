@@ -19239,13 +19239,29 @@ var DotaEngineBundle = (() => {
       if (!playBtn) return;
       const label = theme === "dusk" ? "不死族" : "暗夜精灵";
       const info = level === "0" ? "▶ 开启音乐" : which === "playing" ? "Ⅱ 播放中" : which === "loading" ? "载入中" : which === "error" ? "重试播放" : "▶ 播放音乐";
-      playBtn.textContent = `${label}  ·  ${info}`;
+      const caption = playBtn.querySelector("span");
+      if (caption) caption.textContent = level === "0" ? "已静音" : which === "playing" ? label : info;
+      else playBtn.textContent = `${label}  ·  ${info}`;
       playBtn.dataset.state = which;
       playBtn.setAttribute("aria-label", `${label}，${which === "playing" ? "点击静音" : info}`);
     }
     function volume() {
-      if (song) song.volume = Number(level);
-      if (gain) gain.gain.value = Number(level);
+      const target = 2 * Number(level);
+      if (song) song.volume = gain ? 1 : Math.min(1, target);
+      if (gain) gain.gain.value = target;
+    }
+    function route(c, input) {
+      const limiter = c.createDynamicsCompressor();
+      limiter.threshold.value = -1;
+      limiter.knee.value = 0;
+      limiter.ratio.value = 20;
+      limiter.attack.value = 2e-3;
+      limiter.release.value = 0.08;
+      gain = c.createGain();
+      input.connect(gain);
+      gain.connect(limiter);
+      limiter.connect(c.destination);
+      volume();
     }
     function stop(which = "stopped") {
       serial++;
@@ -19305,12 +19321,9 @@ var DotaEngineBundle = (() => {
               return;
             }
             source = c.createBufferSource();
-            gain = c.createGain();
             source.buffer = buf;
             source.loop = true;
-            source.connect(gain);
-            gain.connect(c.destination);
-            volume();
+            route(c, source);
             source.start();
             clearTimeout(watch);
             paint("playing");
@@ -19340,20 +19353,36 @@ var DotaEngineBundle = (() => {
         a.loop = true;
         a.preload = "auto";
         a.muted = false;
+        if (window.AudioContext) {
+          try {
+            const c = ctx = new AudioContext();
+            route(c, c.createMediaElementSource(a));
+            if (c.state !== "running") c.resume().catch(fail);
+          } catch {
+            if (ctx) ctx.close().catch(() => {
+            });
+            ctx = null;
+            gain = null;
+          }
+        }
         volume();
         a.onerror = fail;
         a.onplaying = () => {
-          if (valid()) paint("playing");
+          if (valid() && (!ctx || ctx.state === "running")) paint("playing");
         };
         a.onpause = () => {
           if (valid() && phase === "playing") stop("blocked");
         };
         watch = window.setTimeout(() => {
+          if (valid() && ctx && ctx.state !== "running") {
+            stop("blocked");
+            return;
+          }
           if (valid() && (!Number.isFinite(a.currentTime) || a.currentTime < 0.05 || a.paused)) fail();
         }, 3500);
         a.src = `audio/battle/${name()}.mp3`;
         Promise.resolve(a.play()).then(() => {
-          if (valid() && !a.paused) paint("playing");
+          if (valid() && !a.paused && (!ctx || ctx.state === "running")) paint("playing");
         }, fail);
       } catch (e) {
         fail(e);
@@ -20733,6 +20762,86 @@ var DotaEngineBundle = (() => {
     };
   }
 
+  // src/view/hall-art.ts
+  function createHallArt() {
+    const stage = document.getElementById("starStage");
+    const images = Array.from(stage.querySelectorAll(".starArt img"));
+    const dots = Array.from(stage.querySelectorAll("[data-chart]"));
+    const pause = stage.querySelector("#starPause");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const files = ["dragons", "legends", "siege", "clash"];
+    let index = 0, layer = 0, timer = 0, serial = 0;
+    let active = false, paused = reduced.matches, requested = 0;
+    const embers = stage.querySelector(".starEmbers");
+    for (let i = 0; i < 18; i++) {
+      const spark = document.createElement("i");
+      spark.style.cssText = `--x:${i * 37 % 100}%;--life:${7 + i % 6}s;--delay:-${i * 1.37}s;--wind:${i % 2 ? -7 : 5}vw;--size:${1 + i % 3}px`;
+      embers.append(spark);
+    }
+    function schedule() {
+      clearTimeout(timer);
+      const rest = paused || !active || document.hidden;
+      stage.classList.toggle("rest", rest);
+      pause.setAttribute("aria-label", paused ? "播放轮播" : "暂停轮播");
+      pause.querySelector("path").setAttribute("d", paused ? "M7 4L19 12 7 20Z" : "M8 5v14M16 5v14");
+      dots.forEach((dot, i) => dot.setAttribute("aria-pressed", String(i === index)));
+      if (!rest) timer = window.setTimeout(() => change((requested + 1) % files.length), 8500);
+    }
+    async function change(next) {
+      requested = next;
+      const ticket = ++serial;
+      clearTimeout(timer);
+      if (index === next && images[layer].classList.contains("lit")) return schedule();
+      const target = 1 - layer;
+      const image = images[target];
+      image.classList.remove("motion", "lit");
+      image.style.objectPosition = ["50% 38%", "50% 43%", "50% 31%", "50% 35%"][next];
+      image.src = "allstar/" + files[next] + ".webp";
+      try {
+        await image.decode();
+      } catch {
+        if (ticket === serial) schedule();
+        return;
+      }
+      if (!active || ticket !== serial) return;
+      images[layer].classList.remove("lit");
+      image.classList.add("lit", "motion");
+      layer = target;
+      index = next;
+      schedule();
+    }
+    dots.forEach((dot, i) => dot.onclick = () => change(i));
+    pause.onclick = () => {
+      paused = !paused;
+      if (paused) {
+        serial++;
+        requested = index;
+      }
+      schedule();
+    };
+    reduced.addEventListener("change", () => {
+      paused = reduced.matches;
+      schedule();
+    });
+    document.addEventListener("visibilitychange", schedule);
+    return (visible, login) => {
+      stage.classList.toggle("login", login);
+      if (active === visible) return;
+      active = visible;
+      stage.hidden = !active;
+      if (active) {
+        change(index);
+      } else {
+        serial++;
+        clearTimeout(timer);
+        images.forEach((image) => {
+          image.classList.remove("motion", "lit");
+          image.removeAttribute("src");
+        });
+      }
+    };
+  }
+
   // src/view/lobby-ui.ts
   function createLobbyUIController(ctx) {
     const { el, portrait, button } = ctx;
@@ -21053,8 +21162,6 @@ var DotaEngineBundle = (() => {
       grid.scrollTop = scrollTop;
     }
     function refreshFeatured() {
-      const h1 = el("arenaHome").querySelector("h1");
-      if (h1) h1.textContent = ArenaHeroes[ctx.state.featured][0];
       el("hallFaces").replaceChildren(
         ...["Nfir", "Ulic", "Hjai", "H001", "Otch"].map((id) => {
           const b = button("", () => trialPicker(id));
@@ -21081,7 +21188,7 @@ var DotaEngineBundle = (() => {
       el("hallBuild3").onclick = () => {
         if (ctx.room.phase === "home") showSettings("updates");
       };
-      el("hallBuild3").textContent = "AI11 · 热更新";
+      el("hallBuild3").title = "热更新";
     }
     el("hallTrial").onclick = () => trialPicker();
     refreshFeatured();
@@ -25153,6 +25260,7 @@ var DotaEngineBundle = (() => {
     const screen = new Float32Array(2);
     const byId = new Map(roster.map((p) => [p.id, p]));
     const gate = el("emberGate");
+    const hallArt = createHallArt();
     const alias = el("battleAlias");
     alias.value = localStorage.getItem("battleAlias") || "";
     let entered = false;
@@ -25160,6 +25268,7 @@ var DotaEngineBundle = (() => {
       if (phase !== "home") entered = true;
       gate.hidden = entered;
       el("arenaHome").hidden = !entered || !["home", "browse", "connecting", "leaving"].includes(phase);
+      hallArt(!gate.hidden || !el("arenaHome").hidden, !gate.hidden);
       el("battleName").textContent = alias.value || "游客";
     };
     el("enterArena").onsubmit = (event) => {

@@ -4,7 +4,7 @@
 #status{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-content:center;color:#e9d5ad;font:16px sans-serif;background:#141914}#status:empty{display:none}
 .catalogSkillIcon{display:inline-block;width:32px;height:32px;margin-right:6px;vertical-align:middle;background-image:url('hero-spell-icons.generated.png');background-repeat:no-repeat}
 </style><canvas id="field"></canvas><link rel="stylesheet" href="arena.css">
-<section id="loadingScreen" class="battleBackdrop"><div class="loadCard"><small>DotA 6.83d · AI11 战术 · 1.2.1</small><h1>远古遗迹之战</h1><div class="loadingTrack"><i id="loadFill"></i></div><div class="loadLine"><span id="status">读取战场资源</span><b id="loadPercent">0%</b></div><button id="loadRetry" hidden onclick="location.reload()">重新载入</button></div></section><script defer src="ramp-terrain.js"></script><script defer src="model-skinning.js"></script><script defer src="float-textures.js"></script><script defer src="viewer.min.js"></script><script defer src="catalog.js"></script><script defer src="hero-runtime.js"></script><script defer src="model-cues.js"></script><script defer src="hero-kits.js"></script><script defer src="shadow-match.js"></script><script defer src="shop.js"></script><script defer src="battle-map.js"></script><script defer src="field-view.js"></script><script defer src="objectives.js"></script><script defer src="combat-ui.js"></script><script defer src="battle-audio.js"></script><script defer src="item-layout.js"></script><script defer src="lane-view.js"></script><script defer src="./engine.bundle.js"></script><script defer src="battle-targets.js"></script><script defer src="cloud-rooms.js"></script><script defer src="hero-shadows.js"></script><script defer src="spell-guide.js"></script><script defer src="river-wake.js"></script><script defer src="spell-wave.js"></script><script defer src="battlefield.js"></script>
+<section id="loadingScreen" class="battleBackdrop"><div class="loadCard"><small>DotA All-Star · 6.83d</small><h1>远古遗迹之战</h1><div class="loadingTrack"><i id="loadFill"></i></div><div class="loadLine"><span id="status">读取战场资源</span><b id="loadPercent">0%</b></div><button id="loadRetry" hidden onclick="location.reload()">重新载入</button></div></section><script defer src="ramp-terrain.js"></script><script defer src="model-skinning.js"></script><script defer src="float-textures.js"></script><script defer src="viewer.min.js"></script><script defer src="catalog.js"></script><script defer src="hero-runtime.js"></script><script defer src="model-cues.js"></script><script defer src="hero-kits.js"></script><script defer src="shadow-match.js"></script><script defer src="shop.js"></script><script defer src="battle-map.js"></script><script defer src="field-view.js"></script><script defer src="objectives.js"></script><script defer src="combat-ui.js"></script><script defer src="battle-audio.js"></script><script defer src="item-layout.js"></script><script defer src="lane-view.js"></script><script defer src="./engine.bundle.js"></script><script defer src="battle-targets.js"></script><script defer src="cloud-rooms.js"></script><script defer src="hero-shadows.js"></script><script defer src="spell-guide.js"></script><script defer src="river-wake.js"></script><script defer src="spell-wave.js"></script><script defer src="battlefield.js"></script>
 <style>
 #bars{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none}.life{position:absolute;width:38px;height:5px;border:1px solid #171510;background:#351a14;transform:translate(-50%,-100%)}.life i{display:block;height:100%;background:#67b435}.life.enemy i{background:#d14d39}
 button{background:#272820;color:#ebdec4;border:1px solid #605d4d;border-radius:2px;padding:6px;cursor:pointer}button[aria-pressed=true]{border-color:#d6b354;color:#f9d783}button:disabled{opacity:.45}
@@ -77,48 +77,89 @@ button{background:#272820;color:#ebdec4;border:1px solid #605d4d;border-radius:2
 <button id="panelBackdrop" hidden aria-label="关闭面板"></button></section>
 <div id="roomPresence" role="log" aria-live="polite"></div>
 <main id="arenaShell" class="battleBackdrop" hidden>
-<section id="emberGate" class="ember" aria-label="本机登录" hidden>
-  <div class="gateTitle">
-    <div class="sigil"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5l6 5 4-8 4 8 6-5-3 14H5L2 5zm4 11h12M12 10l-1 2 1 2 1-2z"/></svg></div>
-    <div class="inscription">D O T A　·　6.83d</div>
-    <h1>远古遗迹之战</h1>
-    <div class="filigree">◆</div>
-    <form id="enterArena">
-      <label><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 21v-3c0-6 16-6 16 0v3M12 3a4 4 0 1 1-.01 0"/></svg><input id="battleAlias" aria-label="本机昵称" placeholder="输入昵称" maxlength="12" autocomplete="off" enterkeyhint="go"></label>
-      <button class="emberStart" type="submit">进入大厅</button>
-    </form>
-    <small>本机登录　·　留空以游客身份进入</small>
+<div id="starStage" class="allstar" hidden>
+  <div class="starArt" aria-hidden="true">
+    <img alt="" decoding="async" draggable="false">
+    <img alt="" decoding="async" draggable="false">
   </div>
-  <span class="edition">v1.2.1　 /　 AI11</span>
+  <div class="starShade" aria-hidden="true"></div>
+  <div class="starEmbers" aria-hidden="true"></div>
+  <div class="starBrand" role="img" aria-label="DotA All-Star · 远古遗迹之战">
+    <svg viewBox="0 0 500 175" aria-hidden="true">
+      <defs>
+        <linearGradient id="starMetal" x2="0" y2="1">
+          <stop stop-color="#ffefa8"/><stop offset=".19" stop-color="#fff9dd"/><stop offset=".47" stop-color="#ecc47e"/>
+          <stop offset=".5" stop-color="#b67a3e"/><stop offset=".72" stop-color="#e7b767"/><stop offset=".86" stop-color="#fff3b8"/><stop offset="1" stop-color="#ab6535"/>
+        </linearGradient>
+        <linearGradient id="starRim" x2="0" y2="1"><stop stop-color="#fffedf"/><stop offset=".53" stop-color="#ffe4a2"/><stop offset="1" stop-color="#834523"/></linearGradient>
+        <g id="starLetters" fill-rule="evenodd">
+          <path d="M4 22L24 25 85 18C200 7 185 136 80 142L28 146 8 155 25 132 31 41ZM58 35L53 128Q125 132 127 73Q124 19 58 35Z"/>
+          <path d="M220 40C288 31 284 134 212 136C146 139 153 43 220 40ZM217 51C183 50 181 128 216 125C250 122 253 49 217 51Z"/>
+          <path d="M264 54L279 21 286 27 369 19 387 10 371 53 363 37 336 40 328 132 340 149 286 144 301 130 307 42 282 45Z"/>
+          <path d="M343 137L360 125 410 19 403 11 430 17 468 135 497 157 437 143 443 132 434 103 388 99 377 126 389 139ZM394 85L429 89 416 43Z"/>
+        </g>
+      </defs>
+      <use href="#starLetters" transform="translate(1 6)" fill="#3d1914" stroke="#130b08" stroke-width="6"/>
+      <use href="#starLetters" transform="translate(0 3)" fill="#9f5028" stroke="#b16933" stroke-width="3"/>
+      <use href="#starLetters" fill="url(#starMetal)" stroke="url(#starRim)" stroke-width="1.6"/>
+      <path fill="#fffce3" opacity=".86" d="M31 41L26 132 35 47 66 33 55 34 51 126 56 33 111 23 28 30 14 26ZM279 25L285 30 363 22 292 34 270 47ZM311 45L304 128 316 48ZM411 21L362 124 373 107ZM430 24L463 134 454 116Z"/>
+      <path fill="#7b3d21" opacity=".6" d="M55 37L51 128 44 135 51 42ZM128 52Q146 95 99 129Q145 117 140 74ZM333 43L325 131 320 124 329 47ZM434 103L444 135 454 138 439 109Z"/>
+      <path fill="#ffb057" d="M216 59L220 82 233 87 220 91 214 115 211 92 198 88 211 83Z"/>
+      <path fill="#fff9c9" d="M215 74L218 85 225 87 217 90 214 101 212 90 205 88 213 86Z"/>
+      <path class="starGlint" fill="white" d="M96 0L99 16 127 18 99 20 96 38 93 20 70 18 93 16Z"/>
+    </svg>
+    <div class="starSub">ALL-STAR</div>
+    <div class="starSubtitle">远古遗迹之战</div>
+  </div>
+  <div class="starReel" role="group" aria-label="大厅画卷">
+    <button data-chart="0" aria-label="远古战场"></button>
+    <button data-chart="1" aria-label="群星集结"></button>
+    <button data-chart="2" aria-label="冰火交锋"></button>
+    <button data-chart="3" aria-label="决战遗迹"></button>
+    <button id="starPause" aria-label="暂停轮播"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+</div>
+<section id="emberGate" class="allstar" aria-label="本机登录" hidden>
+  <form id="enterArena">
+    <label><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 21v-3c0-6 16-6 16 0v3M12 3a4 4 0 1 1-.01 0"/></svg><input id="battleAlias" aria-label="本机昵称" placeholder="输入昵称" maxlength="12" autocomplete="off" enterkeyhint="go"></label>
+    <button class="starStart" type="submit">进入大厅</button>
+    <small>本机登录　·　留空以游客身份进入</small>
+  </form>
+  <span class="starEdition">DotA　6.83d</span>
 </section>
-<section id="arenaHome" class="ember" aria-label="对战大厅" hidden>
+<section id="arenaHome" class="allstar" aria-label="对战大厅" hidden>
   <header>
-    <button id="changeAlias" aria-label="切换本机昵称"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5l6 5 4-8 4 8 6-5-3 14H5L2 5zm4 11h12M12 10l-1 2 1 2 1-2z"/></svg><span id="battleName">游客</span></button>
+    <button id="changeAlias" aria-label="切换本机昵称">
+      <span class="starPortrait"><img src="portraits/H001.png" alt=""></span>
+      <span class="starProfile"><strong id="battleName">游客</strong><small>DotA　6.83d</small></span>
+      <svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>
+    </button>
     <nav>
-      <button id="heroGallery">英雄图鉴</button>
-      <button id="hallEquipment">装备合成</button>
-      <button id="matchHistory">历史战绩</button>
+      <button id="heroGallery"><svg viewBox="0 0 32 32"><path d="M6 11Q7 2 16 3Q25 3 26 11L28 24 20 29 20 20 24 16 18 18 16 25 14 18 8 16 12 20 12 29 4 24Z"/><path d="M3 4L6 10 13 13 16 4 19 13 26 10 29 4M16 4V1"/></svg>英雄图鉴</button>
+      <button id="hallEquipment"><svg viewBox="0 0 32 32"><path d="M3 3L10 5 22 19 19 22 5 10ZM16 25L25 16M22 22L28 28M25 30L30 25M3 27L10 20M6 17L15 26M20 10L24 5 30 3 28 10 22 15"/></svg>装备合成</button>
+      <button id="matchHistory"><svg viewBox="0 0 32 32"><path d="M8 4H24V10Q24 19 16 21Q8 19 8 10ZM8 7H3Q3 16 11 17M24 7H29Q29 16 21 17M16 21V26M10 28H22M13 25H19M16 8L19 12 16 16 13 12Z"/></svg>历史战绩</button>
     </nav>
     <div id="hallBar3">
-      <button id="hallBuild3">AI11 · 热更新</button>
-      <button id="hallPlay3" aria-live="polite">播放音乐</button>
-      <button id="hallNext3" aria-label="切换音乐">换曲</button>
+      <button id="hallBuild3" aria-label="热更新"><svg viewBox="0 0 24 24"><path d="M12 2V15M7 10L12 15 17 10M3 14V20H21V14"/></svg></button>
+      <button id="hallPlay3" aria-live="polite"><i class="starEq"><i></i><i></i><i></i><i></i><i></i></i><span>播放音乐</span></button>
+      <button id="hallNext3" aria-label="切换音乐"><svg viewBox="0 0 24 24"><path d="M5 5L15 12 5 19ZM18 5V19"/></svg></button>
     </div>
-    <button id="hallSettings" aria-label="设置"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10M7 4h4v4H7zM13 10h4v4h-4zM7 16h4v4H7z"/></svg></button>
-    <button id="hallExit" aria-label="退出"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></svg></button>
+    <button id="hallSettings" aria-label="设置"><svg viewBox="0 0 24 24"><path d="M10 2H14L15 5 18 6 21 6 23 10 20.5 12 21 14 22 16 19 20 16 19 14 20 14 22 10 22 9 19 6 18 3 19 1 15 3 12 1 9 3 5 6 6 9 5Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+    <button id="hallExit" aria-label="退出"><svg viewBox="0 0 24 24"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></svg></button>
   </header>
   <article>
-    <div class="inscription">D O T A　 /　 6.83d</div>
-    <h2>远古遗迹之战</h2>
-    <div class="trial"><button id="hallTrial">英雄试玩　›</button><h1>影魔</h1></div>
+    <button id="hallTrial">英雄试玩<svg viewBox="0 0 20 20"><path d="M4 4l6 6-6 6M10 4l6 6-6 6"/></svg></button>
     <div id="hallFaces" aria-label="快捷试玩英雄"></div>
   </article>
   <aside><button id="resumeRoom" hidden>返回未完成对局 →</button><p id="homeNotice" role="status"></p></aside>
   <footer>
-    <button id="onlineRoom"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20"/></svg>公网对战</button>
-    <button id="hallLan"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3h8v6H8zM2 16h7v5H2zM15 16h7v5h-7zM12 9v3m-7 4v-4h14v4"/></svg>局域网对战</button>
-    <button id="trainingRoom"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 1v6m0 10v6M1 12h6m10 0h6M10 12h4m-2-2v4"/></svg>训练模式</button>
-    <button id="soloRoom" class="emberStart"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3l5 1 12 15-1 1L4 8zM14 20l6-6M21 3l-5 1-3 4 3 3 4-3zM3 14l7 7M5 20l5-6"/></svg><span>人机对战<small>5 V 5　 /　 AI11</small></span></button>
+    <button id="onlineRoom"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14"/><path d="M6 20H34M20 6Q6 20 20 34Q34 20 20 6M9 12Q20 18 31 12M9 28Q20 22 31 28M3 20H1M39 20H37M20 3V1M20 39V37"/></svg>公网对战</button>
+    <button id="hallLan"><svg viewBox="0 0 40 40"><path d="M20 2L27 9 20 16 13 9ZM9 20L16 27 9 34 2 27ZM31 20L38 27 31 34 24 27ZM24 13L29 21M16 13L11 21M16 27H24M9 24L12 27 9 30 6 27ZM31 24L34 27 31 30 28 27ZM20 6L23 9 20 12 17 9Z"/></svg>局域网对战</button>
+    <button id="trainingRoom"><svg viewBox="0 0 40 40"><path d="M22 4A16 16 0 1 0 36 18M19 11A9 9 0 1 0 29 21M20 20L33 7M27 13L28 7 34 1 34 6 39 6 33 12Z"/><circle cx="20" cy="20" r="2"/></svg>训练模式</button>
+    <button id="soloRoom" class="starStart">
+      <svg class="starBlades" viewBox="0 0 64 64"><path d="M5 3L17 7 45 39 39 45 7 17ZM59 3L47 7 34 22 41 29 57 17ZM22 33L18 39 25 46 30 41ZM35 48L48 35 55 32 51 40 40 51 32 55ZM29 48L16 35 9 32 13 40 24 51 32 55ZM46 50L50 46 59 55 55 59ZM18 50L14 46 5 55 9 59Z"/><path d="M6 5L42 42M58 5L38 25" stroke="#9e4e1a" stroke-width="1.5"/></svg>
+      <span>人机对战<small>5 V 5　·　AI 11</small></span>
+    </button>
   </footer>
   <div hidden><button id="hostRoom">创建房间</button><button id="joinRoom">加入房间</button></div>
 </section>
@@ -167,4 +208,4 @@ button{background:#272820;color:#ebdec4;border:1px solid #605d4d;border-radius:2
 <section id="arenaTools" hidden><button id="runeTake" hidden><img alt=""><span></span></button><div id="itemDock"><div id="arenaTake" role="group" aria-label="附近可拾取物品" hidden></div><div id="arenaStatuses" class="statusRail" aria-label="英雄状态"></div></div><button id="arenaStatsShade" aria-label="关闭属性面板"></button></section><button id="practiceExit" hidden>大厅</button>
 <section id="arenaModal" hidden role="dialog" aria-modal="true"><article><h2 id="modalTitle"></h2><div id="modalBody"></div><footer id="modalActions"></footer></article></section>
 <link rel="stylesheet" href="match-ui.css"><link rel="stylesheet" href="combat-chrome.css"><link rel="stylesheet" href="home-hall.css"><link rel="stylesheet" href="classic-ui.css"><link rel="stylesheet" href="mobile-battle.css"><link rel="stylesheet" href="cloud-rooms.css"><link rel="stylesheet" href="moonlit-hall.css"><link rel="stylesheet" href="moonlit-draft.css">
-  <link rel="stylesheet" href="dota2-theme.css"></html>
+  <link rel="stylesheet" href="dota2-theme.css"><link rel="stylesheet" href="allstar/hall.css"></html>

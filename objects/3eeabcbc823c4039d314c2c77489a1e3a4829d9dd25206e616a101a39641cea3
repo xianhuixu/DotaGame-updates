@@ -1,0 +1,358 @@
+/* ==========================================================================
+   Dota 2 Source 2 / Reborn Editorial Theme + Xiaomi 18 Fold Ergonomics
+   Restrained Obsidian Slate, 1px Metallic Hairlines, Antique Aegis Brass
+   ========================================================================== */
+
+:root {
+  --d2-void: #080b0e;
+  --d2-surface: rgba(13, 17, 22, 0.94);
+  --d2-surface-solid: #0f141a;
+  --d2-elevated: #171e27;
+  --d2-scrim: rgba(8, 11, 14, 0.88);
+  --d2-line: rgba(204, 178, 124, 0.24);
+  --d2-line-strong: rgba(204, 178, 124, 0.56);
+  --d2-line-subtle: rgba(236, 232, 222, 0.11);
+  --d2-brass: #c6a45d;
+  --d2-brass-hi: #e3c888;
+  --d2-ivory: #ede6d6;
+  --d2-muted: #98a2ac;
+  --d2-radiant: #4fa686;
+  --d2-dire: #c64736;
+  --d2-mana: #2f6fb8;
+  --d2-serif: "Cinzel", "Optima", "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+  --d2-sans: system-ui, -apple-system, "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+/* Global Typography & Focus */
+#loadingScreen, #arenaShell, #arenaModal, #arenaHud, #catalog, #lane, #historyPage, #cloudRooms, #practiceExit {
+  font-family: var(--d2-sans);
+  color: var(--d2-ivory);
+}
+:is(#arenaShell, #arenaModal, #arenaHud, #catalog, #lane, #historyPage) :is(h1, h2, h3, #draftName, #heroName) {
+  font-family: var(--d2-serif);
+  letter-spacing: 0.06em;
+  text-shadow: none !important;
+}
+button:focus-visible {
+  outline: 1px solid var(--d2-brass-hi) !important;
+  outline-offset: -2px;
+}
+
+/* --------------------------------------------------------------------------
+   1. Loading Screen — Editorial Scrim & Hairline Brass Track
+   -------------------------------------------------------------------------- */
+#loadingScreen.battleBackdrop::before {
+  background:
+    linear-gradient(90deg, rgba(8, 11, 14, 0.96) 0%, rgba(8, 11, 14, 0.72) 45%, rgba(8, 11, 14, 0.18) 100%),
+    linear-gradient(0deg, rgba(8, 11, 14, 0.92) 0%, transparent 55%) !important;
+}
+#loadingScreen .loadCard small {
+  color: var(--d2-brass) !important;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+#loadingScreen .loadCard h1 {
+  font-family: var(--d2-serif);
+  color: var(--d2-ivory);
+  font-weight: 700;
+}
+#loadingScreen .loadLine {
+  color: var(--d2-ivory) !important;
+  text-shadow: none !important;
+  font-variant-numeric: tabular-nums;
+}
+#loadingScreen .loadingTrack, #matchEntry .loadingTrack {
+  background: rgba(255, 255, 255, 0.10) !important;
+  height: 3px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+#loadingScreen .loadingTrack::before, #loadingScreen .loadingTrack::after,
+#matchEntry .loadingTrack::before, #matchEntry .loadingTrack::after {
+  display: none !important;
+}
+#loadingScreen .loadingTrack i, #matchEntry .loadingTrack i {
+  background: var(--d2-brass-hi) !important;
+  height: 100% !important;
+  top: 0 !important;
+  box-shadow: none !important;
+}
+
+#loadingScreen.battleBackdrop { background:#081317 url(ember-throne.webp) 70% 24% / cover no-repeat !important; }
+/* --------------------------------------------------------------------------
+   3. Hero Draft & Match Entry (#arenaLobby, #matchEntry)
+   -------------------------------------------------------------------------- */
+#arenaLobby, #matchEntry {
+  background:
+    linear-gradient(180deg, rgba(8, 11, 14, 0.86) 0%, rgba(10, 14, 19, 0.82) 55%, rgba(8, 11, 14, 0.94) 100%),
+    url(hall-dota2-bg.webp) center/cover !important;
+}
+#arenaLobby .arenaHeader {
+  background: rgba(9, 12, 16, 0.92) !important;
+  border-bottom: 1px solid var(--d2-line) !important;
+}
+#arenaLobby .arenaHeader h2 {
+  color: var(--d2-ivory) !important;
+  font-weight: 700;
+}
+#arenaLobby::before {
+  background: rgba(11, 15, 20, 0.92) !important;
+  border: 1px solid var(--d2-line) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+#arenaLobby .teamList {
+  background: rgba(11, 16, 21, 0.92) !important;
+  border: 1px solid var(--d2-line-subtle) !important;
+  border-top: 2px solid var(--d2-radiant) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+#arenaLobby .teamList.scourge {
+  border-color: var(--d2-line-subtle) !important;
+  border-top: 2px solid var(--d2-dire) !important;
+  background: rgba(16, 12, 14, 0.92) !important;
+}
+#arenaLobby .teamList h3 {
+  color: var(--d2-radiant) !important;
+  font-size: 3.1vh !important;
+  border-bottom: 1px solid var(--d2-line-subtle);
+}
+#arenaLobby .teamList.scourge h3 {
+  color: var(--d2-dire) !important;
+}
+#arenaLobby .teamList button {
+  border-radius: 2px !important;
+  border: 1px solid transparent !important;
+  border-bottom: 1px solid var(--d2-line-subtle) !important;
+  background: transparent !important;
+}
+#arenaLobby .teamList button.mine {
+  background: rgba(198, 164, 93, 0.14) !important;
+  border-color: var(--d2-brass) !important;
+  outline: none !important;
+}
+#arenaLobby #draftFilters button {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--d2-line-subtle) !important;
+  color: var(--d2-muted) !important;
+  border-radius: 0 !important;
+}
+#arenaLobby #draftFilters button[aria-pressed="true"] {
+  background: rgba(198, 164, 93, 0.12) !important;
+  border-bottom: 2px solid var(--d2-brass-hi) !important;
+  color: var(--d2-brass-hi) !important;
+}
+#draftSearch {
+  background: rgba(8, 11, 14, 0.90) !important;
+  border: 1px solid var(--d2-line) !important;
+  border-radius: 2px !important;
+  color: var(--d2-ivory) !important;
+}
+#arenaLobby #draftHeroes button {
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+#arenaLobby #draftHeroes button.mine {
+  border: 1.5px solid var(--d2-brass-hi) !important;
+  box-shadow: none !important;
+}
+#arenaLobby .pickList {
+  background: rgba(11, 15, 20, 0.94) !important;
+  border: 1px solid var(--d2-line) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+#arenaLobby #draftAttrs {
+  color: var(--d2-brass-hi) !important;
+}
+#arenaLobby #roomAction,
+#arenaLobby:has(#draftTimer[data-timed="true"]) #roomAction,
+#arenaShell .goldButton,
+#arenaModal .goldButton {
+  background: var(--d2-brass) !important;
+  color: #0b0e12 !important;
+  border: 1px solid var(--d2-brass-hi) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  font-weight: 700 !important;
+  text-shadow: none !important;
+}
+#arenaLobby #draftDifficulty, #arenaLobby #aiMix {
+  background: var(--d2-surface) !important;
+  border: 1px solid var(--d2-line-strong) !important;
+  color: var(--d2-brass-hi) !important;
+  border-radius: 2px !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. In-Game Battle HUD (#arenaHud & #lane) — Source 2 Crisp Tactical Chrome
+   -------------------------------------------------------------------------- */
+#arenaHud #arenaMini {
+  border: 1px solid var(--d2-line-strong) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  background: #070a0d !important;
+}
+#arenaHud #arenaGlyph, #arenaHud #arenaBuyback {
+  background: rgba(10, 14, 18, 0.92) !important;
+  border: 1px solid var(--d2-brass) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  color: var(--d2-brass-hi) !important;
+}
+#arenaHud #arenaGlyph:disabled {
+  border-color: var(--d2-line-subtle) !important;
+  color: var(--d2-muted) !important;
+  opacity: 0.72;
+}
+#arenaHud #hudScoreStrip #arenaClock {
+  background: rgba(9, 12, 16, 0.88) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--d2-line-strong) !important;
+  border-radius: 2px !important;
+  color: var(--d2-ivory) !important;
+}
+#arenaHud #arenaShop, #arenaHud #hudSettings, #arenaHud #personalKda {
+  background: rgba(9, 12, 16, 0.88) !important;
+  border: 1px solid var(--d2-line) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+#arenaHud #arenaShop b, #shopOpen b {
+  color: var(--d2-brass-hi) !important;
+}
+#deathStrip img {
+  border-radius: 2px !important;
+  border-width: 1.5px !important;
+  border-color: var(--d2-radiant) !important;
+}
+#deathStrip .enemies img {
+  border-color: var(--d2-dire) !important;
+}
+#deathStrip .rosterToken small {
+  border-radius: 0 !important;
+  background: rgba(8, 11, 14, 0.92) !important;
+}
+#killFeed .killCard {
+  background: rgba(9, 12, 16, 0.88) !important;
+  border: 0 !important;
+  border-left: 2px solid var(--d2-brass) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+#arenaHud #matchVitals, #lane #vitals {
+  background: rgba(9, 12, 16, 0.88) !important;
+  border: 1px solid var(--d2-line) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+#arenaHud .resourceBar.hp > i, #lane .resourceBar.hp > i {
+  background: linear-gradient(180deg, #58b878, #3b8856) !important;
+}
+#arenaHud .resourceBar.mp > i, #lane .resourceBar.mp > i {
+  background: linear-gradient(180deg, #3e87d6, #245a99) !important;
+}
+/* HUD art comes from the selected hero, or the practice and upgrade styles. */
+#arenaHud #arenaSkills > div > button:first-child,
+#lane #spells .slot > button[data-spell] {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+#arenaHud #arenaSkills > div > button:first-child > small,
+#lane #spells .slot > button[data-spell] > small {
+  pointer-events: none;
+  text-shadow: 0 1px 3px #000, 0 0 3px #000;
+}
+#arenaHud #arenaSkills > div > button:first-child > small:empty,
+#lane #spells .slot > button[data-spell] > small:empty {
+  display: none;
+}
+#arenaSkills .manaTag {
+  background: rgba(12, 24, 40, 0.92) !important;
+  color: #8cc4ff !important;
+  border-radius: 1px !important;
+}
+#arenaMove b {
+  background: rgba(9, 12, 16, 0.65) !important;
+  border: 1px solid var(--d2-line) !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Overlays: Shop, Stats, Settings Modal, Result, Cloud Rooms, History
+   -------------------------------------------------------------------------- */
+#shopPanel, #statsPanel, #learnPanel, #catalog .actions, #catalog .shelf,
+#arenaModal article, #arenaModal .settingsSheet {
+  background: var(--d2-surface) !important;
+  border: 1px solid var(--d2-line-strong) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+#arenaModal #frameMeter, .settingsPage #frameMeter {
+  background: rgba(8, 11, 14, 0.96) !important;
+  border-left: 2px solid var(--d2-brass) !important;
+  color: var(--d2-radiant) !important;
+}
+#arenaModal .settingsConsole nav button {
+  border-left: 2px solid transparent !important;
+  color: var(--d2-muted) !important;
+}
+#arenaModal .settingsConsole nav button[aria-pressed="true"] {
+  background: rgba(198, 164, 93, 0.12) !important;
+  border-left-color: var(--d2-brass-hi) !important;
+  color: var(--d2-brass-hi) !important;
+}
+#arenaResult {
+  background: rgba(8, 11, 14, 0.96) !important;
+}
+#arenaResult h2 {
+  color: var(--d2-brass-hi) !important;
+}
+#historyPage {
+  background: var(--d2-void) !important;
+}
+.historyRow {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--d2-line-subtle) !important;
+  border-radius: 0 !important;
+}
+.historyRow img {
+  border-radius: 2px !important;
+  border-color: var(--d2-line-strong) !important;
+}
+.historyRow .hTag {
+  border-radius: 1px !important;
+}
+#cloudRooms {
+  background: var(--d2-void) !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. Xiaomi 18 Fold Inner & Outer Screen Ergonomics (sqrt(2):1 aspect)
+   -------------------------------------------------------------------------- */
+@media (min-aspect-ratio: 6/5) and (max-aspect-ratio: 8/5) {
+  #arenaHud {
+    --mini: clamp(92px, min(26vh, 17vw), 184px);
+    --face: clamp(20px, min(5vh, 3.2vw), 36px);
+    --pad-unit: clamp(7px, min(2.05vh, 1.25vw), 14px);
+  }
+  #arenaLobby #draftHeroes {
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  }
+}
+
+#arenaModal .settingsPage[data-tab="updates"]>section:not(:first-of-type) {
+  display:block; padding-block:8px;
+}
+#arenaModal .settingsPage[data-tab="updates"]>section small {
+  display:block; white-space:normal; margin-top:3px; line-height:1.45; overflow-wrap:anywhere;
+}
+#arenaModal .settingsPage[data-tab="updates"] #checkResourceAI8 {
+  min-height:40px; border:1px solid var(--d2-brass) !important;
+  color:var(--d2-brass-hi) !important; background:#283134 !important;
+}
+#arenaModal .settingsPage[data-tab="updates"] #checkResourceAI8:disabled {opacity:.65}
