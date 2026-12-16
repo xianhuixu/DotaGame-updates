@@ -20737,6 +20737,13 @@ var DotaEngineBundle = (() => {
   function createLobbyUIController(ctx) {
     const { el, portrait, button } = ctx;
     const skillMounts = createSkillMounts();
+    function setLineupFigure(img, figureId, fallbackHeroId) {
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = `portraits/${fallbackHeroId}.png`;
+      };
+      img.src = `lineup/${figureId}.webp`;
+    }
     function connectTo(address) {
       localStorage.setItem("battleAddress", address);
       ctx.room.join(address);
@@ -21016,7 +21023,7 @@ var DotaEngineBundle = (() => {
       }
       const figure = body.querySelector(".trialFigure");
       figure.hidden = id === "Nfir";
-      if (!figure.hidden) figure.src = `lineup/${id}.webp`;
+      if (!figure.hidden) setLineupFigure(figure, id, id);
       const details = body.querySelector(".pickDetails");
       details.querySelector("h3").textContent = names[0];
       details.querySelector("small").textContent = id === "Nfir" ? "Nevermore" : hero.name;
@@ -21863,7 +21870,7 @@ var DotaEngineBundle = (() => {
       const figure = el("draftFigure");
       if (figure.dataset.id !== art.id) {
         figure.dataset.id = art.id;
-        figure.src = `lineup/${art.id}.webp`;
+        setLineupFigure(figure, art.id, seat.hero);
         figure.animate(
           [
             { opacity: 0.2, transform: "translateX(8px)" },
@@ -21919,7 +21926,7 @@ var DotaEngineBundle = (() => {
           card.querySelector(".entrySelf").hidden = !mine;
           if (card.dataset.hero !== art.id) {
             card.dataset.hero = art.id;
-            card.querySelector(".entryFigure").src = `lineup/${art.id}.webp`;
+            setLineupFigure(card.querySelector(".entryFigure"), art.id, s.hero);
             card.querySelector(".entryPlayer img").src = battlePortrait(art.id);
             card.querySelector("b").textContent = ArenaHeroes[s.hero][0];
           }
