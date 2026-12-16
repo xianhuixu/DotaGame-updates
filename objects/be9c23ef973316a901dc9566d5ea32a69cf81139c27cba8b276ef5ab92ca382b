@@ -21313,7 +21313,7 @@ var DotaEngineBundle = (() => {
             }
           } catch {
           }
-          heading.textContent = "AI11 · 1.2.0";
+          heading.textContent = "AI11 · 1.2.1";
           hint.setAttribute("role", "status");
           hint.textContent = resource;
           const update = button("检查热更新", () => {
