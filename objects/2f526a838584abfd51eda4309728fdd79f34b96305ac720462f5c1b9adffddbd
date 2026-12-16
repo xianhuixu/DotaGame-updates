@@ -411,7 +411,7 @@ async function start() {
   }
   textureQuality();
   const arenaStats=await fetch('arena-stats.json').then(r=>r.json());
-  const arenaRoster=roster.filter(p=>Object.hasOwn(ArenaHeroes,p.id)&&(arenaStats[p.id]||lane.match.rules.heroBaseStats?.[p.id])).map(p=>({...p,stats:arenaStats[p.id]}));
+  const arenaRoster=roster.filter(p=>Object.hasOwn(ArenaHeroes,p.id)&&(arenaStats[p.id]||lane.match.rules.heroBaseStats?.[p.id])).map(p=>({...p,stats:arenaStats[p.id]||{def:0,...lane.match.rules.heroBaseStats?.[p.id]}}));
   const arena=createArena(lane,arenaRoster,map,buildings,ground,play,units.effect,iosPlayer,spellbook);
   const camera=scene.camera;
   const updateTerrain=terrainWindow(map,gl);
