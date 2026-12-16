@@ -1,0 +1,1726 @@
+const itemBuffExcludedTypes=new Set(['n027', 'u014', 'u015', 'u016', 'u01D', 'u01E', 'u01F', 'u017', 'u019', 'u018', 'u01A', 'u01B', 'u01C']);
+function firstWand(bag){return bag.find(id=>id==='magicStick'||id==='magicWand');}
+// Discard only the unreleased swing. Projectiles already own their attack data.
+function cancelAttackWindup(u){
+  u.wind=0;u.victim=null;u.swingStart=null;
+  u.itemBashRoll=null;u.headshotRoll=null;
+  if(u.bladeRoll&&!u.bladeRoll.resolved)u.bladeRoll=null;
+}
+function incapacitated(unit,time){
+  return unit.stunnedUntil>time||unit.dismemberEnd>time;
+}
+// Check the attacker independently of target validity, including at release.
+function attackLocked(u,time){
+  return u.hp<=0||incapacitated(u,time)||u.cycloneEnd>time||u.hexEnd>time||
+    u.frozenUntil>time||u.overgrowthEnd>time||u.disarmEnd>time||u.halberdEnd>time||u.etherealEnd>time;
+}
+// Spell-only locks do not by themselves forbid movement or item use.
+function spellLocked(unit,time){
+  return unit.duel?.end>time||unit.hexEnd>time||unit.sealEnd>time||unit.gustEnd>time||unit.orchid?.end>time;
+}
+// Silence interrupts hero spells. Do not issue a full stop to a non-casting unit.
+function interruptSilencedCast(unit,runtime=unit.runtime){
+  if(unit.nextCast){
+    unit.nextCast=null;
+    if(unit.destination?.castOnArrive)unit.destination=null;
+  }
+  if(unit.abilityCast||runtime?.pending>=0)runtime?.stop();
+}
+function itemControlError(unit,time){
+  if(unit.duel?.end>time)return '决斗期间无法使用物品';
+  if(unit.hexEnd>time)return '妖术期间无法使用物品';
+  if(incapacitated(unit,time))return '眩晕中';
+  if(unit.cycloneEnd>time)return '吹风期间无法使用物品';
+  return '';
+}
+function releaseBoltSight(w,bolt){
+  const sight=bolt.sight;
+  if(!sight)return;
+  sight.end=w.time;
+  const index=w.reveals.indexOf(sight);
+  if(index>=0)w.reveals.splice(index,1);
+  w.sightCache.clear();w.fogAt=0;
+}
+function disjointBolts(w,target,cyclone=false){
+  w.bolts=w.bolts.filter(b=>{
+    if(b.to!==target||(cyclone?b.spell==='chainFrost':b.spell&&!b.dodgeable))return true;
+    b.done=true;
+    releaseBoltSight(w,b);
+    return false;
+  });
+}
+function stunUnit(w,v,seconds){
+  if(v.hp<=0)return;
+  v.stunnedUntil=Math.max(v.stunnedUntil||0,w.time+seconds);
+  cancelAttackWindup(v);(v.runtime||(w.hero===v?w:null))?.stop();
+}
+const shadowrazeDistances=[200,450,700];
+/* Simulation coordinates and time are Warcraft units and seconds. */
+// Spatial lookup is derived state and must never enter snapshots.
+const bodyMembership=new WeakMap();
+function unregisterBody(unit){
+  const prior=bodyMembership.get(unit);
+  if(!prior)return;
+  const {bins,key}=prior,old=bins.get(key);
+  old.splice(old.indexOf(unit),1);
+  if(!old.length)bins.delete(key);
+  bodyMembership.delete(unit);
+}
+function syncBodyCell(unit,bins){
+  const prior=bodyMembership.get(unit);
+  if(!bins&&!prior)return;
+  const key=Math.floor(unit.x/96)+256*Math.floor(unit.y/96);
+  if(!bins){
+    if(prior.key===key)return;
+    bins=prior.bins;
+    unregisterBody(unit);
+  }
+  if(!bins.has(key))bins.set(key,[]);
+  bins.get(key).push(unit);
+  bodyMembership.set(unit,{bins,key});
+}
+// Cumulative forced travel survives skipped snapshots and the last tick of a dash.
+function advanceDisplacement(unit,x,y){
+  unit.travelX=(unit.travelX||0)+(x-unit.x);
+  unit.travelY=(unit.travelY||0)+(y-unit.y);
+  unit.x=x;unit.y=y;syncBodyCell(unit);
+}
+// Record instantaneous movement even when both endpoints are close together.
+function relocateUnit(unit,point){
+  unit.detour=null;unit.x=point.x;unit.y=point.y;unit.positionJump=(unit.positionJump||0)+1;
+  syncBodyCell(unit);
+}
+// AOcr targets air/ground enemies and neutrals, including neither allies nor structures.
+function criticalAttackTarget(from,target){
+  return from.team!==target.team&&!target.structure&&!target.ward&&!target.healingWard;
+}
+function applyManaBreak(w,u,v,damage,level){
+  if(!level||v.team===u.team||!v.mana||w.spellImmune(v))return damage;
+  const rank=w.rules?.attackPassives?.Edem?.A022?.[level-1];
+  const burned=Math.min(v.mana,rank?.mana??16+12*level);v.mana-=burned;
+  w.effects?.push({id:++w.serial,kind:'manaBreak',follow:v,end:w.time+2.1,
+    mask:(w.visibleTo(0,v)?1:0)|(w.visibleTo(1,v)?2:0)});
+  return damage+(rank?.multiplier??.6)*burned;
+}
+// Only spawn/respawn may cross zero. Delayed effects can outlive their source.
+function restoreHealth(unit,amount){
+  if(!(unit.hp>0&&unit.hp<unit.maxHp&&amount>0&&Number.isFinite(amount)))return 0;
+  const before=unit.hp;
+  unit.hp=Math.min(unit.maxHp,before+amount);
+  return unit.hp-before;
+}
+function spendHealthNonlethal(unit,amount){
+  if(!(unit.hp>1&&amount>0&&Number.isFinite(amount)))return 0;
+  const before=unit.hp;
+  unit.hp=Math.max(1,before-amount);
+  return before-unit.hp;
+}
+// Temporary bonuses are read at simulation time. Keep dispel policy separate
+// from the source (item, spell or aura); unlisted effects are left untouched.
+const combatBuffs=[
+  {end:'bloodlustEnd',move:[10,12,14,16],attack:[20,30,40,50],rank:'bloodlustRank',purge:true},
+  {end:'leapBuffEnd',move:[4,8,12,16],attack:[8,16,24,32],rank:'leapRank',purge:true},
+  {end:'drumEnd',move:10,attack:20,purge:true},
+  {end:'warcryEnd',move:12,purge:true},
+  {end:'cullingHasteEnd',move:40,attack:40,purge:true},
+  {end:'windrunEnd',move:50,purge:true},
+  {end:'smokeEnd',move:15,purge:false}
+];
+function timedBonus(unit,now,field){
+  const movement=field==='move';
+  let value=movement?1:0;
+  for(const buff of combatBuffs){
+    if(!(unit[buff.end]>now)||!buff[field])continue;
+    const bonus=buff.rank?buff[field][(unit[buff.rank]||1)-1]:buff[field];
+    if(movement)value*=1+bonus/100;
+    else value+=bonus/100;
+  }
+  return value;
+}
+// A target can die, be dispelled or lose the debuff before its original end.
+// HUD and simulation must observe the very same live recipients.
+function hungerStacks(units,caster,now,status){
+  if(!(caster.hungerBoostEnd>now))return 0;
+  let stacks=0,end=0;
+  for(const target of units){
+    const effect=target.battleHunger;
+    if(target.hp>0&&effect?.caster===caster&&!effect.dispelled&&effect.end>now){
+      stacks++;
+      end=Math.max(end,effect.end);
+    }
+  }
+  if(status&&stacks)status.push(['hungerBoost',end,stacks]);
+  return stacks;
+}
+// Strict comparison preserves cast order when several ticks share a deadline.
+function earliestDamageTimer(timers){
+  let due=null;
+  for(const timer of timers)if(timer.left>0&&(!due||timer.next<due.next))due=timer;
+  return due;
+}
+function purgePositiveBuffs(target){
+  for(const buff of combatBuffs)if(buff.purge)target[buff.end]=0;
+  target.urnHeal=null;
+}
+function clearUnitMagicDebuffs(h,now,strong=false){
+    if(h.iceEnd>now)h.iceEnd=now;
+    if(h.markSight){h.markSight.end=now;h.markSight=null;}
+    h.silentCurse=null;
+    h.fearEnd=h.woundsEnd=h.trackEnd=h.gustEnd=h.sealEnd=h.amplifyEnd=h.trackSightEnd=h.dustEnd=h.dustWatchEnd=h.veilEnd=h.etherealEnd=0;
+    // DF4 observes the removed buff on its next scheduled damage tick.
+    if(h.battleHunger)h.battleHunger.dispelled=true;
+    // YQO observes the missing silence on damage; the five-second timers survive.
+    // B03J owns both the slow and the periodic damage.
+    h.neutralVenom=null;h.ogreIgnite=null;h.skillSlows=null;h.shadowStrike=null;h.atosEnd=0;h.orchid=null;h.frostbite=h.hellfire=null;
+    h.overgrowthEnd=h.frozenUntil=h.novaUntil=h.shivaEnd=h.fieldUntil=h.shrapnelUntil=h.rebirthSlowEnd=h.terrorEnd=0;
+    h.poisonFrom=null;h.coldEnd=h.slow=h.slamSlow=h.poisonEnd=h.poisonTicks=0;
+    if(strong){h.stunnedUntil=h.hexEnd=h.anchorEnd=h.disarmEnd=0;}
+}
+class HeroRuntime {
+  static get mobileTravelBonus(){return 90;}
+  static maxPreorders=24;
+  static carriesGem(bag){return bag?.includes('gem')||bag?.includes('held_gem');}
+  resetHeroState(){
+    this.lastPurchase=null;
+    Object.assign(this,{level:1,xp:0,xpRemainder:0,skills:[0,0,0,0,0],points:1,souls:0,gold:625,reliable:0,passiveXp:false,lastIncome:0,lastXp:0,deathLoss:0,
+      stoneCharges:[],rageEnd:0,heartReady:0,amuletFade:null,fadeAt:0,windWalkEnd:0,soulMana:null,itemRuneInvisible:false,inventory:[],armlet:null,stash:[],inventoryVersion:0,loanedItems:{},preorders:[],nextPreorderKey:1,cs:0,denies:0,neutralKills:0,buybackReady:0,incomeLockedUntil:0,nextDeathPenalty:0,aegisRegenEnd:0,unlimitedGold:false,
+      heldRapierOwners:[],salveEnd:0,bottles:[],bottleEnd:0,runeEnds:{},aegisEnd:0,reincarnate:null,charges:{},itemReady:{},teleport:null,tangoEnd:0,
+      avatarStart:0,avatarEnd:0,avatarUses:0,phaseEnd:0,flutterEnd:0,tranquilReady:0,clarityEnd:0,cool:[0,0,0,0],pending:-1,castLeft:0,effectLeft:0,
+      shotsFired:0,fx:0,fy:0,noMana:false,held:false,order:false,selected:null,move:[0,0],message:'点击金色 ＋ 学习技能'});
+  }
+  applyEthereal(target,duration,slowDuration=0,scepter=false){
+    // KFO and K7O schedule independent removals of the same Aetl ability.
+    const removals=(target.etherBlastRemovals||[]).filter(r=>r.ghost>this.time||r.slow>this.time);
+    const removal={ghost:this.time+duration,slow:slowDuration?this.time+slowDuration:0};
+    removals.push(removal);
+    target.etherBlastRemovals=removals;
+    target.etherealEnd=Math.min(...removals.filter(r=>r.ghost>this.time).map(r=>r.ghost));
+    if(slowDuration){
+      const end=Math.min(...removals.filter(r=>r.slow>this.time).map(r=>r.slow));
+      (target.skillSlows||={}).etherBlast={end,move:this.rules.etherealBlast.slow,attack:0};
+    }
+    const rule=this.rules.etherealBlast;
+    const period=scepter?rule.ghostScepterCheckPeriod:rule.blastCheckPeriod;
+    if(period)(this.world||this).etherealChecks.push({target,removal,period,scepter,next:this.time+period});
+  }
+  naturalAttributes(){
+    const base=this.hero.stats||ShadowMatch.shadowStats,l=this.level-1;
+    const value=key=>Math.floor(base[key]+base[key+'plus']*l);
+    return {str:value('STR'),agi:value('AGI'),int:value('INT')+(this.permanentInt||0)};
+  }
+  static attributeArmor(base,agility,factors){
+    return base+(factors?.AgiDefenseBase??-1)+(factors?.AgiDefenseBonus??.14)*agility;
+  }
+  refreshStats(fill=false) {
+    const h=this.hero,rank=this.skills[4],legacyBonus=2*rank;
+    const rule=this.rules?.attributeBonus;
+    const bonus=rank?rule?.abilities[rule.heroes[h.type]]?.[rank-1]:null;
+    const total={cleave:0,flatSpeed:0,str:0,agi:0,int:0,damage:0,haste:0,speed:0,armor:0,regen:0,hp:0,mp:0,manaPct:0,speedPct:0,crit:0,critMult:0,leech:0,venom:0,resist:0,evasion:0,block:0,blockChance:0,corrupt:0,pierce:0,trueStrike:0};
+    for(const id of this.inventory)for(const [stat,value] of Object.entries(this.rules?.itemBonuses?.[id]??ShadowMatch.items[id].stats)){
+      let effective=this.rules?.partialItemBonuses?.[id]?.[stat]??value;
+      if(id==='armletOn'&&stat==='str'&&this.armlet)effective=this.armlet.str;
+      if(id==='fury'&&stat==='cleave'&&this.rules?.weaponProcs?.cleave)effective=this.rules.weaponProcs.cleave.fury.fraction*100;
+      if(id==='satanic'&&stat==='leech'&&this.rules?.weaponProcs?.lifesteal)effective=this.rules.weaponProcs.lifesteal.satanic.passive*100;
+      if(stat==='block'&&!h.dragonRank&&!this.types[h.type].projectile)effective*=2;
+      if(id==='tranquil'&&this.tranquilReady>this.time){if(stat==='speed')effective-=25;if(stat==='regen')effective=0;}
+      if(id==='butterfly'&&stat==='evasion'&&this.flutterEnd>this.time)effective=0;
+      if(stat==='speed'&&this.rules?.globalCombat?.MoveSpeedBonusesStack)total.speed+=effective;
+      else if(['speed','speedPct','crit','critMult','leech','venom','resist','evasion','block','blockChance','corrupt','pierce','trueStrike'].includes(stat))
+        total[stat]=Math.max(total[stat],effective);
+      else total[stat]+=effective;
+    }
+    this.equippedAuras=new Set(this.inventory.map(id=>ShadowMatch.items[id].aura).filter(Boolean));
+    if(!this.equippedAuras.has('radiance'))h.radianceAt=null;
+    else if(h.radianceAt==null)h.radianceAt=this.time+(this.rules?.radianceBurn?.period??1);
+    const base=h.stats||ShadowMatch.shadowStats,d=this.types[h.type];
+    const natural=this.naturalAttributes(),skill=this.skillBonuses;
+    const str=natural.str+(bonus?.str??legacyBonus)+total.str+(skill?.str||0),agi=natural.agi+(bonus?.agi??legacyBonus)+total.agi+(skill?.agi||0),int=Math.max(1,natural.int+(bonus?.int??legacyBonus)+total.int+(h._odIntGain||0)-(h._odIntLoss||0));
+    const factors=this.rules?.heroAttributeFactors;
+    const hp=base.HP+(factors?.StrHitPointBonus??19)*str+total.hp+(h.mobileBuffs?.A04Q?.hp||0);
+    const mp=(factors?.IntManaBonus??13)*int+total.mp+(skill?.mana||0);
+    this.attributes={str,agi,int};this.gear=total;
+    h.hp=fill?hp:h.hp<=0?0:Math.max(1,Math.min(hp,h.hp+hp-h.maxHp)); h.maxHp=hp;
+    this.mana=fill?mp:Math.max(0,Math.min(mp,this.mana+mp-this.maxMana)); this.maxMana=mp;
+    h.damage=d.base+this.attributes[base.primary.toLowerCase()]+total.damage+(skill?.damage||0);
+    this.applySpeedStats(h,true);
+    h.armor=HeroRuntime.attributeArmor(d.armor,agi,factors)+total.armor+(skill?.armor||0); h.regen=base.regenHP+(factors?.StrRegenBonus??.03)*str+total.regen+(skill?.regen||0); this.manaRegen=((base.regenMana??.01)+(factors?.IntRegenBonus??.04)*int)*(1+total.manaPct/100);
+  }
+  applySpeedStats(unit,includeActives){
+    const h=this.hero,d=this.types[h.type],agi=this.attributes.agi;
+    const factors=this.rules?.heroAttributeFactors,berserk=includeActives&&this.berserkEnd>this.time;
+    const baseSpeed=d.speed+(this.skillBonuses?.moveFlat||0)+agi*(factors?.AgiMoveBonus??0)+(h.dragonRank?25:0);
+    unit.speed=this.equippedSpeed(baseSpeed,includeActives);
+    unit.mobileSpeed=this.equippedSpeed(baseSpeed,includeActives,HeroRuntime.mobileTravelBonus);
+    unit.uncappedAttackRate=1+(agi*(100*(factors?.AgiAttackSpeedBonus??.01))+this.gear.haste+(this.skillBonuses?.haste||0)+(berserk?100:0))/100;
+    const rate=Math.max(.2,Math.min(6,unit.uncappedAttackRate));
+    unit.period=d.period/rate;unit.point=d.windup/rate;
+    unit.backswing=(h.dragonRank?.4:((h.stats||ShadowMatch.shadowStats).backswing??.54))/rate;
+  }
+  equippedSpeed(baseSpeed,includeActives=true,travelBonus=0){
+    return Math.min((this.rules?.movementLimits?.MaxUnitSpeed??522)+travelBonus,(baseSpeed+travelBonus+this.gear.speed+this.gear.flatSpeed)*(includeActives&&this.berserkEnd>this.time?1.3:1)*(1+(this.gear.speedPct+(this.skillBonuses?.speedPct||0))/100)*(includeActives&&this.phaseEnd>this.time?1.16:1)*(includeActives&&this.flutterEnd>this.time?1.2:1));
+  }
+  heartRegen(){return this.inventory.includes('heart')&&!(this.heartReady>this.time)?this.hero.maxHp*.02:0;}
+  attackBlock(heroAttack){
+    const melee=!this.hero.dragonRank&&!this.types[this.hero.type].projectile;
+    let blocked=0;
+    for(const id of new Set(this.inventory)){
+      const {block,blockChance}=ShadowMatch.items[id].stats;
+      if(block&&((id==='poorShield'&&heroAttack)||Math.random()*100<blockChance))blocked=Math.max(blocked,block);
+    }
+    return blocked*(melee?2:1);
+  }
+  experience(){
+    const floor=this.level===1?0:this.rules.xp[this.level-2],next=this.rules.xp[this.level-1];
+    if(next===undefined)return {current:0,needed:0,fraction:1};
+    const current=Math.max(0,this.xp-floor),needed=next-floor;
+    return {current,needed,fraction:Math.min(1,current/needed)};
+  }
+  get funds(){return this.unlimitedGold?Infinity:this.gold;}
+  get wallet(){return this.unlimitedGold?'∞':String(this.gold);}
+  nearbyShop() {
+    if(this.hero.hp<=0)return this.fountain;
+    if(this.inFountain(this.hero)||(this.fountain&&this.distance(this.hero,this.fountain)<=950))return this.fountain;
+    return this.jungle.shops.find(s=>s.kind!=='base'&&(s.team==null||s.team===this.hero.team)&&this.distance(this.hero,s)<=450);
+  }
+  recipeParts(id){return this.rules?.assemblyRecipes?.[id]??ShadowMatch.items[id].parts;}
+  itemPrice(id){
+    const prices=this.rules?.purchasePrices,item=ShadowMatch.items[id];
+    if(!prices)return item.cost;
+    if(prices[id]!=null)return prices[id];
+    const parts=this.recipeParts(id);
+    if(parts)return parts.reduce((sum,part)=>sum+this.itemPrice(part),0);
+    return item.cost;
+  }
+  stockedAt(kind,id){
+    const keys=this.rules?.regionalShopStock?.[kind];
+    if(keys)return keys.includes(id);
+    return (kind==='secret'?ShadowMatch.secretStock:ShadowMatch.sideStock).has(id);
+  }
+  quote(id,shop=this.nearbyShop(),assembled) {
+    const remaining=this.inventory.slice(), used=[],missing=[];
+    const collect=(key,root=false)=>{
+      const parts=this.recipeParts(key);
+      const index=ShadowMatch.ingredientIndex(remaining,key);
+      if(!root&&index>=0){used.push(remaining.splice(index,1)[0]);return;}
+      if(parts)for(const part of parts)collect(part);
+      else missing.push(key);
+    };
+    collect(id,true);
+    const price=missing.reduce((n,key)=>n+this.itemPrice(key),0);
+    const product=id==='aquila'&&used.includes('basiliusHero')?'aquilaHero':id;
+    const result=ShadowMatch.items[id].stack&&remaining.includes(id)?remaining:this.combine([...remaining,product],assembled);
+    return {price,used,remaining,result,missing,space:result.length<=6,available:!ShadowMatch.items[id].variantOf&&!ShadowMatch.items[id].dropOnly&&!!shop};
+  }
+  activeStatuses(){
+    const u=this.hero,t=this.time;if(u.hp<=0)return [];
+    const world=this.world||this,channel=u.abilityCast?.channel?u.abilityCast:null;
+    const command=world.commandAura?.(u)||0;
+    const effects=[
+      ['bonus_A0QP',u.vitalityEnd],['penalty_A0QN',u.spearBurnEnd],
+      ['bonus_A0QR',u.lifeBreak?Infinity:0],['penalty_A0I8',u.thirstEnd>t?Infinity:0],
+      ['bonus_A0SW',u.infestHost?Infinity:0],['slow_A194',u.woundsEnd],
+      ['requiemSlow',u.slow>0?t+u.slow:0],
+      ['commandAura',command>0?Infinity:0],['commandCurse',command<0?Infinity:0],
+      ['bonus_A0RW',u.riftDamageEnd],['bonus_A2O2',u.precisionEnd],
+      ['bonus_A1C0',u.splitShot?Infinity:0],['bonus_A0MP',u.manaShield?Infinity:0],
+      ['bonus_A1AT',u.gazeEnd],['penalty_A1AT',u.stoneGazeEnd],
+      ['bonus_A1AO',u.stormArmor?u.stormEnd:0],['bonus_A0MF',u.aphotic?.end],
+      ['penalty_A01N',u.heartstopperEnd>t?Infinity:0],['penalty_A067',u.scytheEnd],
+      ['penalty_A0FA',u.caustic?.end],['penalty_A2NT',u.lastWord?.end],
+      ['penalty_A14L',u.silentCurse?.serial===(u.spellSerial||0)?u.silentCurse.end:0],
+      ['bonus_A1NA',u.soulCharges?Infinity:0,u.soulCharges],
+      ['bonus_A0VX',u.type==='UC60'&&u.levels?.[2]&&(u.cloak??4)>0?Infinity:0,u.cloak??4],
+      ['bonus_A0M1',u.omni?Infinity:0,u.omni?.left],
+      ['bonus_A060',u.sadistEnd],['bonus_A073',u.exorcismEnd],
+      ['penalty_A07Z',u.overgrowthEnd],['penalty_A0FL',u.dismemberEnd],
+      ['bonus_A03K',world.darkSightUntil?.[1-u.team]],['penalty_A03K',world.darkSightUntil?.[u.team]],
+      ['sandStorm',u.abilityCast?.kind==='sandStorm'?u.abilityCast.end:u.sandFadeEnd],
+      ['epicenterCharge',u.abilityCast?.kind==='epicenterCharge'?u.abilityCast.end:0],
+      ['chargeMark',u.charge?Infinity:0],['tracked',u.trackSightEnd],['rageMagic',u.rageMagicEnd],
+      ['borrowed',u.borrowedEnd],['duel',u.duel?.end],['rupture',u.ruptureEnd],
+      ['overpower',u.overpowerHits?u.overpowerEnd:0],['enrage',u.enrageEnd],['stampede',u.stampedeEnd],['sprint',u.sprintEnd],['amplify',u.amplifyEnd],
+      ['repel',u.repelEnd],['guardianAngel',u.guardianEnd],['frostArmor',u.frostArmorEnd],['ancientSeal',u.sealEnd],[u.silenceIcon?'penalty_'+u.silenceIcon:'gust',u.gustEnd],['phantomStrike',u.phantomHits?u.phantomEnd:0],
+      ['stun',Math.max(u.stunnedUntil||0,u.dismemberEnd||0)],['cyclone',u.cycloneEnd],['root',u.frozenUntil],
+      ['coldAttack',u.coldEnd],['poison',u.poisonEnd],['burn',u.hellfire?u.hellfire.next+u.hellfire.ticks-1:0],
+      ['corrosiveBreath',u.corrosiveBreath?.end],['anchorSmash',u.anchorEnd],['terror',u.terrorEnd],['valorBonus',u.valorBonus?.[0]],['valorPenalty',u.valorPenalty?.[0]],['atos',u.atosEnd],['hex',u.hexEnd],['satanic',this.rageEnd],['orchid',u.orchid?.end],['windWalk',this.windWalkEnd],['heartLock',this.inventory.includes('heart')?this.heartReady:0],['soulMana',this.soulMana?.end],['aegis',this.aegisEnd],['aegisRegen',this.aegisRegenEnd],['roshSlam',u.slamSlow],['salve',this.salveEnd],['clarity',this.clarityEnd],['tango',this.tangoEnd],
+      ['bottle',this.bottleEnd],['bkb',this.avatarEnd],['phase',this.phaseEnd],['berserk',this.berserkEnd],[u.itemArmor,u.itemArmorEnd],['mekLock',u.mekHealReady],['crimson',u.guardEnd],['guardLock',u.guardReady],['spin',u.spinEnd],['bladeMail',u.bladeMailEnd],['dust',u.dustEnd],['barrier',u.barrierHp>0?u.barrierEnd:0],['ethereal',u.etherealEnd],['disarm',Math.max(u.disarmEnd||0,u.halberdEnd||0)],['veil',u.veilEnd],['drum',u.drumEnd],['smoke',u.smokeEnd],['armlet',this.inventory.includes('armletOn')?Infinity:0],['staticCharge',u.staticChargeEnd],['linkenBuff',u.linkenBuffEnd],
+      ['fierySoul',u.fierySoul?.end,u.fierySoul?.stacks],['totem',u.totemEnd],['strength',u.powerEnd],['warcry',u.warcryEnd],['haste',this.runeEnds.haste],['regen',this.runeEnds.regeneration],
+      ['invisibility',this.runeEnds.invisibility],['damage',this.runeEnds.damage],
+      ['brillianceAura',this.arcaneRegen>0?Infinity:0],
+      ['trueshotAura',u.trueshotBonus>0?Infinity:0],
+      ['darkLordAura',u.aura>0?Infinity:0],
+      ['restoration',u.restorationNext!=null?Infinity:0],
+      ['elderDragon',u.dragonEnd],
+      ['assaultAura',u.assaultAura?Infinity:0],
+      ['assaultPenalty',u.assaultPenalty?Infinity:0],
+      ['vampiricAura',(this.world||this).vampiricAura?.(u)?Infinity:0],
+      ['vladmirAura',u.vladmirAura?Infinity:0],
+      ['callArmor',u.callArmorEnd],['taunted',u.duel?0:u.tauntEnd],
+      ['battleHunger',u.battleHunger?.dispelled?0:u.battleHunger?.end],['cullingHaste',u.cullingHasteEnd],
+      ['ogreIgnite',u.ogreIgnite?.end],['bloodlust',u.bloodlustEnd],['windrun',u.windrunEnd],['focusFire',u.focusFireEnd],
+      ['pudgeRot',u.rotActive?Infinity:0],['leapBuff',u.leapBuffEnd],['moonlight',u.moonlightEnd],
+      ['urnHeal',u.urnHeal?.end],['urnBurn',u.urnBurn?.end],
+      ['necromastery',u.type==='Nfir'&&(this.souls>0||this.skills?.[1])?Infinity:0,this.souls],
+      ['fleshHeap',u.type==='U00F'&&u.fleshHeapStacks>0?Infinity:0,u.fleshHeapStacks]
+    ];
+    if(channel&&channel.kind!=='sandStorm'&&channel.kind!=='epicenterCharge')
+      effects.push(['channel_'+u.type+'_'+channel.n,channel.end]);
+    if(u.quillSources){
+      let count=0,end=0;
+      for(const hits of u.quillSources.values())for(const expiry of hits)if(expiry>t){count++;end=Math.max(end,expiry);}
+      if(count)effects.push(['penalty_A0GP',end,count]);
+    }
+    hungerStacks(this.units,u,t,effects);
+    if(u.maledictions?.length){
+      const curse=u.maledictions[u.maledictions.length-1];
+      effects.push(['maledict',curse.end??curse.start+12]);
+    }
+    if(u.mobileBuffs)for(const [key,b] of Object.entries(u.mobileBuffs)){
+      if(!b||!(b.end>t)||key==='A2TT'||key==='thirst'&&!b.damage)continue;
+      if(key==='O00J'&&u.mobileBuffs.A30F?.end>t)continue;
+      const negative=['damage','armor','move','attack'].some(field=>b[field]<0);
+      const id=(negative?'penalty_':'bonus_')+(key==='speed'?u.type+'Speed':key);
+      const stacks=key==='warpath'?Math.min(4+u.levels[3],u.warpath?.filter(x=>x>t).length||0):
+        key==='berserker'?berserkerLayers(u):key==='A0FW'?u.gooStacks:key==='A2ML'?u.livingHits:
+        key==='A1DP'?Math.abs(b.damage):key==='A1AO'?Math.abs(b.armor):null;
+      const aura=['hunter','thirst','berserker','speed','O00J','E005','trackSpeed'].includes(key);
+      effects.push([id,aura?Infinity:b.end,stacks]);
+    }
+    if(u.skillSlows)for(const [key,slow] of Object.entries(u.skillSlows)){
+      if(key==='A194'&&u.woundsEnd>t||key==='A0FW'&&u.mobileBuffs?.A0FW?.end>t||key==='A1AT'&&u.stoneGazeEnd>t)continue;
+      effects.push(['slow_'+key,slow.end]);
+    }
+    effects.push(['crystalCold',u.novaUntil],['rebirthCold',u.rebirthSlowEnd],['shrapnelCold',u.shrapnelUntil],
+      ['fieldCold',u.fieldUntil],['headshot',u.headshotUntil],['swipes',u.swipesEnd,u.swipes]);
+    return effects.filter(([,end])=>end>t).map(([id,end,count])=>{
+      const until=Number.isFinite(end)?Math.ceil(end*10)/10:null;
+      return count!=null?[id,until,count]:[id,until];
+    });
+  }
+  wardError(id,p){
+    if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))return '请选择地面';
+    if(this.distance(this.hero,p)>ShadowMatch.items[id].range+.001)return '超出插眼距离';
+    if(!this.wardGround(p,this.hero))return '此处无法插眼';
+    if(this.units.some(u=>u.hp>0&&u.ward&&this.distance(u,p)<32))return '此处已有守卫';
+    return '';
+  }
+  buildPlan(){return ShadowMatch.builds[this.hero.type]||ShadowMatch.builds.Nfir;}
+  ownsBuildItem(id){
+    const includes=(key)=>key===id||ShadowMatch.items[key].variantOf===id||ShadowMatch.items[id].treadForm&&ShadowMatch.items[key].treadForm||
+      this.recipeParts(key)?.some(includes);
+    return this.inventory.some(includes);
+  }
+  addPreorder(id){
+    if(this.winner!==null||!Object.hasOwn(ShadowMatch.items,id))return;
+    const item=ShadowMatch.items[id];
+    if(item.dropOnly||item.variantOf||this.preorders.length>=HeroRuntime.maxPreorders)return;
+    this.preorders=[...this.preorders,{key:this.nextPreorderKey++,id}];
+  }
+  cancelPreorder(key){
+    this.preorders=this.preorders.filter(entry=>entry.key!==key);
+  }
+  quickChoices(preview=false){
+    if(!this.preorders.length||this.winner!==null)return [];
+    const shop=this.nearbyShop(),goals=new Set(this.preorders.map(order=>order.id));
+    const choices=new Set(),parts=[],quotes=new Map();
+    const quote=id=>{
+      if(!quotes.has(id))quotes.set(id,this.quote(id,shop));
+      return quotes.get(id);
+    };
+    const affordable=q=>(preview||q.available)&&q.price<=this.funds;
+    // Offer finished items first. Use spare slots for components from different orders.
+    for(const id of goals){
+      const q=quote(id);
+      if(affordable(q))choices.add(id);
+      else if(ShadowMatch.items[id].parts)parts.push(q.missing);
+      if(choices.size===3)return [...choices];
+    }
+    for(const missing of parts){
+      const next=missing.find(id=>!choices.has(id)&&affordable(quote(id)));
+      if(next)choices.add(next);
+      if(choices.size===3)return [...choices];
+    }
+    for(const missing of parts)for(const id of missing){
+      if(affordable(quote(id)))choices.add(id);
+      if(choices.size===3)return [...choices];
+    }
+    return [...choices];
+  }
+  combine(bag,assembled) {
+    for(;;){
+      let combined=false;
+      for(const [id,item] of ShadowMatch.recipes){
+        const next=bag.slice();
+        const parts=item===ShadowMatch.items[id]?this.recipeParts(id):item.parts;
+        if(!parts.every(part=>{
+          const i=next.indexOf(part);if(i<0)return false;next.splice(i,1);return true;
+        }))continue;
+        bag=[...next,id];assembled?.push(id);combined=true;break;
+      }
+      if(!combined)return bag;
+    }
+  }
+  get maxHeroLevel(){return this.rules.maxHeroLevel??this.rules.xp.length+1;}
+  get progressionRate(){
+    return (this.world||this).compactMap?(this.rules?.compactProgression?.multiplier??1):1;
+  }
+  gainXp(amount){
+    if(this.level>=this.maxHeroLevel||this.hero.hp<=0||!Number.isFinite(amount)||amount<=0)return;
+    // Carry the fractional reward on the authoritative hero, never on the source.
+    const total=amount*this.progressionRate+(this.xpRemainder??0);
+    const whole=Math.floor(total);
+    this.xpRemainder=total-whole;
+    this.creditXp(whole);
+  }
+  creditXp(amount){
+    if(this.level>=this.maxHeroLevel||this.hero.hp<=0||!(amount>0))return;
+    this.xp=Math.min(this.rules.xp.at(-1),this.xp+amount);
+    if(this.xp===this.rules.xp.at(-1))this.xpRemainder=0;
+    while(this.level<this.maxHeroLevel&&this.xp>=this.rules.xp[this.level-1]){
+      this.level++;this.points++;this.refreshStats();
+    }
+  }
+  addGold(amount,reliable=false,source='ordinary'){
+    // 6.83d UB1 clamps ordinary income. Only rewards that also raise EK0 bypass it.
+    if(this.incomeLockedUntil>this.time&&!['heroKill','assist','structureTeam','transmute'].includes(source))return 0;
+    this.gold+=amount;if(reliable)this.reliable+=amount;
+    return amount;
+  }
+  equip(inventory){
+    this.lastPurchase=null;
+    const h=this.hero,hpFraction=h.hp/h.maxHp,manaFraction=this.mana/this.maxMana;
+    const stones=inventory.filter(id=>id==='bloodstone').length;
+    while(this.stoneCharges.length<stones)this.stoneCharges.push(8);
+    this.stoneCharges.length=stones;
+    if(HeroRuntime.carriesGem(this.inventory)!==HeroRuntime.carriesGem(inventory))this.sightCache.clear();
+    const lostArmlet=!!this.armlet&&!inventory.includes('armletOn');
+    if(lostArmlet)this.armlet=null;
+    this.inventory=inventory;this.inventoryVersion++;this.refreshStats();
+    if(!lostArmlet)h.hp=h.maxHp*hpFraction;
+    this.mana=this.maxMana*manaFraction;
+  }
+  stockRule(id){
+    const compact=this.world?.compactMap??this.compactMap??this.hero?.compactMap;
+    const rule=this.rules?.limitedShopStock?.[id];
+    if(rule)return {max:rule.max,seconds:compact?rule.compactSeconds:rule.seconds};
+    return id==='observer'?{max:2,seconds:compact?180:360}:{max:3,seconds:compact?150:300};
+  }
+  reserveShopStock(id){
+    const team=this.hero.team,stockPool=this.shopStock?.[team];
+    if(stockPool&&Object.hasOwn(stockPool,id)){
+      if(stockPool[id]<=0){this.note('商店缺货，等待补货');return false;}
+      stockPool[id]--;
+      const cd=this.stockRule(id).seconds;
+      if(this.shopRestock?.[team]&&!this.shopRestock[team][id])this.shopRestock[team][id]=this.time+cd;
+    }
+    return true;
+  }
+  buy(id){
+    if(!ShadowMatch.items[id]||this.winner!==null)return false;
+    if(id==='drumScroll'&&this.inventory.includes('drum')&&(this.charges.drum||0)<5){
+      const cost=this.itemPrice('drumScroll');
+      if(!this.nearbyShop()||this.funds<cost)return false;
+      if(!this.unlimitedGold)this.gold-=cost;
+      this.reliable=Math.min(this.reliable,this.gold);
+      this.charges.drum=5;this.inventoryVersion++;this.lastPurchase=null;
+      this.note('战鼓充能已补满（5/5）');
+      return true;
+    }
+    const assembled=[];
+    const q=this.quote(id,this.nearbyShop(),assembled);
+    if(!q.available||this.funds<q.price)return false;
+    if(!this.reserveShopStock(id))return false;
+    const receipt={id,product:ShadowMatch.items[id].stack?id:q.result.at(-1),bag:this.inventory.slice(),
+      paid:this.unlimitedGold?0:q.price,expires:this.time+20,charges:this.charges[id]||0};
+    const reliable=this.reliable;
+    if(!this.unlimitedGold)this.gold-=q.price;
+    this.reliable=Math.min(this.reliable,this.gold);
+    if(q.space){
+      if(id==='bottle')this.bottles.push({charges:3,rune:null});
+      if(ShadowMatch.items[id].stack)this.charges[id]=(this.charges[id]||0)+(ShadowMatch.items[id].pack||1);
+      for(const product of [id,...assembled])this.initializePurchasedCharges(product);
+      this.equip(q.result);
+    }else{
+      this.stash.push(id);this.inventoryVersion++;receipt.stored=true;
+      this.note(ShadowMatch.items[id].name+' 已存入储藏处');
+    }
+    receipt.reliable=reliable-this.reliable;receipt.version=this.inventoryVersion;this.lastPurchase=receipt;
+    receipt.fulfilled=[];
+    for(const product of [id,...assembled]){
+      const base=ShadowMatch.items[product].variantOf||product;
+      const entry=this.preorders.find(order=>order.id===base);
+      if(entry){receipt.fulfilled.push(entry);this.cancelPreorder(entry.key);}
+    }
+    return true;
+  }
+  undoPurchase(version){
+    const r=this.lastPurchase;
+    if(!r||r.version!==version||version!==this.inventoryVersion||this.time>=r.expires||!this.nearbyShop()||this.winner!==null)return false;
+    if(r.stored)this.stash.pop();
+    else if(ShadowMatch.items[r.id].stack){
+      if(r.charges)this.charges[r.id]=r.charges;else delete this.charges[r.id];
+    }
+    const stock=this.shopStock?.[this.hero.team];
+    if(stock&&Object.hasOwn(stock,r.id)){
+      const max=this.stockRule(r.id).max;
+      stock[r.id]=Math.min(max,stock[r.id]+1);
+      if(stock[r.id]===max)this.shopRestock[this.hero.team][r.id]=0;
+    }
+    if(!r.stored&&r.id==='bottle')this.bottles.pop();
+    this.equip(r.bag);this.gold+=r.paid;this.reliable+=r.reliable;
+    if(r.fulfilled.length)this.preorders=[...this.preorders,...r.fulfilled].sort((a,b)=>a.key-b.key);
+    this.message='已撤销购买，退回 '+r.paid+' 金';return true;
+  }
+  canDrop(id){
+    return !!ShadowMatch.items[id]&&!['aegis','rapier','rapierFree','rapierMuted'].includes(id);
+  }
+  dropItem(slot,id,version){
+    const hero=this.hero;
+    if(!Number.isInteger(slot)||this.inventory[slot]!==id||version!==this.inventoryVersion||!this.canDrop(id)||
+      this.winner!==null||hero.hp<=0||incapacitated(hero,this.time)||hero.cycloneEnd>this.time)return false;
+    return this.releaseItem(slot);
+  }
+  releaseItem(slot,home=null){
+    const hero=this.hero,id=this.inventory[slot];
+    const item=ShadowMatch.items[id],previous=this.inventory.slice(0,slot);
+    const kind=item.original||id;
+    const entry=item.original?this.loanedItems[id].splice(previous.filter(k=>k===id).length,1)[0]:{};
+    const drop={...entry,kind,owner:entry.owner??hero.slot??0,x:hero.x,y:hero.y};
+    if(kind==='rapier'||kind==='rapierMuted'){
+      drop.kind='rapier';drop.team=hero.team;
+      if(kind==='rapierMuted')drop.owner=this.heldRapierOwners.splice(previous.filter(k=>k===id).length,1)[0];
+    }
+    if(item.stack){drop.charges=this.charges[id]||1;delete this.charges[id];}
+    if(kind==='bloodstone'&&!item.original)drop.stone=this.stoneCharges.splice(previous.filter(k=>k==='bloodstone').length,1)[0];
+    if(kind==='bottle')drop.bottle=this.bottles.splice(previous.filter(k=>k==='bottle'||ShadowMatch.items[k].original==='bottle').length,1)[0];
+    if(this.usesHolderCooldown(id))drop.ready=Math.max(drop.ready||0,this.itemReady[this.itemCooldownKey(kind)]||0);
+    if(kind==='bkb'&&!item.original)drop.uses=this.avatarUses;
+    if(kind==='tranquil'&&!item.original)drop.broken=this.tranquilReady;
+    const bag=this.inventory.slice();bag.splice(slot,1);
+    if(home){
+      drop.x=home.x;drop.y=home.y;
+      if(drop.owner===hero.slot)delete drop.owner;
+      if(kind==='aegis')drop.expires=this.aegisEnd;
+      if(kind==='rapierFree'){drop.kind='rapier';drop.free=true;}
+    }
+    this.stop();this.equip(bag);this.placeDrop(drop);
+    this.message='已丢下'+ShadowMatch.items[drop.kind].name;return true;
+  }
+  shopState(){
+    const shop=this.nearbyShop();
+    return {shop:shop?.kind,saleBlocked:shop&&!this.inSaleRange(shop)||undefined};
+  }
+  inSaleRange(shop=this.nearbyShop()){
+    if(!shop)return false;
+    // The base represents a market zone. Regional merchants are individual points.
+    if(shop.kind==='base')return true;
+    const range=this.rules?.globalCombat?.PawnItemRange??450;
+    // Two side merchants can both be in purchase range. Check either for resale.
+    return this.jungle.shops.some(s=>s.kind!=='base'&&(s.team==null||s.team===this.hero.team)&&
+      this.distance(this.hero,s)<=range);
+  }
+  sell(slot){
+    if(!this.inSaleRange()||!Number.isInteger(slot)||slot<0||slot>=this.inventory.length||this.winner!==null)return false;
+    const next=this.inventory.slice(),[item]=next.splice(slot,1);
+    if(!this.canSell(item))return false;
+    if(item==='bloodstone')this.stoneCharges.splice(this.inventory.slice(0,slot).filter(k=>k===item).length,1);
+    if(item==='bottle')this.bottles.splice(this.inventory.slice(0,slot).filter(id=>id==='bottle'||ShadowMatch.items[id].original==='bottle').length,1);
+    if(!this.unlimitedGold)this.gold+=this.salePrice(item);
+    if(ShadowMatch.items[item].stack)delete this.charges[item];
+    this.equip(next);return true;
+  }
+  canSell(id){const item=ShadowMatch.items[id];return !item.unsellable&&(!item.dropOnly||item.cost>0);}
+  initializePurchasedCharges(id){
+    if(id==='drum')this.charges.drum=5;
+    if(id==='diffusal'||id==='diffusal2')this.charges[id]=this.rules?.diffusal?.purge?.charges??8;
+  }
+  takeStash(){
+    if(!this.stash?.length||this.hero.hp<=0)return 0;
+    let moved=0;
+    while(this.stash.length){
+      const id=this.stash[0],item=ShadowMatch.items[id];
+      const stacked=item.stack&&this.inventory.includes(id);
+      if(!stacked&&this.inventory.length>=6)break;
+      this.stash.shift();
+      if(item.stack)this.charges[id]=(this.charges[id]||0)+(item.pack||1);
+      if(id==='bottle')this.bottles.push({charges:3,rune:null});
+      const assembled=[];
+      const bag=stacked?this.inventory:this.combine([...this.inventory,id],assembled);
+      for(const product of [id,...assembled])this.initializePurchasedCharges(product);
+      this.equip(bag);moved++;
+    }
+    if(moved)this.note('已从储藏处取出 '+moved+' 件装备');
+    return moved;
+  }
+  buyToStash(id){
+    const item=ShadowMatch.items[id];
+    if(!item||item.dropOnly||item.variantOf||this.funds<this.itemPrice(id))return false;
+    if(this.winner!==null||!this.reserveShopStock(id))return false;
+    if(!this.unlimitedGold)this.gold-=this.itemPrice(id);
+    this.reliable=Math.min(this.reliable,this.gold);
+    this.lastPurchase=null;
+    this.stash.push(id);
+    this.note(item.name+' 已放入泉水储藏处');
+    return true;
+  }
+  canDisassemble(id){
+    const item=ShadowMatch.items[id];
+    if(!item?.parts?.length||item.parts.some(p=>ShadowMatch.items[p]?.group==='卷轴'))return false;
+    return ['arcane','sny','perseverance','aquila','basilius','ethereal','halberd','vanguard','tranquil','hood','oblivion'].includes(id);
+  }
+  disassemble(slot){
+    if(this.winner!==null||slot<0||slot>=this.inventory.length)return false;
+    const id=this.inventory[slot];
+    if(!this.canDisassemble(id))return false;
+    const parts=this.recipeParts(id);
+    if(this.inventory.length-1+parts.length>6){this.note('背包空位不足，无法拆分');return false;}
+    this.inventory.splice(slot,1,...parts);
+    if(this.hero.bag===this.inventory||Array.isArray(this.hero.bag)){
+      if(this.hero.bag!==this.inventory)this.hero.bag.splice(slot,1,...parts);
+    }
+    this.inventoryVersion=(this.inventoryVersion||0)+1;
+    this.refreshStats();
+    this.note('已拆分 '+ShadowMatch.items[id].name);
+    return true;
+  }
+  salePrice(id){
+    const item=ShadowMatch.items[id],count=item.stack?(this.charges[id]||1):1;
+    return Math.floor(this.itemPrice(id)*count/(2*(item.pack||1)));
+  }
+  usableBottle(id){
+    let index=0,first=null,charged=null;
+    for(const key of this.inventory){
+      if(key!=='bottle'&&ShadowMatch.items[key].original!=='bottle')continue;
+      const bottle=this.bottles[index++];
+      if(key!==id||!bottle)continue;
+      if(bottle.rune)return bottle;
+      first??=bottle;
+      if(bottle.charges)charged??=bottle;
+    }
+    return charged||first;
+  }
+  usesHolderCooldown(id){
+    const item=ShadowMatch.items[id];
+    return !item.original||!!item.active;
+  }
+  itemCooldownKey(id){
+    const item=ShadowMatch.items[id];return item?.original==='bottle'?'bottle':item?.cooldownGroup||id;
+  }
+  itemDelay(id){return Math.max(0,(this.itemReady[this.itemCooldownKey(id)]||0)-this.time);}
+  consume(id){
+    if(--this.charges[id]>0){this.inventoryVersion++;this.lastPurchase=null;return;}
+    const bag=this.inventory.slice();bag.splice(bag.indexOf(id),1);this.equip(bag);
+  }
+  travelTargets(id){
+    return [this.fountain,...this.units.filter(u=>u.team===this.hero.team&&u.hp>0&&(u.structure||(id==='travel'&&u.route)))];
+  }
+  canCycloneEnemy(u){
+    return u&&u.hp>0&&u.team!==this.hero.team&&!u.structure&&!u.ward&&!u.healingWard&&!u.omni&&!u.ancientCreep&&!u.roshan&&
+      !(u.cycloneEnd>this.time)&&!this.spellImmune(u)&&this.visibleTo(this.hero.team,u);
+  }
+  itemTarget(id,v){
+    const u=this.hero;
+    if(!v||v.hp<=0||v.structure||v.ward||v.healingWard||v.omni||v.cycloneEnd>this.time||!this.visibleTo(u.team,v))return false;
+    if(id==='linken')return v.team===u.team&&!v.illusion&&this.combatHero(v);
+    if(id==='mjollnir')return v.team===u.team;
+    if(id==='urn')return true;
+    if(id==='abyssal')return v.team!==u.team&&!v.siege&&!this.rules?.types?.[v.type]?.mechanical;
+    if(['halberd','diffusal','diffusal2'].includes(id))return v.team!==u.team;
+    if(id==='medallion')return v!==u;
+    if(v.roshan)return v.team!==u.team&&!this.spellImmune(v)&&
+      (id==='atos'||id==='orchid'||ShadowMatch.items[id]?.active==='energyBurst');
+    if(v.team!==u.team&&(this.spellImmune(v)||v.ancientCreep))return false;
+    if(id==='scythe'||ShadowMatch.items[id]?.active==='energyBurst')return v.team!==u.team&&!v.siege&&!this.rules.types[v.type]?.mechanical;
+    if(id==='midas')return v.team!==u.team&&!this.combatHero(v)&&!v.illusion&&!v.siege&&!this.rules.types[v.type]?.mechanical&&
+      !['n00H','n00G','n00K','n00J','n00A','n006'].includes(v.type);
+    if(id==='forceStaff')return v.type!==this.rules?.forceStaffRules?.excluded;
+    if(id==='ethereal')return true;
+    if(id==='orchid'||id==='atos')return v.team!==u.team;
+    return id==='dominator'&&u.team!==v.team&&!this.combatHero(v)&&!v.illusion&&!v.siege;
+  }
+  itemBlocked(id,target){
+    if(target.team===this.hero.team)return false;
+    const guarded=this.rules?.targetSpellEffectGuards?.['item:'+id];
+    if(!guarded&&!['overwhelm','purge','disarm','etherealBlast'].includes(ShadowMatch.items[id].active)&&
+       !(target.roshan&&(id==='atos'||id==='orchid'||ShadowMatch.items[id].active==='energyBurst')))return false;
+    if(target.roshan)return this.blockedByRoshan(target);
+    if(!this.consumeSpellBlock(target))return false;
+    this.onSpellShield?.(target);
+    return true;
+  }
+  blockedByRoshan(target){
+    if(!target.roshan||!this.consumeSpellBlock(target))return false;
+    this.onSpellShield?.(target);this.message='肉山的法术护盾抵挡了这次施放';
+    return true;
+  }
+  applyHex(target,duration,speed,removeIllusion=false){
+    target.runtime?.stop();
+    cancelAttackWindup(target);target.anim=target.castEnd=0;
+    if(removeIllusion&&target.illusion)target.hp=0;
+    else{
+      // Both configured forms use the same speed. A shorter overlap cannot
+      // release an existing hex early or add time to its remaining duration.
+      target.hexEnd=Math.max(target.hexEnd||0,this.time+duration);
+      target.hexBaseSpeed=speed;
+    }
+    this.onHex?.(target);
+  }
+  // JS dispel policy. Native Acyc's enemy buff removal is still unverified.
+  applyItemDispel(id,target=this.hero){
+    if(target===this.hero){
+      if(id==='eul'||id==='manta'||id==='bkb')this.clearMagicDebuffs();
+    }else if(ShadowMatch.items[id]?.active==='purge'&&!this.spellImmune(target)){
+      purgePositiveBuffs(target);
+    }
+  }
+  clearMagicDebuffs(strong=false){
+    const h=this.hero;
+    clearUnitMagicDebuffs(h,this.time,strong);
+  }
+  itemRange(id){
+    if(ShadowMatch.items[id]?.active==='purge'&&this.rules?.diffusal?.purge)return this.rules.diffusal.purge.range;
+    if(id==='linken'&&this.rules?.weaponProcs?.linken)return this.rules.weaponProcs.linken.range;
+    if(id==='abyssal'&&this.rules?.weaponProcs?.overwhelm)return this.rules.weaponProcs.overwhelm.range;
+    if(id==='scythe'&&this.rules?.scythe)return this.rules.scythe.range;
+    if(this.hero.compactMap){
+      if(id==='blink')return 950;
+      const item=ShadowMatch.items[id];
+      if(item.range>800&&item.active!=='teleport')return Math.min(1050,800+Math.round((item.range-800)*.45));
+    }
+    return (id==='blink'?this.rules?.blink?.range:null)??ShadowMatch.items[id].range;
+  }
+  blinkLanding(target,spellRange=null){
+    if(!target||!Number.isFinite(target.x)||!Number.isFinite(target.y))return null;
+    const h=this.hero,d=this.distance(h,target),range=spellRange??this.itemRange('blink');
+    const scale=d>range?range*(spellRange!=null||h.compactMap?1:.8)/d:1;
+    return this.openGround(h.x+(target.x-h.x)*scale,h.y+(target.y-h.y)*scale,
+      (x,y)=>Math.hypot(x-h.x,y-h.y)<=range+1e-9);
+  }
+  spawnIllusions(h,count=2,duration=20,damage=null){
+    for(let i=0;i<count;i++){
+      const angle=count===1?0:Math.PI+i*2*Math.PI/count;
+      const p=this.openGround(h.x+Math.round(56*Math.cos(angle)),h.y+Math.round(56*Math.sin(angle)));
+      const u=this.spawn(h.type,h.team,p.x,p.y);
+      if(this.equippedAuras.has('radiance'))u.radianceAt=this.time+(this.rules?.radianceBurn?.period??1);
+      // Snapshot form for the model and ranged projectile without copying the hero kit.
+      if(h.type==='Hlgr'&&h.dragonRank)u.dragonRank=h.dragonRank;
+      if(h.type==='Edem'&&h.levels?.[0])u.manaBreakRank=h.levels[0];
+      // A02 registers melee copies. ZBO checks A022 when damage arrives.
+      if(this.rules?.diffusal?.meleeIllusions&&!this.types[h.type].projectile&&!h.dragonRank&&
+         this.inventory.includes('diffusal'))u.diffusalCopy=true;
+      if(damage){u.illusionOutgoing=damage.outgoing;u.illusionIncoming=damage.incoming;}
+      // Images have no item timers. Snapshot passive speeds and independent pools.
+      this.applySpeedStats(u,false);
+      Object.assign(u,{illusion:true,level:this.level,illusionBurn:this.equippedAuras.has('radiance'),summoner:h,expires:this.time+duration,hp:h.hp,maxHp:h.maxHp,damage:h.damage-this.gear.damage,
+        armor:h.armor,mana:Math.max(0,Math.min(this.mana,this.maxMana)),maxMana:this.maxMana,reach:h.reach,angle:h.angle,
+        commandedTarget:h.order?h.aggro:null});
+    }
+  }
+  removeItem(id){
+    const i=this.inventory.indexOf(id);
+    if(i<0)return false;
+    const next=this.inventory.slice();next.splice(i,1);this.equip(next);return true;
+  }
+  note(msg){this.message=msg;}
+  spendMana(cost){if(this.mana<cost){this.message='法力不足';return false;}this.mana-=cost;return true;}
+  consumeStack(id){
+    if(this.charges[id]>1)this.charges[id]--;
+    else{delete this.charges[id];const i=this.inventory.indexOf(id);if(i>=0){const next=this.inventory.slice();next.splice(i,1);this.equip(next);}}
+  }
+  useItem(id,target){
+    const used=this.activateItem(id,target);
+    if(used&&this.lastPurchase?.product===id)this.lastPurchase=null;
+    return used;
+  }
+  activateItem(id,target){
+    const definition=ShadowMatch.items[id], resources=this.rules?.activeItemResources?.[id];
+    const item=definition&&resources?{...definition,...resources}:definition;
+    if(!item||!this.inventory.includes(id)||this.hero.hp<=0||this.winner!==null||this.itemDelay(id)>0)return false;
+    const blocked=itemControlError(this.hero,this.time);
+    if(blocked){this.message=blocked;return false;}
+    if(['overwhelm','purge','disarm','soulRelease','etherealBlast','transferLinken','staticCharge'].includes(item.active)){
+      if(!target&&['transferLinken','staticCharge'].includes(item.active))target=this.hero;
+      if(!this.units.includes(target)||!this.itemTarget(id,target))return false;
+      if(['transferLinken','staticCharge'].includes(item.active)&&this.distance(this.hero,target)>this.itemRange(id))return false;
+    }
+    if(['wand','dust','smoke','bladeMail','manta','overwhelm','arcticBlast','barrier','refresh','purge','ghost','etherealBlast','disarm','soulRelease','endurance','discord','demonicSummon','toggleArmlet','staticCharge','transferLinken'].includes(item.active)){
+      // Handled below; bypass legacy item.target block.
+    }else if(id==='bottle'||item.original==='bottle'){
+      const bottle=this.usableBottle(id);
+      if(!bottle||(!bottle.rune&&!bottle.charges)){this.message='魔瓶已空，靠近泉水或收取河道符';return false;}
+      this.breakInvisibility();if(bottle.rune){this.activateRune(bottle.rune);bottle.rune=null;bottle.charges=3;}
+      else{
+        bottle.charges--;this.bottleEnd=this.time+(this.rules.bottleRegen?.duration??3);
+        if(this.modelLaunchSound)this.modelLaunchSound('RestorationPotion',this.hero);
+        else this.sounds.push('RestorationPotion');
+      }
+      this.itemReady.bottle=this.time+(this.rules.bottleRegen?.cooldown??.5);return true;
+    }
+    if(id==='cheese'){
+      this.breakInvisibility();this.itemReady.cheese=this.time+item.cooldown;
+      restoreHealth(this.hero,2500);this.mana=Math.min(this.maxMana,this.mana+1000);
+      const bag=this.inventory.slice();bag.splice(bag.indexOf(id),1);this.equip(bag);return true;
+    }
+    if(id==='shadowAmulet'){
+      if(this.amuletFade)return false;
+      this.stop(true);this.hero.dir=[0,0];this.breakInvisibility();
+      const rule=this.rules?.detection?.invisibility?.amulet;
+      const at=this.time+(rule?.fade??1.5);
+      this.amuletFade={x:this.hero.x,y:this.hero.y,at};
+      if(rule)Object.assign(this.amuletFade,{next:this.time+rule.interval,end:at+rule.duration});
+      return true;
+    }
+    if(id==='shadowBlade'||id==='soulRing'){
+      if(this.mana<(item.mana||0))return false;
+      if(id!=='shadowBlade'||!this.teleport)this.stop(true);
+      this.breakInvisibility();this.mana-=item.mana||0;this.itemReady[id]=this.time+item.cooldown;
+      if(id==='shadowBlade'){
+        const rule=this.rules?.detection?.invisibility?.blade;
+        this.windWalkEnd=this.time+(rule?.duration??14);this.fadeAt=this.time+(rule?.fade??.3);
+      }
+      else{
+        spendHealthNonlethal(this.hero,150);
+        const granted=Math.min(150,this.maxMana-this.mana);
+        this.mana+=granted;
+        this.soulMana={end:this.time+10,left:granted,reserve:150-granted,last:this.mana};
+      }
+      return true;
+    }
+    if(item.target==='ally'&&(id==='salve'||id==='clarity')&&!target)target=this.hero;
+    if(item.target&&id!=='blink'&&!['overwhelm','purge','etherealBlast','disarm','soulRelease','discord','staticCharge','transferLinken'].includes(item.active)){
+      if(!target){this.message='请选择目标';return false;}
+      const range=this.itemRange(id);
+      if(this.distance(this.hero,target)>range){this.message='超出施放距离';return false;}
+      if(this.mana<(item.mana||0)){this.message='法力不足';return false;}
+      if(id==='bloodstone'){
+        if(!Number.isFinite(target.x)||!Number.isFinite(target.y)||!this.onPocketDeny)return false;
+        this.mana-=item.mana;this.itemReady[id]=this.time+item.cooldown;this.onPocketDeny();return true;
+      }
+      if(id==='midas'){
+        if(!this.units.includes(target)||!this.itemTarget(id,target))return false;
+        this.stop(true);this.breakInvisibility();this.itemReady[id]=this.time+item.cooldown;
+        const u=this.hero;
+        this.modelLaunchSound?.('StrongDrinkMissile',u);
+        this.bolts.push({id:++this.serial,from:u,to:target,x:u.x,y:u.y,startX:u.x,startY:u.y,targetLevel:target.level??this.types[target.type].xp??1,speed:700,spell:'transmute',dodgeable:true});
+        return true;
+      }
+      if(item.active==='energyBurst'){
+        if(!this.units.includes(target)||!this.itemTarget(id,target))return false;
+        this.stop(true);this.breakInvisibility();this.mana-=item.mana;
+        this.itemReady[item.cooldownGroup]=this.time+item.cooldown;
+        if(this.itemBlocked(id,target))return true;
+        this.onEnergyBurst?.(target);this.hurt(this.hero,target,item.burstDamage,true);
+        return true;
+      }
+      if(['orchid','forceStaff','dominator','medallion','atos','scythe'].includes(id)){
+        if(!this.units.includes(target)&&target!==this.hero||!this.itemTarget(id,target))return false;
+        this.stop(true);this.breakInvisibility();
+        this.mana-=item.mana||0;this.itemReady[id]=this.time+item.cooldown;
+        if(this.itemBlocked(id,target))return true;
+        if(id==='medallion'){
+          // N0O/NIO each remove their ability on their own seven-second timer.
+          // An overlapping cast adds another removal timer, not another seven armor.
+          const end=this.time+7;
+          for(const [unit,key] of [[this.hero,'valorPenalty'],[target,target.team===this.hero.team?'valorBonus':'valorPenalty']]){
+            unit[key]=(unit[key]||[]).filter(t=>t>this.time);
+            unit[key].push(end);unit.valorArtEnd=end;
+          }
+        }else if(id==='scythe'){
+          const rule=this.rules?.scythe;
+          this.applyHex(target,(this.combatHero(target)?rule?.heroDuration:rule?.duration)??3.5,rule?.speed??140,true);
+        }else if(id==='atos'){
+          target.atosEnd=this.time+4;this.onAtosCast?.(target);
+        }else if(id==='orchid'){
+          interruptSilencedCast(target);
+          target.orchid={from:this.hero,end:this.time+5,damage:0};
+          (target.orchidMarks??=[]).push(target.orchid);
+          this.modelLaunchSound?.('DarkRitual',target);
+          if(this.effects)this.effects.push({id:++this.serial,kind:'orchidCast',team:this.hero.team,x:target.x,y:target.y,end:this.time+.75});
+        }else if(id==='forceStaff'){
+          const rule=this.rules.forceStaffRules,steps=rule?.steps??10,sample=rule?.sample??25;
+          let distance=rule?.distance??600;
+          const dx=Math.cos(target.angle),dy=Math.sin(target.angle),bound=n=>Math.max(-8142,Math.min(8142,n));
+          // K2O samples 600..25, then stores the length to the bounded point.
+          while(distance>sample&&!this.forceLanding(bound(target.x+dx*distance),bound(target.y+dy*distance)))distance-=sample;
+          const step=Math.hypot(bound(target.x+dx*distance)-target.x,bound(target.y+dy*distance)-target.y)/steps;
+          (target.forceMove??=[]).push({relative:true,dx:dx*step,dy:dy*step,at:this.time+(rule?.interval??.04),n:0,steps});
+          this.modelLaunchSound?.('Blink',target);
+          if(this.effects)this.effects.push({id:++this.serial,kind:'forceCast',team:this.hero.team,x:target.x,y:target.y,end:this.time+.5});
+        }else if(id==='dominator'){
+          const last=this.hero.dominated;if(last&&last.hp>0){last.hp=0;last.aggro=last.victim=null;}
+          const wasDominated=!!target.master;
+          if(target.master?.dominated===target)target.master.dominated=null;
+          target.petPoint=null;target.team=this.hero.team;target.summoner=this.hero;target.master=this.hero;target.home=null;target.route=null;target.camp=null;
+          target.aggro=target.victim=null;target.returning=false;target.wind=0;if(!wasDominated){target.maxHp+=500;target.hp+=500;}
+          this.hero.dominated=target;this.sightCache.clear();
+        }
+        return true;
+      }
+      if(id==='salve'||id==='clarity'){
+        if(!this.units.includes(target)||target.team!==this.hero.team||target.hp<=0||!this.combatHero(target)||target.illusion)return false;
+        const owner=target.runtime||(target===this.hero?this:null);
+        if(!owner)return false;
+        if(id==='clarity'){
+          this.stop(true);owner.clarityEnd=this.time+(this.rules.clarityRegen?.duration??40);
+        }else owner.salveEnd=this.time+(this.rules.salveRegen?.duration??10);
+      }else if(id==='eul'){
+        if(!this.units.includes(target)||target.hp<=0||target.cycloneEnd>this.time||
+           target!==this.hero&&!this.canCycloneEnemy(target)){
+          this.message='请选择自己或可见的敌方单位';return false;
+        }
+        this.stop(true);
+        if(!this.itemBlocked(id,target)){
+          this.applyItemDispel(id,target);
+          target.runtime?.stop();cancelAttackWindup(target);target.aggro=null;
+          const rule=this.rules.cycloneRules;
+          const duration=(this.combatHero(target)?rule?.heroDuration:rule?.duration)??2.5;
+          target.cycloneEnd=this.time+duration;
+          // VMO registers VLO separately. A second cast cannot replace the first timer.
+          if(target!==this.hero)(target.cycloneHits??=[]).push({
+            from:this.hero,at:this.time+(rule?.delay??duration),damage:rule?.damage??50
+          });
+          target.razeCast=null;disjointBolts(this.world||this,target,true);
+        }
+      }else if(id==='observer'||id==='sentry'){
+        const error=this.wardError(id,target);
+        if(error){this.message=error;return false;}
+        this.placeWard(id,this.hero.team,target);
+      }else if(id==='quelling'&&target.ward){
+        if(target.team===this.hero.team||target.hp<=0||!this.units.includes(target)||!this.visibleTo(this.hero.team,target)){
+          this.message='需要先侦测到敌方守卫';return false;
+        }
+        this.damageWard(this.hero,target,100);
+      }else{
+        if(!this.trees.includes(target)||target.cut){this.message='请选择一棵树';return false;}
+        this.changeTree(target,true);
+        if(id==='tango')this.tangoEnd=this.time+16;
+      }
+      this.breakInvisibility();this.mana-=item.mana||0;
+      if(item.stack)this.consume(id);
+      this.itemReady[id]=this.time+(item.cooldown??0);this.message='';return true;
+    }
+    if(item.active==='wand'){
+      const slot=firstWand(this.inventory);
+      const n=this.charges[slot]||0;
+      if(n<=0){this.note('暂无充能');return false;}
+      this.charges[slot]=0;
+      restoreHealth(this.hero,n*15);
+      this.mana=Math.min(this.maxMana,this.mana+n*15);
+      this.itemReady[id]=this.time+(item.cooldown??13);
+      this.modelLaunchSound?.('RestorationPotion',this.hero);
+      if(this.effects)this.effects.push({id:++this.serial,kind:'mekHeal',follow:this.hero,team:this.hero.team,x:this.hero.x,y:this.hero.y,end:this.time+.9});
+      return true;
+    }
+    if(item.active==='dust'){
+      if(!this.spendMana(item.mana||0))return false;
+      const dust=this.rules?.detection?.dust,radius=dust?.radius??1050;
+      this.consumeStack(id);
+      this.itemReady[id]=this.time+(dust?.cooldown??item.cooldown??60);
+      this.modelLaunchSound?.('DarkRitual',this.hero);
+      if(this.effects)this.effects.push({id:++this.serial,kind:'dustCast',team:this.hero.team,x:this.hero.x,y:this.hero.y,radius,end:this.time+.8});
+      const world=this.world||this;
+      for(const v of this.units){
+        if(v.team===this.hero.team||v.hp<=0||v.structure||v.ward)continue;
+        const distance=this.distance(this.hero,v);
+        if(distance<=radius)v.dustEnd=Math.max(v.dustEnd||0,this.time+(dust?.duration??12));
+        // MOO can attach a watcher to an already dusted hero outside the native area.
+        if(dust?.watchRadius!=null&&distance<=dust.watchRadius&&v.dustEnd>this.time&&
+           ((v.dustWatchEnd>this.time)||(world.combatHero(v)&&world.mapRangeTarget(v))))v.dustWatchEnd=v.dustEnd;
+      }
+      return true;
+    }
+    if(item.active==='manta'){
+      if(!this.spendMana(item.mana||0))return false;
+      this.applyItemDispel(id);
+      const ranged=!!(this.hero.dragonRank||this.types[this.hero.type]?.projectile);
+      const images=this.rules.mantaImages?.[ranged?'ranged':'melee'];
+      this.itemReady[id]=this.time+(images?.cooldown??(ranged?50:35));
+      this.modelLaunchSound?.('PolymorphDone',this.hero);
+      if(this.effects)this.effects.push({id:++this.serial,kind:'mantaCast',team:this.hero.team,x:this.hero.x,y:this.hero.y,end:this.time+.8});
+      if(this.spawnIllusions)this.spawnIllusions(this.hero,images?.count??2,images?.duration??20,images);
+      return true;
+    }
+    if(item.active==='overwhelm'){
+      if(!target||target.hp<=0||target.team===this.hero.team||target.structure||target.ward||this.distance(this.hero,target)>this.itemRange(id))return false;
+      if(!this.spendMana(item.mana||0))return false;
+      this.itemReady[id]=this.time+(item.cooldown??60);
+      this.modelLaunchSound?.('ThunderBoltMissileDeath',target);
+      if(this.effects)this.effects.push({id:++this.serial,kind:'thunder',team:this.hero.team,x:target.x,y:target.y,radius:180,end:this.time+.5});
+      if(!this.itemBlocked(id,target)){
+        const rule=this.rules?.weaponProcs?.overwhelm;
+        stunUnit(this,target,(this.combatHero(target)?rule?.heroDuration:rule?.duration)??2);
+      }
+      return true;
+    }
+    if(item.active==='soulRelease'){
+      if(!target||target.hp<=0||target.structure||target.ward||this.distance(this.hero,target)>item.range)return false;
+      if(!(this.charges[id]>0)){this.note('骨灰盒暂无充能');return false;}
+      this.charges[id]--;
+      this.itemReady[id]=this.time+(item.cooldown??7);
+      const isAlly=target.team===this.hero.team;
+      this.modelLaunchSound?.(isAlly?'RestorationPotion':'DarkRitual',target);
+      if(this.effects)this.effects.push({id:++this.serial,kind:isAlly?'urnHeal':'urnBurn',team:this.hero.team,x:target.x,y:target.y,end:this.time+1.1});
+      if(isAlly)target.urnHeal={start:this.time,end:this.time+8,rate:50};
+      else if(!this.spellImmune(target)){
+        const rule=this.rules?.urn;
+        if(rule){
+          // L1O creates a separate death-bound timer per successful cast.
+          const timers=target.urnBurn?.timers??[];
+          timers.push({from:this.hero,next:this.time+rule.interval,left:rule.ticks});
+          target.urnBurn={timers,end:this.time+rule.interval*rule.ticks};
+        }else target.urnBurn={from:this.hero,start:this.time,end:this.time+8,rate:18.75};
+      }
+      return true;
+    }
+    if(item.active==='endurance'){
+      if(!(this.charges[id]>0)){this.note('战鼓充能已耗尽');return false;}
+      this.charges[id]--;
+      this.itemReady[id]=this.time+(item.cooldown??30);
+      this.modelLaunchSound?.('BattleRoar',this.hero);
+      if(this.effects)this.effects.push({id:++this.serial,kind:'drumCast',team:this.hero.team,x:this.hero.x,y:this.hero.y,end:this.time+1.0});
+      for(const ally of this.units){
+        const world=this.world||this;
+        if(ally.team!==this.hero.team||!(world.ownerOf(ally)||ally.master||ally.summoner)||
+          !world.mapRangeBase(ally)||itemBuffExcludedTypes.has(ally.type)||this.distance(this.hero,ally)>925)continue;
+        ally.drumEnd=Math.max(ally.drumEnd||0,this.time+6);
+      }
+      return true;
+    }
+    if(item.active==='discord'){
+      if(!target||this.distance(this.hero,target)>item.range)return false;
+      if(!this.spendMana(item.mana||0))return false;
+      this.itemReady[id]=this.time+(item.cooldown??20);
+      this.modelLaunchSound?.('DarkRitual',this.hero);
+      if(this.effects)this.effects.push({id:++this.serial,kind:'veilCast',team:this.hero.team,x:target.x,y:target.y,radius:625,end:this.time+.8});
+      for(const v of this.units){
+        if(v.team===this.hero.team||!(this.world||this).mapRangeTarget(v)||itemBuffExcludedTypes.has(v.type)||this.distance(target,v)>625)continue;
+        v.veilEnd=Math.max(v.veilEnd||0,this.time+25);
+      }
+      return true;
+    }
+    if(item.active==='smoke'){
+      this.consumeStack(id);
+      this.itemReady[id]=this.time+(item.cooldown??90);
+      this.modelLaunchSound?.('DarkRitual',this.hero);
+      const world=this.world||this,rule=this.rules.smokeRules;
+      for(const ally of this.units){
+        if(ally.team!==this.hero.team||ally.hp<=0||this.distance(this.hero,ally)>(rule?.radius??1200))continue;
+        if(rule){
+          if(ally.structure||world.hasUnitMarker(ally,'A04R')||
+             !(world.ownerOf(ally)||ally.summoner?.runtime||ally.master?.runtime)||world.smokeBlocked(ally))continue;
+          ally.smokeNext=this.time+rule.interval;
+        }else if(!this.combatHero(ally))continue;
+        ally.smokeEnd=this.time+(rule?rule.interval*rule.ticks:35);
+        world.ownerOf(ally)?.updateInvisibility();
+        if(this.effects)this.effects.push({id:++this.serial,kind:'smokeCast',mask:1<<this.hero.team,team:this.hero.team,x:ally.x,y:ally.y,end:this.time+1.0});
+      }
+      return true;
+    }
+    if(item.active==='purge'){
+      const purge=this.rules?.diffusal?.purge;
+      if(!target||target.hp<=0||target.team===this.hero.team||target.structure||target.ward||this.distance(this.hero,target)>this.itemRange(id))return false;
+      if(!(this.charges[id]>0)){this.note('散失充能已耗尽');return false;}
+      this.charges[id]--;
+      this.itemReady[id]=this.time+(purge?.cooldown??item.cooldown??8);
+      this.modelLaunchSound?.('Purge',target);
+      if(this.effects)this.effects.push({id:++this.serial,kind:'purgeCast',team:this.hero.team,x:target.x,y:target.y,end:this.time+.85});
+      if(this.itemBlocked(id,target))return true;
+      if(target.illusion){target.hp=0;return true;}
+      if(!this.spellImmune(target)){
+        this.applyItemDispel(id,target);
+        // Bprg is independent of Frost Nova. Keep the JS movement fallback until the native curve is verified.
+        const duration=(this.combatHero(target)?purge?.heroDuration:purge?.duration)??4;
+        const slows=target.skillSlows??={};
+        slows.purge={start:this.time,end:this.time+duration,move:.3,attack:0};
+      }
+      return true;
+    }
+    if(item.active==='ghost'){
+      const rule=this.rules.etherealBlast,duration=rule?.ghostScepterDuration;
+      this.itemReady[id]=this.time+(rule?.ghostScepterCooldown??item.cooldown??30);
+      if(rule?.ghostScepterExcludedTypes&&(this.spellImmune(this.hero)||rule.ghostScepterExcludedTypes.includes(this.hero.type)))return true;
+      if(duration)this.applyEthereal(this.hero,duration,0,true);
+      else this.hero.etherealEnd=this.time+4;
+      this.modelLaunchSound?.('DarkRitual',this.hero);
+      if(this.effects)this.effects.push({id:++this.serial,kind:'etherealCast',team:this.hero.team,x:this.hero.x,y:this.hero.y,end:this.time+.7});
+      return true;
+    }
+    if(item.active==='etherealBlast'&&this.rules.etherealBlast){
+      const rule=this.rules.etherealBlast,world=this.world||this;
+      if(!this.units.includes(target)||!this.itemTarget(id,target)||this.distance(this.hero,target)>rule.range||!this.spendMana(rule.mana))return false;
+      this.itemReady[id]=this.time+rule.cooldown;
+      if(this.itemBlocked(id,target))return true;
+      const primary=(this.hero.stats||ShadowMatch.shadowStats).primary.toLowerCase();
+      world.etherBlasts.push({id:++world.etherBlastSerial,angle:this.hero.angle,caster:this.hero,target,x:this.hero.x,y:this.hero.y,elapsed:0,
+        life:target.lifeVersion,damage:rule.base+rule.multiplier*this.attributes[primary]});
+      return true;
+    }
+    if(item.active==='etherealBlast'){
+      if(!target||target.hp<=0||target.structure||target.ward||this.distance(this.hero,target)>item.range)return false;
+      if(!this.spendMana(item.mana||0))return false;
+      this.itemReady[id]=this.time+20;
+      this.modelLaunchSound?.('DarkRitual',target);
+      if(this.effects)this.effects.push({id:++this.serial,kind:'etherealCast',team:this.hero.team,x:target.x,y:target.y,end:this.time+.75});
+      if(target.team===this.hero.team){
+        target.etherealEnd=Math.max(target.etherealEnd||0,this.time+4);
+        return true;
+      }
+      this.hero.etherealEnd=Math.max(this.hero.etherealEnd||0,this.time+4);
+      if(this.itemBlocked(id,target))return true;
+      if(!this.spellImmune(target)){
+        const primary=this.primaryAttr?this.primaryAttr():Math.max(this.str||0,this.agi||0,this.int||0);
+        target.etherealEnd=Math.max(target.etherealEnd||0,this.time+3);
+        applyItemCold(target,this.time,3);
+        this.hurt(this.hero,target,75+2*primary,true);
+      }
+      return true;
+    }
+    if(item.active==='disarm'){
+      if(!target||target.hp<=0||target.team===this.hero.team||target.structure||target.ward||this.distance(this.hero,target)>item.range)return false;
+      if(!this.spendMana(item.mana||0))return false;
+      this.itemReady[id]=this.time+(item.cooldown??30);
+      this.modelLaunchSound?.('PolymorphDone',target);
+      if(this.itemBlocked(id,target))return true;
+      if(!this.spellImmune(target)){
+        const ranged=(this.world||this).rangedAttack(target);
+        cancelAttackWindup(target);
+        target.halberdEnd=Math.max(target.halberdEnd||0,this.time+(ranged?4.5:3));
+        target.halberdCheck=this.time+.1;
+      }
+      return true;
+    }
+    if(item.active==='arcticBlast'){
+      if(!this.spendMana(item.mana||0))return false;
+      this.itemReady[id]=this.time+(item.cooldown??30);
+      this.modelLaunchSound?.('FrostNova',this.hero);
+      const world=this.world||this;
+      const wave={id:++world.serial,kind:'shivaWave',team:this.hero.team,caster:this.hero,x:this.hero.x,y:this.hero.y,
+        radius:777,start:this.time,end:this.time+2.28,tick:0,hit:new Set()};
+      world.shivaWaves.push(wave);world.effects?.push(wave);
+      return true;
+    }
+    if(item.active==='barrier'){
+      if(!this.spendMana(item.mana||0))return false;
+      this.itemReady[id]=this.time+(item.cooldown??60);
+      this.modelLaunchSound?.('InnerFire',this.hero);
+      const rule=this.rules?.pipeBarrier;
+      for(const ally of this.units){
+        const distance=this.distance(this.hero,ally);
+        if(ally.team!==this.hero.team||ally.hp<=0||ally.structure||ally.ward||distance>(rule?.enumerationRadius??900))continue;
+        const hero=this.combatHero(ally);
+        if(hero&&ally.pipeReady>this.time)continue;
+        if(hero&&rule)ally.pipeReady=this.time+rule.heroLock;
+        if(distance>(rule?.castRange??900)||ally.barrierEnd>this.time&&ally.barrierHp>0)continue;
+        ally.barrierHp=rule?.capacity??400;
+        ally.barrierEnd=this.time+((hero?rule?.heroDuration:rule?.duration)??12);
+      }
+      return true;
+    }
+    if(item.active==='refresh'){
+      if(!this.spendMana(item.mana||0))return false;
+      if(this.cool)this.cool.fill(0);
+      if(this.hero.ready){this.hero.ready.fill(0);this.hero.rebirthPulseReady=0;}
+      this.hero.linkenReady=0;
+      for(const key of Object.keys(this.itemReady))if(key!==id)this.itemReady[key]=0;
+      this.itemReady[id]=this.time+(item.cooldown??185);
+      this.modelLaunchSound?.('InnerFire',this.hero);
+      if(this.effects)this.effects.push({id:++this.serial,kind:'refreshCast',team:this.hero.team,x:this.hero.x,y:this.hero.y,end:this.time+1.2});
+      return true;
+    }
+    if(item.active==='transferLinken'){
+      const ally=target;
+      const shield=this.rules?.weaponProcs?.linken;
+      ally.linkenSourceId=this.hero.id;
+      ally.linkenBuffEnd=this.time+(shield?.duration??17);
+      this.itemReady[id]=this.hero.linkenReady=this.time+(shield?.cooldown??item.cooldown??17);
+      this.modelLaunchSound?.('InnerFire',ally);
+      return true;
+    }
+    if(item.active==='staticCharge'){
+      const ally=target;
+      if(!this.spendMana(item.mana||0))return false;
+      ally.staticChargeEnd=this.time+15;
+      ally.staticChargeOwner=this.hero;
+      this.itemReady[id]=this.time+(item.cooldown??35);
+      this.modelLaunchSound?.('LightningBolt',ally);
+      return true;
+    }
+    if(item.active==='bladeMail'){
+      if(!this.spendMana(item.mana||0))return false;
+      this.hero.bladeMailEnd=this.time+4.5;
+      this.itemReady[id]=this.time+(item.cooldown??17);
+      this.modelLaunchSound?.('InnerFire',this.hero);
+      return true;
+    }
+    if(item.active==='demonicSummon'){
+      const book=this.rules.necronomicon?.[id],owner=this.hero;
+      if(!this.spendMana(book?.mana??item.mana??0))return false;
+      this.itemReady[id]=this.time+(book?.cooldown??item.cooldown??95);
+      this.modelLaunchSound?.('DarkRitual',this.hero);
+      if(this.effects)this.effects.push({id:++this.serial,kind:'warcry',follow:this.hero,team:this.hero.team,x:this.hero.x,y:this.hero.y,end:this.time+1.2});
+      if(book){
+        for(const pet of this.units){
+          if(pet.necronomicon&&pet.summoner===owner&&pet.hp>0)pet.hp=0;
+        }
+        const x=owner.x+book.offset*Math.cos(owner.angle),y=owner.y+book.offset*Math.sin(owner.angle);
+        for(const type of book.units){
+          const point=this.openGround(x,y),pet=this.spawn(type,owner.team,point.x,point.y);
+          if(book.manaBurn?.unit===type)pet.manaBurn=book.manaBurn;
+          if(book.lastWill?.unit===type)pet.lastWill=book.lastWill.damage;
+          if(book.feedback?.unit===type)pet.feedback=book.feedback;
+          if(book.endurance?.unit===type){
+            const aura=book.endurance;
+            pet.moveAura={radius:aura.radius,bonus:aura.movement};
+            pet.attackAura={radius:aura.radius,bonus:aura.attack};
+          }
+          if(book.trueSight?.[type])pet.trueSight=book.trueSight[type];
+          Object.assign(pet,{necronomicon:true,master:owner,summoner:owner,angle:owner.angle,expires:this.time+book.duration});
+        }
+      }else this.spawnIllusions(owner,2,40);
+      return true;
+    }
+    if(item.active==='toggleArmlet'){
+      const idx=this.inventory.indexOf(id);
+      if(idx<0)return false;
+      const turningOn=id==='armlet';
+      if(turningOn&&this.inventory.includes('armletOn'))return false;
+      this.inventory[idx]=item.alternate;
+      this.inventoryVersion++;
+      this.armlet=turningOn?{str:0,elapsed:0,nextDrain:.1}:null;
+      // V1O keeps missing health constant. refreshStats already applies the HP delta.
+      this.refreshStats();
+      if(turningOn&&!this.hero.infestHost)spendHealthNonlethal(this.hero,4);
+      this.modelLaunchSound?.(turningOn?'InnerFire':'DarkRitual',this.hero);
+      return true;
+    }
+    if(item.active==='toggleBurn'){
+      this.modelLaunchSound?.('DarkRitual',this.hero);
+      const bag=this.inventory.slice();bag[bag.indexOf(id)]=item.alternate;this.equip(bag);
+      this.itemReady.radiance=this.time+item.cooldown;
+      this.message=id==='radiance'?'辉耀灼烧已关闭':'辉耀灼烧已开启';return true;
+    }
+    if(item.active==='toggleAura'){
+      this.modelLaunchSound?.('InnerFire',this.hero);
+      const bag=this.inventory.slice();bag[bag.indexOf(id)]=item.alternate;this.equip(bag);
+      this.message=ShadowMatch.items[item.alternate].variantOf?'护甲光环仅作用于英雄':'护甲光环作用于英雄和小兵';return true;
+    }
+    if(item.treadForm)return this.switchTreads(this.inventory.indexOf(id));
+    if(item.active==='teleport'){
+      if(!this.travelTargets(id).includes(target)){this.message='请选择友方传送目标';return false;}
+      if(this.mana<75){this.message='传送需要 75 法力';return false;}
+      this.stop(true);this.move=[0,0];this.mana-=75;
+      if(id==='tp')this.consume(id);
+      const clearsEthereal=id==='travel'||(id==='tp'&&!this.rules.etherealBlast?.ghostScepterExcludedTypes?.includes(this.hero.type));
+      this.teleport={id,target,end:this.time+3,clearsEthereal};
+      this.itemReady.travel=this.itemReady.tp=this.time+(id==='tp'?45:35);
+    }else if(id==='blink'){
+      if(this.hero.frozenUntil>this.time){this.message='冰封期间无法闪烁';return false;}
+      const h=this.hero,point=this.blinkLanding(target);
+      if(!point){this.message='此处无法闪烁';return false;}
+      this.stop(true);this.onBlinkEffect?.(false);relocateUnit(h,point);this.sightCache.clear();
+      this.onBlinkEffect?.(true);this.itemReady[id]=this.time+(this.rules?.blink?.cooldown??12);
+      disjointBolts(this.world||this,h);
+    }else if(id==='satanic'){
+      const rage=this.rules?.weaponProcs?.lifesteal?.satanic;
+      this.stop(true);this.rageEnd=this.time+(rage?.duration??3.5);this.itemReady[id]=this.time+(rage?.cooldown??item.cooldown);
+    }else if(id==='madness'){
+      if(this.mana<item.mana){this.message='法力不足';return false;}
+      this.stop(true);this.mana-=item.mana;this.berserkEnd=this.time+12;this.world?.spellSound('BattleRoar',this.hero);
+      this.itemReady[id]=this.time+25;this.refreshStats();
+    }else if(id==='bkb'){
+      this.stop(true);
+      const uses=this.avatarUses++,stages=this.rules.blackKingBar;
+      const stage=stages?.[Math.min(uses,stages.length-1)];
+      const duration=stage?.duration??Math.max(5,10-uses);
+      this.avatarStart=this.time;this.avatarEnd=this.time+duration;this.itemReady[id]=this.time+(stage?.cooldown??(50+(duration-4)*5));
+      this.applyItemDispel(id);this.message='天神下凡';
+    }else if(id==='crimson'){
+      this.stop(true);this.breakInvisibility();this.itemReady[id]=this.time+item.cooldown;
+      this.modelLaunchSound?.('InnerFire',this.hero);
+      for(const ally of this.units){
+        if(ally.hp<=0||ally.team!==this.hero.team||ally.structure||ally.ward||ally.healingWard||
+          this.distance(this.hero,ally)>775||ally.guardReady>this.time)continue;
+        if(this.combatHero(ally))ally.guardReady=this.time+70;
+        if(!(ally.guardEnd>this.time))ally.guardStart=this.time;
+        // YLO schedules a separate removal for every accepted cast on a creep.
+        ally.guardRemovals=(ally.guardRemovals||[]).filter(end=>end>this.time);
+        ally.guardRemovals.push(this.time+10);ally.guardEnd=ally.guardRemovals[0];
+      }
+    }else if(id==='buckler'||id==='mekansm'){
+      if(this.mana<item.mana){this.message='法力不足';return false;}
+      this.stop(true);this.mana-=item.mana;this.itemReady[id]=this.time+item.cooldown;
+      this.breakInvisibility();this.onArmorItem?.('armorCast',this.hero);
+      for(const ally of this.units){
+        if(ally.hp<=0||ally.team!==this.hero.team||ally.structure||ally.ward||ally.healingWard)continue;
+        const distance=this.distance(this.hero,ally),hero=this.combatHero(ally);
+        if(distance<=750){
+          ally.itemArmor=id;
+          ally.itemArmorEnd=this.time+(id==='buckler'&&!hero?30:25);
+        }
+        // YYO enumerates 775 units. YXO stores its independent 25s timer only on heroes.
+        if(id==='mekansm'&&distance<=775&&!(ally.mekHealReady>this.time)){
+          restoreHealth(ally,250);
+          if(hero)ally.mekHealReady=this.time+25;
+          this.onArmorItem?.('mekHeal',ally);
+        }
+      }
+    }else if(id==='arcane'){
+      if(this.mana<35){this.message='秘法鞋需要 35 法力';return false;}
+      this.stop(true);this.mana-=35;
+      // 6.83d N8O searches 600 range plus the map's 25-unit allowance.
+      for(const unit of this.units){
+        const ally=unit===this.hero?this:unit.runtime;
+        if(!ally||unit.hp<=0||unit.team!==this.hero.team||this.distance(this.hero,unit)>625)continue;
+        ally.mana=Math.min(ally.maxMana,ally.mana+135);
+        this.onReplenish?.(unit);
+      }
+      this.itemReady[id]=this.time+55;
+    }else if(id==='phase'||id==='butterfly'){
+      this.stop(true);if(id==='phase')this.phaseEnd=this.time+4;else this.flutterEnd=this.time+8;
+      this.itemReady[id]=this.time+(id==='phase'?8:35);this.refreshStats();
+
+    }else return false;
+    this.breakInvisibility();return true;
+  }
+  breakTranquil(){
+    if(!this.inventory.includes('tranquil'))return;
+    this.tranquilReady=this.time+13;this.refreshStats();
+  }
+  switchTreads(slot){
+    const cycle=['treads','treadsStr','treadsInt'],index=cycle.indexOf(this.inventory[slot]);
+    if(index<0||this.hero.hp<=0||this.winner!==null)return false;
+    const next=this.inventory.slice();next[slot]=cycle[(index+1)%3];this.equip(next);return true;
+  }
+  canLearn(slot) {
+    const rank=this.skills[slot];
+    return this.points>0 && rank<(slot===4?10:slot===3?3:4) && this.level>=(slot===3?6+5*rank:1+2*rank);
+  }
+  learn(slot) {if(this.canLearn(slot)){this.skills[slot]++;this.points--;this.message='';if(slot===4)this.refreshStats();}}
+  updateInvisibility(){
+    const u=this.hero;
+    const invisible=u.hp>0&&(u.guise?.end>this.time||u.abilityCast?.kind==='sandStorm'||u.sandFadeEnd>this.time||this.runeEnds.invisibility>this.time||this.windWalkEnd>this.time&&this.fadeAt<=this.time||!!this.amuletFade&&this.amuletFade.at<=this.time+1e-8||(u.mobileBuffs?.A025?.end>this.time||u.mobileBuffs?.A07A?.end>this.time)&&u.skillFadeAt<=this.time||u.moonlightEnd>this.time&&(u.moonlightFadeAt||0)<=this.time||u.smokeEnd>this.time);
+    if(invisible||this.itemRuneInvisible){
+      if(!!u.invisible!==invisible){u.invisible=invisible;this.sightCache.clear();}
+      this.itemRuneInvisible=invisible;
+    }
+  }
+  breakSmoke(){
+    if(!this.hero.smokeEnd)return;
+    this.hero.smokeEnd=this.hero.smokeNext=0;
+    this.updateInvisibility();
+    this.sightCache.clear();
+  }
+  breakInvisibility(){
+    if(this.hero.guise&&!this.hero.guise.self)endGuise(this.hero);
+    this.hero.sandFadeEnd=0;
+    if(this.hero.mobileBuffs){delete this.hero.mobileBuffs.A025;delete this.hero.mobileBuffs.A07A;}
+    // MXO schedules the invisibility cast independently. Only an applied buff can break.
+    if(this.amuletFade&&(this.hero.hp<=0||this.amuletFade.next==null||this.amuletFade.at<=this.time+1e-8))this.amuletFade=null;
+    this.windWalkEnd=0;this.fadeAt=0;this.itemRuneInvisible=false;
+    // LAO listens for attack starts, not ordinary spell/item releases.
+    if(!this.rules?.smokeRules||this.hero.hp<=0)this.breakSmoke();
+    if(this.hero.moonlightEnd>this.time)this.hero.moonlightFadeAt=this.time+(this.hero.moonlightFade||0);
+    this.runeEnds.invisibility=0;
+    if(this.hero.invisible&&!(this.hero.smokeEnd>this.time)){this.hero.invisible=false;this.sightCache.clear();}
+    this.itemRuneInvisible=this.hero.smokeEnd>this.time;
+  }
+  activateRune(drop){
+    const k=drop.kind,h=this.hero;
+    if(k==='bounty'){
+      const minutes=Math.floor(this.time/60),gold=drop.first?100:50+2*minutes;
+      this.addGold(gold,true,"rune");this.gainXp(drop.first?100:50+5*minutes);
+    }else if(k==='illusion'){
+      const form=h.dragonRank||this.types[h.type]?.projectile?'ranged':'melee';
+      const images=this.rules?.illusionRuneImages?.[form];
+      this.spawnIllusions(h,images?.count??2,images?.duration??75,images);
+    }else{
+      this.runeEnds[k]=this.time+({damage:45,haste:30,invisibility:this.rules?.detection?.invisibility?.runeDuration??45,regeneration:30})[k];
+      if(k==='invisibility')this.updateInvisibility();
+    }
+    this.message=ShadowMatch.dropNames[k]+'已生效';
+  }
+  takeDrop(d){
+    if(incapacitated(this.hero,this.time))return false;
+    if(!this.drops.includes(d)||this.hero.hp<=0||this.hero.cycloneEnd>this.time||this.distance(this.hero,d)>(d.rune&&this.hero.compactMap?280:150)||this.winner!==null)return false;
+    if(d.rune){
+      const bottle=this.bottles.find(b=>!b.rune);
+      if(bottle){bottle.rune=d;bottle.expires=this.time+120;this.message='魔瓶已装入'+ShadowMatch.dropNames[d.kind];
+        if(this.lastPurchase?.id==='bottle'&&bottle===this.bottles.at(-1))this.lastPurchase=null;}
+      else this.activateRune(d);
+    }else{
+      if(d.expires<=this.time)return false;
+      const gear=ShadowMatch.items[d.kind],stacking=gear.stack&&this.inventory.includes(d.kind);
+      if(this.inventory.length>=6&&!stacking||d.kind==='aegis'&&this.inventory.includes('aegis')){this.message='需要空物品栏';return false;}
+      let item=d.kind;
+      if(item==='rapier'){
+        if(d.free||d.team!==this.hero.team)item='rapierFree';
+        else if(d.owner!==(this.hero.slot??0)){item='rapierMuted';this.heldRapierOwners.push(d.owner);}
+      }
+      if(d.owner!=null&&d.owner!==(this.hero.slot??0)&&ShadowMatch.items['held_'+item]){
+        item='held_'+item;(this.loanedItems[item]??=[]).push({owner:d.owner,uses:d.uses,broken:d.broken,ready:d.ready,stone:d.stone});
+      }
+      if(gear.stack)this.charges[item]=(this.charges[item]||0)+(d.charges||1);
+      if(d.kind==='bottle'){
+        const bottle=d.bottle||{charges:0,rune:null};
+        if(bottle.rune&&bottle.expires<=this.time){bottle.rune=null;bottle.charges=3;}
+        this.bottles.push(bottle);
+      }
+      if(d.ready&&this.usesHolderCooldown(item)){
+        const key=this.itemCooldownKey(d.kind);
+        this.itemReady[key]=Math.max(this.itemReady[key]||0,d.ready);
+      }
+      if(item==='bloodstone')this.stoneCharges.push(d.stone??8);
+      if(item==='bkb')this.avatarUses=Math.max(this.avatarUses,d.uses||0);
+      if(item==='tranquil')this.tranquilReady=Math.max(this.tranquilReady,d.broken||0);
+      this.equip(stacking?this.inventory:this.combine([...this.inventory,item]));if(d.kind==='aegis'){this.aegisEnd=d.expires;this.aegisChecked=this.time;this.onAegisPickup?.();}
+    }
+    this.drops.splice(this.drops.indexOf(d),1);return true;
+  }
+  dropRapiers(){
+    const bag=this.inventory.filter(id=>{
+      if(!['rapier','rapierFree','rapierMuted'].includes(id))return true;
+      const u=this.hero,owner=id==='rapierMuted'?this.heldRapierOwners.shift():(u.slot??0);
+      this.placeDrop({kind:'rapier',owner,team:u.team,free:id==='rapierFree',x:u.x,y:u.y});
+      return false;
+    });
+    if(bag.length!==this.inventory.length)this.equip(bag);
+  }
+  removeAegis(){
+    this.aegisEnd=0;const i=this.inventory.indexOf('aegis');
+    if(i>=0){const bag=this.inventory.slice();bag.splice(i,1);this.equip(bag);}
+  }
+  cancelCast(){this.pending=-1;this.castLeft=0;}
+  // keepCast=true (item actives) preserves the pending wind-up and abilityCast:
+  // using an item must not cancel a spell, only movement/attack orders do.
+  stop(keepCast){this.treeOrder=null;if(this.teleport){this.teleport=null;this.message='传送已取消';}if(!keepCast)this.cancelCast();cancelAttackWindup(this.hero);this.order=false;this.held=false;}
+  static get razeRadius(){return 275;}
+  spellCost(amount){return this.noMana?0:amount;}
+  static castPointFor(hero,slot){
+    const point=hero.stats?.castPoint??.67;
+    return hero.compactMap&&slot<3?Math.min(point,.18):point;
+  }
+  static razeMana(slot,rank){return slot===3?125+25*rank:75;}
+  cast(slot,angle=null) {
+    if(spellLocked(this.hero,this.time))return false;
+    const rank=this.skills[slot===3?3:0],cost=this.spellCost(HeroRuntime.razeMana(slot,rank));
+    if(this.hero.hp<=0||incapacitated(this.hero,this.time)||this.hero.cycloneEnd>this.time||this.winner!==null)return;
+    if(!rank||this.cool[slot]>0||this.mana<cost){this.message=!rank?'尚未学习技能':this.mana<cost?'法力不足':'技能冷却中';return;}
+    this.stop();if(this.phaseEnd){this.phaseEnd=0;this.refreshStats();}this.pending=slot;this.aimAngle=angle;this.castLeft=HeroRuntime.castPointFor(this.hero,slot)+(slot===3?1:0);this.message='';
+  }
+  finishCast() {
+    const h=this.hero,i=this.pending,cost=this.spellCost(HeroRuntime.razeMana(i,this.skills[i===3?3:0]));
+    this.cancelCast();
+    if(this.mana<cost){this.message='法力不足';return;}
+    this.breakInvisibility();this.onSpellCommitted?.(i);this.releasePose?.(i);
+    if(i===3){
+      this.mana-=cost; this.cool[3]=130-10*this.skills[3];
+      this.requiem(this.souls,true); return;
+    }
+    this.sounds.push('raze');this.mana-=cost;this.cool[i]=10; this.effectLeft=.55;
+    this.fx=h.x+shadowrazeDistances[i]*Math.cos(h.angle);this.fy=h.y+shadowrazeDistances[i]*Math.sin(h.angle);
+    this.razeDamage(h,this.fx,this.fy,this.skills[0]);this.onRaze?.(this.fx,this.fy);
+  }
+  requiem(souls,cripple){
+    const rank=this.skills[3];if(!rank)return;
+    this.sounds.push('requiem');
+    // The map stores the active soul counter as a one-based ability level.
+    const count=Math.floor((souls+(cripple?1:0))/2);
+    if(cripple)for(const u of this.units) if(u.hp>0&&!u.ward&&!u.omni&&!u.healingWard&&!this.spellImmune(u)&&!(u.cycloneEnd>this.time)&&u.team!==this.hero.team&&!u.ancientCreep&&!u.structure&&this.distance(u,this.hero)<=700&&this.visibleTo(this.hero.team,u))u.slow=5;
+    for(let i=0;i<count;i++){
+      const a=(i+1)*Math.floor(360/count)*Math.PI/180;
+      this.lines.push({caster:this.hero,id:++this.serial,x:this.hero.x,y:this.hero.y,a,r:0,damage:40+40*rank,hits:new Set()});
+    }
+  }
+  get buybackCost(){
+    const rule=this.rules?.buybackRule;
+    if(rule){
+      // IU2 starts the match clock at the first wave. GV1 divides integers.
+      const start=(this.world||this).firstWaveAt??0;
+      const minutes=Math.floor(Math.max(0,this.time-start)*this.progressionRate/60);
+      const value=rule.base+this.level*this.level*rule.levelSquared+minutes*rule.perMinute;
+      return rule.costs[Math.min(rule.costs.length-1,Math.floor(value/rule.step))];
+    }
+    const bracket=Math.floor((100+this.level*this.level*1.5+Math.floor(this.time/60)*15)/50);
+    return 50*(1+Math.min(59,bracket));
+  }
+  get canBuyback(){
+    return this.winner===null&&this.hero.hp<=0&&!this.scytheBuybackLock&&!this.reincarnate&&this.respawn>0&&
+      this.time>=this.buybackReady&&this.funds>=this.buybackCost;
+  }
+  buyback(){
+    if(!this.canBuyback)return false;
+    if(!this.unlimitedGold){this.gold-=this.buybackCost;this.reliable=Math.min(this.reliable,this.gold);}
+    this.nextDeathPenalty=Math.floor(this.respawn*(this.rules?.respawnRule?.buybackPenalty??.25));this.incomeLockedUntil=this.time+this.respawn;
+    const rule=this.rules?.buybackRule;
+    let cooldown=rule?.cooldown??240;
+    if(this.rules?.compactProgression)cooldown/=this.progressionRate;
+    else if(rule&&(this.world||this).compactMap)cooldown*=this.rules?.compactBuyback?.cooldownScale??(2/3);
+    this.buybackReady=this.time+cooldown;
+    this.reviveHero(rule?.mana);this.message='已买活';return true;
+  }
+  reviveHero(manaLimit=Infinity){
+    if(this.hero.curseRank){this.hero.curseTarget=null;this.hero.curseRank=0;}
+    this.clearMagicDebuffs();
+    this.hero.headshotUntil=this.hero.corruptEnd=this.hero.itemArmorEnd=0;
+    this.hero.shrapnelHit=-Infinity;
+    this.hero.detour=null;this.hero.wait=this.hero.anim=0;
+    relocateUnit(this.hero,this.reincarnate||this.revivePoint);
+    Object.assign(this.hero,{dead:0,aggro:null,wind:0,victim:null,slow:0,aura:0,stunnedUntil:0,poisonTicks:0,slamSlow:0});
+    this.reincarnate=null;this.respawn=0;this.hero.hp=this.hero.maxHp;
+    // WD1 checks carried items before a remnant can transfer its stored XP.
+    if(this.hero.bloodRemnant){
+      const xp=this.hero.remnantXp||0;
+      this.hero.bloodRemnant.end=this.time;
+      this.hero.bloodRemnant=null;this.hero.remnantXp=0;
+      if(this.inventory.includes('bloodstone')&&this.hero.type!=='H00J'){
+        if(this.stoneCharges.length)this.stoneCharges[0]=Math.floor(this.stoneCharges[0]*(this.rules.bloodstoneDeath?.retained??.67));
+        this.gainXp(xp);
+      }
+    }
+    this.takeStash();
+    // I5O/D7O write mana after the revival callbacks can change maxMana.
+    this.mana=Math.min(this.maxMana,manaLimit);
+    this.sightCache.clear();this.fogAt=0;
+  }
+  practiceDeward(){
+    if(this.hero.hp<=0||this.winner!==null)return false;
+    const start=this.openGround(-500,-760);
+    const directions=[0,1,-1,2,-2,3,-3,4];
+    for(const radius of [240,180,120])for(const n of directions){
+      const a=n*Math.PI/4,p={x:start.x+radius*Math.cos(a),y:start.y+radius*Math.sin(a)};
+      if(!this.walkable(p.x,p.y)||!this.clearRay(start,p,true))continue;
+      this.stop();this.move=[0,0];Object.assign(this.hero,start);
+      if(!this.units.some(u=>u.ward&&u.team!==this.hero.team&&u.hp>0&&this.distance(u,p)<32))this.placeWard('observer',1-this.hero.team,p);
+      this.selected=null;this.sightCache.clear();this.fogAt=0;
+      this.message='河道前方有敌方假眼 · 点真眼后点脚下，再用补刀斧排眼';return true;
+    }
+    return false;
+  }
+  advanceArmlet(dt){
+    if(!this.inventory.includes('armletOn')){this.armlet=null;return;}
+    const state=this.armlet??={str:25,elapsed:0,nextDrain:.1};
+    state.elapsed+=dt;
+    // V3O starts V2O immediately and repeats at 100 ms. V1O adds 1 STR every 28 ms.
+    while(state.nextDrain<=state.elapsed+1e-8){
+      if(!this.hero.infestHost)spendHealthNonlethal(this.hero,4);
+      state.nextDrain+=.1;
+    }
+    const str=Math.min(25,Math.floor((state.elapsed+1e-8)/.028));
+    if(state.str<str){state.str=str;this.refreshStats();}
+  }
+  advanceHero(dt){
+    if(this.stash?.length&&this.inventory.length<6)this.takeStash();
+    const h=this.hero;
+    // Dead heroes run no upkeep. Returning true skips the caller's remaining
+    // unit update (movement/attacks/spells); any heal below (armlet drain,
+    // buff expiry) would otherwise resurrect a corpse inside its death window.
+    if(h.hp<=0)return true;
+    this.advanceArmlet(dt);
+    if((this.berserkEnd&&this.berserkEnd<=this.time)||(this.phaseEnd&&this.phaseEnd<=this.time)||(this.flutterEnd&&this.flutterEnd<=this.time)||(this.tranquilReady&&this.tranquilReady<=this.time)){
+      if(this.berserkEnd<=this.time)this.berserkEnd=0;
+      if(this.phaseEnd<=this.time)this.phaseEnd=0;
+      if(this.flutterEnd<=this.time)this.flutterEnd=0;
+      if(this.tranquilReady<=this.time)this.tranquilReady=0;
+      this.refreshStats();
+    }
+    const atFountain=this.inFountain(h);
+    const fountainRate=atFountain?(h.compactMap ? 0.15 : 0.02):0;
+    if(atFountain)for(const b of this.bottles)if(!b.rune)b.charges=3;
+    const heart=this.heartRegen();
+    const bottle=this.rules.bottleRegen;
+    const drinkFraction=Math.max(0,Math.min(dt,this.bottleEnd-this.time+dt))/(bottle?.duration??3);
+    const salve=this.rules.salveRegen,clarity=this.rules.clarityRegen;
+    const salveFraction=Math.max(0,Math.min(dt,this.salveEnd-this.time+dt))/(salve?.duration??10);
+    const clarityFraction=Math.max(0,Math.min(dt,this.clarityEnd-this.time+dt))/(clarity?.duration??40);
+    const regen=this.runeEnds.regeneration>this.time;
+    if(regen&&h.hp>=h.maxHp&&this.mana>=this.maxMana)this.runeEnds.regeneration=0;
+    restoreHealth(h,(h.regen+heart+(115/16*Math.max(0,Math.min(1,(this.tangoEnd-this.time+dt)/dt)))+h.maxHp*fountainRate+(regen?100:0))*dt+(bottle?.health??135)*drinkFraction+(salve?.health??400)*salveFraction);
+    this.mana=Math.min(this.maxMana,this.mana+(this.manaRegen+(h.gearAuraMana||0)+(this.arcaneRegen||0)+this.maxMana*fountainRate+(atFountain?7:0)+(regen?67:0))*dt+(bottle?.mana??70)*drinkFraction+(clarity?.mana??150)*clarityFraction);
+    const casting=this.pending>=0||h.abilityCast;
+    if(h.cycloneEnd>this.time||incapacitated(h,this.time)){
+      if(this.teleport||casting)this.stop();
+      return true;
+    }
+    if(this.teleport){
+      const {target,end}=this.teleport;
+      if(target.hp<=0||this.move.some(Boolean))this.stop();
+      else if(this.time+1e-8>=end){
+        const point=this.travelLanding();this.onTravelComplete?.(point);
+        relocateUnit(h,point);this.teleport=null;this.selected=null;this.sightCache.clear();this.message='传送完成';
+      }
+      if(this.teleport)return true;
+    }
+    if((casting||h.nextCast)&&spellLocked(h,this.time))interruptSilencedCast(h,this);
+    if(this.pending>=0){
+      const facing=this.aimAngle==null||this.turn(h,this.aimAngle,dt,true);
+      if(facing||h.compactMap&&this.pending<3)this.castLeft-=dt;
+      if(!facing||this.castLeft>1e-8)return true;
+      this.finishCast();
+    }
+    return false;
+  }
+  travelLanding(){
+    const channel=this.teleport;
+    if(!channel)return null;
+    const t=channel.target;
+    if(t===this.fountain)return this.revivePoint;
+    if(channel.targetX!==t.x||channel.targetY!==t.y||!this.walkable(channel.point.x,channel.point.y)){
+      channel.point=this.openGround(t.x+(t.structure?180:48),t.y);
+      channel.targetX=t.x;channel.targetY=t.y;
+    }
+    return channel.point;
+  }
+  aegisPulse(){
+    if(this.hero.hp<=0)return;
+    restoreHealth(this.hero,.2*this.hero.maxHp);
+    this.mana=Math.min(this.maxMana,this.mana+.2*this.maxMana);
+  }
+  tickConsumables(){
+    if(this.aegisEnd&&this.time<this.aegisEnd){
+      for(const remaining of [180,60]){
+        const when=this.aegisEnd-remaining;
+        if(this.aegisChecked<when&&this.time>=when&&this.time<when+15)this.onAegisWarning?.(remaining);
+      }
+      this.aegisChecked=this.time;
+    }
+    if(this.aegisEnd&&this.time+1e-8>=this.aegisEnd){
+      this.aegisRegenEnd=this.aegisEnd+5;this.aegisPulses=5;this.removeAegis();
+    }
+    while(this.aegisRegenEnd&&this.time+1e-8>=this.aegisRegenEnd-this.aegisPulses+1){
+      this.aegisPulse();
+      if(--this.aegisPulses===0)this.aegisRegenEnd=0;
+    }
+    const u=this.hero;
+    if(this.soulMana){
+      const mana=this.soulMana;
+      const spent=Math.max(0,mana.last-this.mana);
+      const refund=Math.min(spent,mana.reserve,this.maxMana-this.mana);
+      this.mana+=refund;mana.reserve-=refund;
+      mana.left=Math.max(0,mana.left-(spent-refund));mana.last=this.mana;
+      if(this.time>=mana.end||u.hp<=0){this.mana=Math.max(0,this.mana-mana.left);this.soulMana=null;}
+    }
+    const fade=this.amuletFade;
+    if(fade){
+      const interval=this.rules?.detection?.invisibility?.amulet?.interval;
+      if(u.hp<=0||fade.end<=this.time+1e-8)this.amuletFade=null;
+      else if(!interval||fade.next==null){
+        if(this.distance(u,fade)>1)this.amuletFade=null;
+      }else if(fade.next<=this.time+1e-8){
+        if(u.x!==fade.x||u.y!==fade.y)this.amuletFade=null;
+        else fade.next+=interval*(1+Math.floor((this.time+1e-8-fade.next)/interval));
+      }
+    }
+    if(this.windWalkEnd&&(u.hp<=0||this.windWalkEnd<=this.time)){this.windWalkEnd=0;this.fadeAt=0;}
+    this.updateInvisibility();
+    for(const b of this.bottles)if(b.rune&&b.expires<=this.time){
+      if(this.hero.hp>0)this.activateRune(b.rune);b.rune=null;b.charges=3;
+    }
+  }
+}
+
+
+
+function applyItemCold(target,now,duration){
+  if(!(target.novaUntil>now)||!Number.isFinite(target.novaStart))target.novaStart=now;
+  target.novaUntil=Math.max(target.novaUntil||0,now+duration);
+}

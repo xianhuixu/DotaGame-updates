@@ -720,6 +720,7 @@ function advanceHeroSpell(w,u,dt){
     c.point=u.runtime.blinkLanding(c.point,kit.rangeFor(c.n,c.rank,u,w.rules));
     if(!c.point){u.runtime.message='此处无法闪烁';return false;}
   }
+  if(kit.prepare&&!kit.prepare(w,u,c))return false;
   u.runtime.releasePose(c.n);u.mana-=c.cost;u.runtime.onSpellCommitted?.(c.n,c.target);u.ready[c.n]=w.time+kit.cooldown(c.n,c.rank,u,w.rules);u.runtime.breakInvisibility();
   if(guardedSpellBlocked(w,u,kit,c))return false;
   kit.release(w,u,c);return false;
@@ -946,6 +947,9 @@ function expandedKit(names,spells,implementation){
       if(!v||v.hp<=0||(v.omni&&!spells[n].pierceImmune)||v.cycloneEnd>w.time||v.ward||v.healingWard)return false;
       // AbilityData.slk: Duel requires an enemy hero. Bloodrage permits
       // organic non-ancients, including its own caster (FQ4 / FU4).
+      if(spells[n].id==='A07Q')return u!==v&&w.combatHero(v);
+      if(spells[n].id==='A0QG')return !v.structure&&!v.ancientCreep&&!v.roshan&&!w.spellImmune(v);
+      if(spells[n].id==='A0BZ')return v!==u&&!v.structure&&!v.ancientCreep&&!v.roshan&&!v.flying&&!(v.master===u||v.summoner===u);
       if(spells[n].id==='A2CI'&&!w.combatHero(v))return false;
       if(spells[n].id==='A311'){
         if(v.ancientCreep||v.roshan||!w.organicAttackTarget(v))return false;

@@ -78,7 +78,7 @@ button:focus-visible {
   box-shadow: none !important;
 }
 
-#loadingScreen.battleBackdrop { background:#081317 url(ember-throne.webp) 70% 24% / cover no-repeat !important; }
+#loadingScreen.battleBackdrop { background:#081317 var(--startup-art, url(allstar/dragons.webp)) 50% 38% / cover no-repeat !important; }
 /* --------------------------------------------------------------------------
    3. Hero Draft & Match Entry (#arenaLobby, #matchEntry)
    -------------------------------------------------------------------------- */

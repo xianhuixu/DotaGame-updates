@@ -1,5 +1,15 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>DotA 6.83d</title><style>
+<title>DotA All-Star · 6.83d</title>
+<script>
+(() => {
+  const art = ['dragons','legends','siege','clash'];
+  let index;
+  try { index = window.GameResourceSession?.startupArtwork?.(); } catch {}
+  if (!Number.isInteger(index) || !art[index]) index = Math.floor(Math.random() * art.length);
+  document.documentElement.dataset.startupArt = String(index);
+  document.documentElement.style.setProperty('--startup-art', 'url("allstar/' + art[index] + '.webp")');
+})();
+</script><style>
 *{box-sizing:border-box}html,body,canvas{width:100%;height:100%;margin:0;overflow:hidden;background:#121916}
 #status{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-content:center;color:#e9d5ad;font:16px sans-serif;background:#141914}#status:empty{display:none}
 .catalogSkillIcon{display:inline-block;width:32px;height:32px;margin-right:6px;vertical-align:middle;background-image:url('hero-spell-icons.generated.png');background-repeat:no-repeat}
