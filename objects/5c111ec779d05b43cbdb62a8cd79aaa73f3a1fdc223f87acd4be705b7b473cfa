@@ -13,7 +13,24 @@ for(const prefix of ['CannonTowerMissileLaunch','CannonTowerMissile']){
 }
 const classicSoundDelay={StormBoltLaunch:0,ThunderBoltMissileDeath:0,BlinkBirth1:.033,BlinkArrival1:0,LightningBolt:.033,
   FlameStrikeBirth1:.067,ZigguratMissileHit1:0,FrostBoltLaunch:0,FrostBoltHit:0,DeathPactTarget:0,FreezingBreath:0,BoatMissileHit:0,BoatMissileLaunch:0};
-const meleeWeapons={Edem:'MetalHeavySlice',Ewar:'MetalHeavySlice',Huth:'WoodHeavyBash',H000:'MetalMediumChop',UC91:'MetalHeavyChop',Harf:'MetalHeavyBash',H001:'MetalHeavySlice',Nbbc:'MetalHeavySlice',NC00:'MetalHeavySlice',Otch:'WoodHeavyBash',Ofar:'WoodHeavyBash',Hlgr:'MetalHeavySlice',Opgh:'MetalHeavyChop',Hmkg:'WoodHeavyBash',U00F:'MetalHeavyChop'};
+const extraSpellClips=[
+  'AlchemistAcidBurnMissileDeath1','AlchemistTransmuteDeath1','AntiMagicShellBirth1','Avatar',
+  'BigBadVoodooSpellBirth1','BloodlustTarget','BreathOfFire1','Cannibalize','CarrionSwarmLaunch1',
+  'CorrosiveBreathMissileLaunch1','CorrosiveBreathMissileTarget1','CrippleTarget1','CrushingWaveTarget1',
+  'DarkRitualTarget1','DeathCoilMissileLaunch1','DeathCoilSpecialArt1','Devour','Disenchant','DivineShield',
+  'EarthquakeRock','FaerieFireLaunch1','FanOfKnivesMissileHit1','Feedback','FeralSpiritTarget1',
+  'FireBallMissileDeath','FireBallMissileLaunch1','FlakCannon','FlameStrikeTargetWaveNonLoop1','FlareTarget2',
+  'FreezingBreathTarget1','FrostArmorTarget1','FrostArrowLaunch1','FrostNovaTarget1','HealTarget','HolyBolt',
+  'HowlOfTerror','ImpaleHit','Incinerate1','InnerFireBirth','InvisibilityTarget','ManaFlareStrike',
+  'ManaShieldCaster1','MarkOfChaos','MassTeleportTarget','MirrorImage','MortarImpact',
+  'PhoenixAttack','PhoenixBirth','PhoenixDeath1','PhoenixToEgg','PurgeTarget1','RainOfFireTarget1',
+  'RaiseSkeleton','RejuvenationTarget1','SearingArrowMissileLaunch1','SentryWard','ShadowMeld1',
+  'ShadowStrikeBirth1','ShadowStrikeMissile1','Shockwave','Silence1','SiphonMana','SleepBirth1',
+  'SlowTarget','SoulGem','SpellStealMissile','SpellStealTarget','SpiritLink1','StasisTotem',
+  'StasisTrapBirth','TheBlackArrow','ThunderClapCaster','TornadoLoop','VolcanoLoop','WarStompBirth1','WindWalk'
+];
+const meleeWeapons={Edem:'MetalHeavySlice',Ewar:'MetalHeavySlice',Huth:'WoodHeavyBash',H000:'MetalMediumChop',UC91:'MetalHeavyChop',Harf:'MetalHeavyBash',H001:'MetalHeavySlice',Nbbc:'MetalHeavySlice',NC00:'MetalHeavySlice',Otch:'WoodHeavyBash',Ofar:'WoodHeavyBash',Hlgr:'MetalHeavySlice',Opgh:'MetalHeavyChop',Hmkg:'WoodHeavyBash',U00F:'MetalHeavyChop',
+  HC49:'MetalHeavySlice',HC92:'MetalHeavySlice',Ogrh:'MetalMediumChop',Ucrl:'WoodHeavyBash',N01I:'WoodHeavyBash',H00T:'MetalHeavyBash',H06S:'MetalHeavySlice',E02I:'WoodHeavyBash',N0M0:'MetalHeavySlice',E032:'MetalHeavyChop',UC42:'MetalHeavySlice',U000:'MetalMediumChop',EC45:'MetalHeavyBash',E01B:'MetalHeavySlice',N00R:'MetalHeavyChop',H00R:'WoodHeavyBash',H00N:'WoodHeavyBash',H071:'MetalHeavySlice',Eevi:'MetalHeavySlice',UC11:'MetalHeavyBash',U008:'MetalMediumChop',U006:'MetalMediumChop'};
 const weaponMaterials=['Flesh','Metal','Wood','Stone'];
 const meleeClips=[...new Set(Object.values(meleeWeapons))].flatMap(weapon=>
   weaponMaterials.flatMap(material=>[1,3].map(n=>weapon+material+n)));
@@ -26,7 +43,8 @@ const dragonMissiles=[null,
   {file:'Abilities/Weapons/RedDragonBreath/RedDragonMissile.mdx',death:1.5},
   {file:'Abilities/Weapons/FrostWyrmMissile/FrostWyrmMissile.mdx',death:6.3}
 ];
-const weaponDeathTime={E01A:.566,Nbrn:.333,Nfir:1.5,H004:1.5,Hmbr:1.267,Hvwd:1.133,UC01:.333,Ulic:1.434,UC18:.5,H0DO:1};
+const weaponDeathTime={E01A:.566,Nbrn:.333,Nfir:1.5,H004:1.5,Hmbr:1.267,Hvwd:1.133,UC01:.333,Ulic:1.434,UC18:.5,H0DO:1,
+  O00P:.6,Hblm:.9,Emns:.7,N016:.5,Orkn:.8,E00P:1,H00S:.8,E01Y:.6,N00B:.7,E02N:.6,E02J:.8,E02F:.9,N0MD:.8,H00H:.8,Oshd:.8,Ubal:.5,U00P:.9,E01C:1,N01W:.7,Uktl:.8,O016:.9,N0HP:1,E02H:.8,EC57:.7,N0M7:1};
 function missileDeathSeconds(rules,type){
   const model=rules.missileImpacts?.[type];
   return model?model.deathSeconds:weaponDeathTime[type];
@@ -50,7 +68,33 @@ const homingArt={
   deathWardShot:{speed:1000,file:'Abilities/Weapons/SerpentWardMissile/SerpentWardMissile.mdx',clip:'stand',scale:1},
   gush:{speed:1400,file:'units/human/WaterElemental/WaterElemental.mdx',clip:'stand',scale:.6},
   hellfire:{speed:1000,birth:0.033,file:'Abilities/Weapons/LordofFlameMissile/LordofFlameMissile.mdx',clip:'stand',scale:1},
-  ogreFire:{speed:1000,file:'Abilities/Weapons/BatTrollMissile/BatTrollMissile.mdx',clip:'stand',scale:1}
+  ogreFire:{speed:1000,file:'Abilities/Weapons/BatTrollMissile/BatTrollMissile.mdx',clip:'stand',scale:1},
+  poisonTouch:{speed:1300,file:'Abilities/Weapons/GargoyleMissile/GargoyleMissile.mdx',clip:'stand',scale:1},
+  brainSap:{speed:1500,file:'Abilities/Spells/Undead/AbsorbMana/AbsorbManaBirthMissile.mdx',clip:'stand',scale:1.2},
+  soulRip:{speed:900,file:'Abilities/Spells/Undead/DeathCoil/DeathCoilMissile.mdx',clip:'stand',scale:.85},
+  concoction:{speed:900,file:'Abilities/Spells/Other/AcidBomb/BottleMissile.mdx',clip:'stand',scale:1.3},
+  homingMissile:{speed:550,file:'Abilities/Weapons/Mortar/MortarMissile.mdx',clip:'stand',scale:1.35},
+  rocketBarrage:{speed:1200,file:'Abilities/Weapons/FireBallMissile/FireBallMissile.mdx',clip:'stand',scale:.7},
+  splinterPrimary:{speed:1200,file:'Abilities/Weapons/FrostWyrmMissile/FrostWyrmMissile.mdx',clip:'stand',scale:1.15},
+  splinterShard:{speed:650,file:'Abilities/Spells/Other/FrostBolt/FrostBoltMissile.mdx',clip:'stand',scale:.9},
+  arcaneOrb:{speed:900,file:'war3mapImported/PlasmaShot.mdx',clip:'stand',scale:1.1},
+  fortunesEnd:{speed:1200,file:'war3mapImported/PlasmaShot.mdx',clip:'stand',scale:1.25},
+  purifyingFlames:{speed:1600,file:'Abilities/Weapons/PhoenixMissile/Phoenix_Missile_mini.mdx',clip:'stand',scale:1.1},
+  adaptiveStrike:{speed:1150,file:'Abilities/Weapons/SeaElementalMissile/SeaElementalMissile.mdx',clip:'stand',scale:1.3},
+  spiderlings:{speed:1200,file:'Abilities/Weapons/CryptFiendMissile/CryptFiendMissile.mdx',clip:'stand',scale:1.2},
+  spiritLance:{speed:1000,file:'Abilities/Weapons/DruidoftheTalonMissile/DruidoftheTalonMissile.mdx',clip:'stand',scale:1.3},
+  ensnare:{speed:1500,file:'Abilities/Weapons/CryptFiendMissile/CryptFiendMissile.mdx',clip:'stand',scale:1.25},
+  fatalBonds:{speed:1100,file:'Abilities/Spells/Undead/Possession/PossessionMissile.mdx',clip:'stand',scale:1},
+  liquidFire:{speed:1100,file:'Abilities/Weapons/RedDragonBreath/RedDragonMissile.mdx',clip:'stand',scale:1},
+  glimpseOrb:{speed:600,file:'Abilities/Spells/Human/ManaFlare/ManaFlareMissile.mdx',clip:'stand',scale:1.15},
+  forkedLightning:{speed:1800,file:'Abilities/Spells/Orc/LightningBolt/LightningBoltMissile.mdx',clip:'stand',scale:1},
+  wrathBolt:{speed:1600,file:'Abilities/Weapons/KeeperGroveMissile/KeeperGroveMissile.mdx',clip:'stand',scale:1.3},
+  fireSpirit:{speed:900,file:'war3mapImported/Phoenix_Missile_smaller.mdx',clip:'stand',scale:1.3},
+  batteryShot:{speed:1400,file:'Abilities/Weapons/FireBallMissile/FireBallMissile.mdx',clip:'stand',scale:.75},
+  manaBurn:{speed:1400,file:'Abilities/Spells/Undead/DevourMagic/DevourMagicBirthMissile.mdx',clip:'stand',scale:1},
+  shadowWave:{speed:1600,file:'war3mapImported/DarkMending.mdx',clip:'stand',scale:.9},
+  sunderOrb:{speed:1400,file:'Abilities/Spells/Undead/DeathCoil/DeathCoilMissile.mdx',clip:'stand',scale:1.2},
+  tossUnit:{speed:750,file:'Abilities/Weapons/AncientProtectorMissile/AncientProtectorMissile.mdx',clip:'stand',scale:1.2}
 };
 function launchHomingSpell(w,u,target,rank,spell){
   const mask=(1<<u.team)|(w.visibleTo(1-u.team,u)?1<<(1-u.team):0);
@@ -3504,6 +3548,7 @@ globalThis.__heroKitPrimitives={
   mobileSpellTarget,spellRing,
   stunUnit:typeof stunUnit==='function'?stunUnit:undefined,
   relocateUnit:typeof relocateUnit==='function'?relocateUnit:undefined,
+  advanceDisplacement:typeof advanceDisplacement==='function'?advanceDisplacement:undefined,
   clearUnitMagicDebuffs:typeof clearUnitMagicDebuffs==='function'?clearUnitMagicDebuffs:undefined,
   heroKits,ArenaHeroes,arenaPassive,
 };

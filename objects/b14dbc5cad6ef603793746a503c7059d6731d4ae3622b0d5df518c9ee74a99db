@@ -1177,6 +1177,156 @@ var DotaEngineBundle = (() => {
     );
   }
 
+  // src/heroes/effects.ts
+  var heroEffects = {
+    dualBreath: ["abilities/spells/other/breathoffire/breathoffiredamage.mdx", "birth", 1],
+    icePath: ["abilities/spells/other/frostdamage/frostdamage.mdx", "birth", 1],
+    macropyre: ["abilities/spells/human/flamestrike/flamestrike1.mdx", "birth", 1],
+    liquidFire: ["abilities/spells/orc/liquidfire/liquidfire.mdx", "birth", 1],
+    poisonNova: ["abilities/spells/undead/plaguecloud/plaguecloudcaster.mdx", "birth", 1],
+    grave: ["abilities/spells/orc/voodoo/voodooauratarget.mdx", "birth", 1],
+    shadowWave: ["abilities/spells/items/healingsalve/healingsalvetarget.mdx", "stand", 1],
+    weave: ["abilities/spells/orc/spiritlink/spiritlinktarget.mdx", "birth", 1],
+    soulCatcher: ["abilities/spells/human/banish/banishtarget.mdx", "death", 1],
+    thunderStrike: ["abilities/spells/other/forkedlightning/forkedlightningtarget.mdx", "birth", 1],
+    glimpseMark: ["abilities/spells/nightelf/blink/blinkcaster.mdx", "birth", 1],
+    glimpse: ["abilities/spells/nightelf/blink/blinktarget.mdx", "birth", 1],
+    kinetic: ["abilities/spells/orc/lightningshield/lightningshieldtarget.mdx", "birth", 1],
+    storm: ["abilities/spells/other/forkedlightning/forkedlightningtarget.mdx", "birth", 1],
+    netherCharge: ["abilities/spells/human/manaflare/manaflarebase.mdx", "birth", 1],
+    netherBlast: ["abilities/spells/undead/devourmagic/devourmagicbirthmissile.mdx", "birth", 1],
+    netherDrain: ["abilities/spells/other/drain/manadraintarget.mdx", "birth", 1],
+    decay: ["abilities/spells/undead/darkritual/darkritualtarget.mdx", "birth", 1],
+    fleshGolem: ["abilities/spells/undead/deathpact/deathpactcaster.mdx", "birth", 1],
+    vacuum: ["abilities/spells/nightelf/cyclone/cyclonetarget.mdx", "birth", 1],
+    ionShell: ["abilities/spells/orc/lightningshield/lightningshieldtarget.mdx", "birth", 1],
+    surge: ["abilities/spells/orc/purge/purgebufftarget.mdx", "birth", 1],
+    replica: ["abilities/spells/orc/mirrorimage/mirrorimagecaster.mdx", "birth", 1],
+    vortex: ["abilities/spells/undead/frostnova/frostnovatarget.mdx", "birth", 1],
+    chill: ["abilities/spells/undead/frostarmor/frostarmortarget.mdx", "birth", 1],
+    iceMark: ["abilities/spells/other/frostbolt/frostboltmissile.mdx", "birth", 1],
+    iceBlast: ["war3mapimported/icenova.mdx", "stand", 1],
+    acidSpray: ["abilities/spells/undead/plaguecloud/plaguecloudcaster.mdx", "birth", 1],
+    concoction: ["abilities/spells/other/acidbomb/bottleimpact.mdx", "birth", 1.5],
+    chemicalRage: ["abilities/spells/orc/bloodlust/bloodlusttarget.mdx", "birth", 1],
+    torrentMark: ["abilities/spells/other/crushingwave/crushingwavedamage.mdx", "birth", 1],
+    torrent: ["abilities/spells/other/crushingwave/crushingwavedamage.mdx", "birth", 1],
+    xMark: ["abilities/spells/nightelf/faeriefire/faeriefiretarget.mdx", "birth", 1],
+    shipWake: ["abilities/spells/other/crushingwave/crushingwavedamage.mdx", "birth", 1],
+    shipCrash: ["abilities/spells/other/crushingwave/crushingwavedamage.mdx", "birth", 1],
+    callDown: ["abilities/spells/human/flakcannons/flaktarget.mdx", "birth", 1],
+    missileImpact: ["abilities/spells/human/flakcannons/flaktarget.mdx", "birth", 1],
+    scorchedEarth: ["abilities/spells/orc/liquidfire/liquidfire.mdx", "birth", 1],
+    doom: ["abilities/spells/other/soulburn/soulburnbuff.mdx", "birth", 1],
+    splinter: ["abilities/spells/other/frostdamage/frostdamage.mdx", "birth", 1],
+    embrace: ["abilities/spells/undead/frostarmor/frostarmortarget.mdx", "birth", 1],
+    timeWalk: ["abilities/spells/nightelf/blink/blinktarget.mdx", "birth", 1],
+    chrono: ["abilities/spells/human/manashield/manashieldcaster.mdx", "nothing", 3],
+    smoke: ["abilities/spells/undead/plaguecloud/plaguecloudcaster.mdx", "birth", 1],
+    darkPact: ["abilities/spells/undead/darkritual/darkritualcaster.mdx", "birth", 1],
+    shadowDance: ["abilities/spells/human/invisibility/invisibilitytarget.mdx", "stand", 1],
+    manaBurn: ["abilities/spells/other/drain/manadraintarget.mdx", "birth", 1],
+    carapace: ["abilities/spells/nightelf/thornsaura/thornsauradamage.mdx", "stand", 1],
+    timeLapse: ["abilities/spells/nightelf/blink/blinkcaster.mdx", "birth", 1],
+    eclipse: ["abilities/spells/undead/devourmagic/devourmagicbirthmissile.mdx", "birth", 1],
+    empower: ["abilities/spells/human/innerfire/innerfiretarget.mdx", "birth", 1],
+    polarity: ["abilities/spells/human/thunderclap/thunderclapcaster.mdx", "stand", 1],
+    napalm: ["abilities/spells/orc/liquidfire/liquidfire.mdx", "birth", 1],
+    flamebreak: ["abilities/spells/other/volcano/volcanodeath.mdx", "birth", 1],
+    cogs: ["abilities/spells/orc/lightningshield/lightningshieldtarget.mdx", "birth", 1],
+    flare: ["abilities/spells/human/flakcannons/flaktarget.mdx", "birth", 1],
+    hookshot: ["abilities/spells/human/flakcannons/flaktarget.mdx", "birth", 1.7],
+    fortune: ["abilities/spells/orc/purge/purgebufftarget.mdx", "birth", 1],
+    promise: ["abilities/spells/human/divineshield/divineshieldtarget.mdx", "birth", 1],
+    firestormMark: ["abilities/spells/other/incinerate/incineratebuff.mdx", "stand", 1],
+    firestorm: ["abilities/spells/human/flamestrike/flamestrike1.mdx", "birth", 1],
+    pit: ["abilities/spells/undead/unholyaura/unholyaura.mdx", "stand", 1],
+    remnant: ["abilities/spells/orc/lightningshield/lightningshieldtarget.mdx", "birth", 1],
+    electricVortex: ["abilities/spells/nightelf/cyclone/cyclonetarget.mdx", "birth", 1],
+    ballLightning: ["abilities/spells/orc/lightningshield/lightningshieldtarget.mdx", "birth", 1],
+    overload: ["abilities/spells/other/forkedlightning/forkedlightningtarget.mdx", "birth", 1],
+    chains: ["abilities/spells/other/incinerate/incineratebuff.mdx", "stand", 1],
+    sleight: ["abilities/spells/other/cleave/cleavedamagetarget.mdx", "birth", 1],
+    fireRemnant: ["abilities/spells/other/volcano/volcanodeath.mdx", "birth", 1],
+    whirling: ["abilities/spells/nightelf/fanofknives/fanofknivescaster.mdx", "birth - 1", 1.25],
+    chakram: ["abilities/spells/nightelf/fanofknives/fanofknivescaster.mdx", "birth - 1", 1],
+    refraction: ["abilities/spells/undead/antimagicshell/antimagicshell.mdx", "birth", 1],
+    trap: ["abilities/spells/orc/stasistrap/stasistotemtarget.mdx", "birth", 1],
+    detonate: ["abilities/spells/human/manaflare/manaflaretarget.mdx", "birth", 1],
+    rift: ["abilities/spells/other/silence/silenceareabirth.mdx", "birth", 1],
+    phase: ["abilities/spells/nightelf/faeriedragoninvis/faeriedragon_invis.mdx", "birth", 1],
+    coil: ["abilities/spells/human/manaflare/manaflarebase.mdx", "birth", 1],
+    dive: ["abilities/spells/other/breathoffire/breathoffiredamage.mdx", "birth", 1],
+    sun: ["abilities/spells/human/flamestrike/flamestrike1.mdx", "birth", 1],
+    rebirth: ["abilities/spells/other/incinerate/firelorddeathexplode.mdx", "birth", 2],
+    axes: ["abilities/spells/nightelf/fanofknives/fanofknivescaster.mdx", "birth - 1", 1],
+    illuminate: ["abilities/spells/human/resurrect/resurrecttarget.mdx", "stand", 1],
+    spiritForm: ["abilities/spells/human/brilliance/brilliance.mdx", "stand", 1],
+    sprout: ["abilities/spells/nightelf/thornsaura/thornsaura.mdx", "stand", 1],
+    serpents: ["abilities/spells/orc/voodoo/voodooaura.mdx", "birth", 1],
+    fatalBonds: ["abilities/spells/orc/spiritlink/spiritlinktarget.mdx", "birth", 1],
+    infernal: ["abilities/spells/other/volcano/volcanodeath.mdx", "birth", 1],
+    midnight: ["abilities/spells/undead/unholyaura/unholyaura.mdx", "stand", 1],
+    blackHole: ["abilities/spells/items/orbdarkness/orbdarkness.mdx", "stand", 3],
+    shapeshift: ["abilities/spells/orc/feralspirit/feralspirittarget.mdx", "birth", 1],
+    web: ["abilities/spells/orc/stasistrap/stasistotemtarget.mdx", "birth", 1],
+    ensnare: ["abilities/spells/human/slow/slowtarget.mdx", "birth", 1],
+    ripTide: ["abilities/spells/other/crushingwave/crushingwavedamage.mdx", "birth", 1],
+    song: ["abilities/spells/nightelf/trueshotaura/trueshotaura.mdx", "stand", 1],
+    metamorphosis: ["abilities/spells/demon/revivedemon/revivedemon.mdx", "stand", 1],
+    sunder: ["abilities/spells/orc/spiritlink/spiritlinkzaptarget.mdx", "stand", 1],
+    avalanche: ["abilities/spells/other/volcano/volcanodeath.mdx", "birth", 0.8],
+    tossImpact: ["abilities/spells/orc/earthquake/earthquaketarget.mdx", "birth", 0.95],
+    orb: ["abilities/spells/human/manaflare/manaflaremissile.mdx", "birth", 1.3],
+    craggy: ["abilities/spells/nightelf/thornsaura/thornsauradamage.mdx", "stand", 1]
+  };
+  var rockModel = "doodads/ashenvale/rocks/ashenrock/ashenrock3.mdx";
+  var effectsForDraft = {
+    E00P: ["dualBreath", "icePath", "macropyre", "liquidFire"],
+    E01C: ["fatalBonds", "infernal"],
+    E01Y: ["refraction", "trap", "detonate"],
+    E02F: ["dive", "sun", "rebirth"],
+    E02H: ["soulCatcher"],
+    E02J: ["thunderStrike", "glimpseMark", "glimpse", "kinetic", "storm"],
+    E02N: ["callDown", "missileImpact"],
+    E032: ["whirling", "chakram"],
+    EC45: ["timeWalk", "chrono"],
+    EC57: ["poisonNova"],
+    Eevi: ["metamorphosis", "sunder"],
+    Emns: ["sprout"],
+    H00H: ["netherCharge", "netherBlast", "netherDrain"],
+    H00N: ["vacuum", "ionShell", "surge", "replica"],
+    H00R: ["decay", "fleshGolem"],
+    H00S: ["remnant", "electricVortex", "ballLightning", "overload"],
+    H00T: ["cogs", "flare", "hookshot"],
+    H06S: ["torrentMark", "torrent", "xMark", "shipWake", "shipCrash"],
+    H071: ["darkPact", "shadowDance"],
+    HC49: ["ensnare", "ripTide", "song"],
+    HC92: ["smoke"],
+    Hblm: ["illuminate", "spiritForm"],
+    N00B: ["rift", "phase", "coil", "orb"],
+    N00R: ["firestormMark", "firestorm", "pit"],
+    N016: ["axes"],
+    N01I: ["acidSpray", "concoction", "chemicalRage"],
+    N01W: ["grave", "shadowWave", "weave"],
+    N0HP: ["vortex", "chill", "iceMark", "iceBlast"],
+    N0M0: ["chains", "sleight", "fireRemnant"],
+    N0M7: ["splinter", "embrace"],
+    N0MD: ["fortune", "promise"],
+    O016: ["napalm", "flamebreak"],
+    Orkn: ["serpents"],
+    U000: ["manaBurn", "carapace"],
+    U006: ["web"],
+    U008: ["shapeshift"],
+    U00P: ["eclipse"],
+    UC11: ["empower", "polarity"],
+    UC42: ["scorchedEarth", "doom"],
+    Ubal: ["timeLapse"],
+    Ucrl: ["avalanche", "tossImpact", "craggy"],
+    Uktl: ["midnight", "blackHole"]
+  };
+  var bladeModel = "abilities/spells/nightelf/fanofknives/fanofknivesmissile.mdx";
+
   // src/heroes/primitives.ts
   function getKitBridge() {
     const g = globalThis;
@@ -1200,7 +1350,7 @@ var DotaEngineBundle = (() => {
     getKitBridge().slowHero(w, v, key, seconds, move, attack);
   }
   function ring(w, u, p, kind, radius) {
-    getKitBridge().spellRing(w, u, p, "kit/" + kind, radius);
+    getKitBridge().spellRing(w, u, p, Object.hasOwn(heroEffects, kind) ? "kit/" + kind : kind, radius);
   }
   function nearbyEnemies(w, u, point, radius) {
     return getKitBridge().nearbyEnemies(w, u, point, radius);
@@ -1263,6 +1413,183 @@ var DotaEngineBundle = (() => {
       unit.y = safe.y;
     }
     unit.destination = null;
+  }
+  function moveUnitSmooth(w, unit, point, opts) {
+    if (!unit || unit.hp <= 0 || unit.structure) return false;
+    const cx = Math.max(-7200, Math.min(7200, point.x));
+    const cy = Math.max(-7200, Math.min(7200, point.y));
+    let nx = cx;
+    let ny = cy;
+    if (!opts?.allowUnwalkable) {
+      const safe = w.openGround ? w.openGround(cx, cy) : { x: cx, y: cy };
+      if (!safe || w.walkable && !w.walkable(safe.x, safe.y)) return false;
+      nx = safe.x;
+      ny = safe.y;
+    }
+    const adv = getKitBridge().advanceDisplacement;
+    if (adv) {
+      adv(unit, nx, ny);
+    } else {
+      unit.travelX = (unit.travelX || 0) + (nx - unit.x);
+      unit.travelY = (unit.travelY || 0) + (ny - unit.y);
+      unit.x = nx;
+      unit.y = ny;
+    }
+    if (opts?.clearDestination !== false) unit.destination = null;
+    if (unit.runtime || unit.illusion) {
+      w.sightCache?.clear?.();
+      w.fogAt = 0;
+    }
+    return true;
+  }
+  function dashUnit(w, u, opts) {
+    if (!u || u.hp <= 0 || u.structure) return null;
+    const startX = u.x;
+    const startY = u.y;
+    const dest = opts.to ?? (opts.targetUnit ? { x: opts.targetUnit.x, y: opts.targetUnit.y } : { x: startX, y: startY });
+    const dist = Math.hypot(dest.x - startX, dest.y - startY);
+    const speed = Math.max(100, opts.speed ?? 1e3);
+    const duration = Math.max(0.06, opts.duration ?? dist / speed);
+    const tickInterval = 0.03;
+    const token = (u._dashToken || 0) + 1;
+    u._dashToken = token;
+    if (opts.invuln) {
+      u.invulnEnd = Math.max(u.invulnEnd || 0, w.time + duration + 0.08);
+    }
+    const draggedSet = /* @__PURE__ */ new Set();
+    const draggedList = [];
+    const carryList = (opts.carryAllies || []).filter((a) => a && a.hp > 0 && a !== u);
+    let nextTrailAt = 0;
+    const cleanup = (landed) => {
+      if (u._dashToken === token) {
+        u.leapLift = 0;
+        if (opts.invuln && u.invulnEnd) {
+          u.invulnEnd = Math.min(u.invulnEnd, w.time);
+        }
+        for (const ally of carryList) {
+          if (opts.invuln && ally.invulnEnd) ally.invulnEnd = Math.min(ally.invulnEnd, w.time);
+          if (landed && opts.allowUnwalkable && ally.hp > 0) {
+            moveUnitSmooth(w, ally, { x: ally.x, y: ally.y }, { allowUnwalkable: false });
+          }
+        }
+        if (landed && opts.allowUnwalkable && u.hp > 0) {
+          moveUnitSmooth(w, u, { x: u.x, y: u.y }, { allowUnwalkable: false });
+        }
+      }
+    };
+    return spawnTimedEffect(w, u, {
+      duration: opts.targetUnit ? Math.max(duration, 4) : duration,
+      interval: tickInterval,
+      data: { dragged: draggedList },
+      onTick(s, dt) {
+        if (u._dashToken !== token || u.hp <= 0) {
+          s.done = true;
+          cleanup(false);
+          return;
+        }
+        if (opts.invuln) {
+          u.invulnEnd = Math.max(u.invulnEnd || 0, w.time + 0.12);
+          for (const ally of carryList) {
+            if (ally.hp > 0) ally.invulnEnd = Math.max(ally.invulnEnd || 0, w.time + 0.12);
+          }
+        }
+        let p = 1;
+        let nx = u.x;
+        let ny = u.y;
+        if (opts.targetUnit) {
+          const tgt = opts.targetUnit;
+          if (tgt.hp <= 0) {
+            s.done = true;
+            cleanup(true);
+            opts.onEnd?.(u, s);
+            return;
+          }
+          const dx = tgt.x - u.x;
+          const dy = tgt.y - u.y;
+          const remain = Math.hypot(dx, dy);
+          const stopD = opts.stopDistance ?? 100;
+          if (remain <= stopD) {
+            s.done = true;
+            cleanup(true);
+            opts.onEnd?.(u, s);
+            return;
+          }
+          const step = Math.min(remain - stopD * 0.5, speed * dt);
+          const ang = Math.atan2(dy, dx);
+          nx = u.x + Math.cos(ang) * step;
+          ny = u.y + Math.sin(ang) * step;
+          if (opts.faceTarget !== false) u.angle = ang;
+          p = Math.min(1, (w.time - s.start) / duration);
+        } else {
+          p = Math.min(1, Math.max(0, (w.time - s.start) / duration));
+          nx = startX + (dest.x - startX) * p;
+          ny = startY + (dest.y - startY) * p;
+          if (opts.curveOffset && dist > 1) {
+            const perpX = -(dest.y - startY) / dist;
+            const perpY = (dest.x - startX) / dist;
+            const off = Math.sin(Math.PI * p) * opts.curveOffset;
+            nx += perpX * off;
+            ny += perpY * off;
+          }
+          if (opts.faceTarget !== false && dist > 10) {
+            u.angle = Math.atan2(ny - u.y, nx - u.x);
+          }
+        }
+        moveUnitSmooth(w, u, { x: nx, y: ny }, { allowUnwalkable: opts.allowUnwalkable ?? Boolean(opts.arcHeight) });
+        if (opts.arcHeight) {
+          u.leapLift = Math.max(0, Math.round(4 * opts.arcHeight * p * (1 - p)));
+        }
+        for (const ally of carryList) {
+          if (ally.hp > 0) {
+            moveUnitSmooth(w, ally, { x: u.x, y: u.y }, { allowUnwalkable: opts.allowUnwalkable ?? true });
+          }
+        }
+        if (opts.dragEnemies) {
+          const { caster, radius, leadOffset = 80, onCatch } = opts.dragEnemies;
+          for (const foe of nearbyEnemies(w, caster, u, radius)) {
+            if (w.combatHero(foe) && !draggedSet.has(foe)) {
+              draggedSet.add(foe);
+              draggedList.push(foe);
+              onCatch?.(foe);
+            }
+          }
+          const ang = u.angle || 0;
+          for (const foe of draggedList) {
+            if (foe.hp > 0 && !w.spellImmune(foe)) {
+              moveUnitSmooth(
+                w,
+                foe,
+                { x: u.x + Math.cos(ang) * leadOffset, y: u.y + Math.sin(ang) * leadOffset },
+                { allowUnwalkable: opts.allowUnwalkable ?? true }
+              );
+            }
+          }
+        }
+        if (opts.stopOnHero) {
+          const { caster, radius, onCatch } = opts.stopOnHero;
+          const caught = nearbyEnemies(w, caster, u, radius).find((foe) => w.combatHero(foe));
+          if (caught) {
+            s.done = true;
+            cleanup(true);
+            onCatch(caught);
+            return;
+          }
+        }
+        if (opts.trailFx && w.time >= nextTrailAt) {
+          nextTrailAt = w.time + (opts.trailInterval ?? 0.09);
+          ring(w, u, u, opts.trailFx, opts.trailRadius ?? 120);
+        }
+        opts.onStep?.(u, p, s);
+      },
+      onEnd(s) {
+        if (u._dashToken !== token) return;
+        if (!opts.targetUnit && u.hp > 0) {
+          moveUnitSmooth(w, u, dest, { allowUnwalkable: opts.allowUnwalkable ?? Boolean(opts.arcHeight) });
+        }
+        cleanup(true);
+        if (u.hp > 0) opts.onEnd?.(u, s);
+      }
+    });
   }
   function silenceUnit(w, v, seconds, amp = 0) {
     if (!v || v.hp <= 0 || w.spellImmune?.(v)) return;
@@ -1421,6 +1748,120 @@ var DotaEngineBundle = (() => {
       target.falsePromiseHeal = (target.falsePromiseHeal || 0) + amount;
     }
   }
+  function launchMissile(w, u, target, spell, onHit, opts) {
+    const b = getKitBridge().launchHeroMissile(w, u, target, opts?.rank ?? 1, spell, opts?.origin ?? u);
+    if (opts?.dodgeable === false) b.dodgeable = false;
+    b.onHit = (world, bolt) => {
+      const v = bolt.to;
+      if (!v || v.hp <= 0) {
+        opts?.onExpire?.(world, bolt);
+        return;
+      }
+      if (!opts?.pierceImmune && (v.omni || v.cycloneEnd > world.time || world.spellImmune(v))) return;
+      if (opts?.impactFx) ring(world, u, v, opts.impactFx, opts.impactRadius ?? 120);
+      if (opts?.sound) world.spellSound(opts.sound, u, v);
+      onHit(v, bolt);
+    };
+    return b;
+  }
+  function launchLinearProjectile(w, u, opts) {
+    const origin = opts.origin ?? { x: u.x, y: u.y };
+    const ang = opts.angle ?? (opts.target ? Math.atan2(opts.target.y - origin.y, opts.target.x - origin.x) : u.angle || 0);
+    const dx = Math.cos(ang);
+    const dy = Math.sin(ang);
+    const width = opts.width ?? 120;
+    const proj = {
+      id: ++w.serial,
+      caster: u,
+      kind: opts.kind,
+      x: origin.x,
+      y: origin.y,
+      ox: origin.x,
+      oy: origin.y,
+      dx,
+      dy,
+      angle: ang,
+      linearSpeed: opts.speed,
+      maxDist: opts.range,
+      distance: 0,
+      width,
+      hits: /* @__PURE__ */ new Set(),
+      done: false,
+      _tick(world, s, dt) {
+        if (s.done) return;
+        const step = Math.min(s.linearSpeed * dt, Math.max(0, s.maxDist - s.distance));
+        s.x += s.dx * step;
+        s.y += s.dy * step;
+        s.distance += step;
+        opts.onStep?.(s, dt);
+        for (const v of world.units) {
+          if (s.done) break;
+          if (!v || v.hp <= 0 || v.ward || v.healingWard || v.structure || v.ancientCreep || s.hits.has(v.id)) {
+            continue;
+          }
+          if (opts.allies ? v.team !== u.team : v.team === u.team) continue;
+          if (!opts.pierceImmune && !opts.allies && (v.omni || v.cycloneEnd > world.time || world.spellImmune(v))) {
+            continue;
+          }
+          if (world.distance(v, s) <= s.width + (v.radius || 24)) {
+            s.hits.add(v.id);
+            if (opts.impactFx) ring(world, u, v, opts.impactFx, Math.min(180, width));
+            opts.onHit?.(v, s);
+            if (opts.stopOnHero && world.combatHero(v)) s.done = true;
+          }
+        }
+        if (s.done || s.distance >= s.maxDist - 1e-4) {
+          s.done = true;
+          if (opts.endFx) ring(world, u, s, opts.endFx, opts.endRadius ?? width);
+          opts.onEnd?.(world, s);
+        }
+      }
+    };
+    w.releasedSpells.push(proj);
+    return proj;
+  }
+  function spawnGroundZone(w, u, opts) {
+    const interval = Math.max(0.05, opts.interval ?? 0.5);
+    const zone = {
+      id: ++w.serial,
+      caster: u,
+      kind: opts.kind,
+      x: opts.x,
+      y: opts.y,
+      angle: opts.angle ?? 0,
+      end: w.time + opts.duration,
+      next: w.time + (opts.immediate ? 0 : interval),
+      done: false,
+      _tick(world, s) {
+        if (s.done) return;
+        if (opts.followUnit) {
+          if (opts.followUnit.hp <= 0) {
+            s.done = true;
+            opts.onEnd?.(s);
+            return;
+          }
+          s.x = opts.followUnit.x;
+          s.y = opts.followUnit.y;
+        }
+        if (opts.onTick && world.time >= s.next - 1e-8 && world.time < s.end + interval * 0.25) {
+          while (s.next <= Math.min(world.time, s.end) + 1e-8) {
+            s.next += interval;
+            opts.onTick(s);
+          }
+        }
+        if (world.time >= s.end - 1e-8) {
+          s.done = true;
+          opts.onEnd?.(s);
+        }
+      }
+    };
+    w.releasedSpells.push(zone);
+    return zone;
+  }
+  function setDrainBeam(w, u, target, duration) {
+    u.drainTarget = target;
+    u.drainEnd = w.time + duration;
+  }
 
   // src/heroes/batch-a-1.ts
   var BATCH_A_1 = [
@@ -1483,19 +1924,46 @@ var DotaEngineBundle = (() => {
           if (c.n === 0) {
             const dps = [16, 36, 56, 76][c.rank - 1];
             const slw = [0.28, 0.32, 0.36, 0.4][c.rank - 1];
+            const ang = Math.atan2(c.point.y - u.y, c.point.x - u.x);
+            const origin = { x: u.x, y: u.y };
             w.spellSound("BreathOfFire1", u, c.point);
-            ring(w, u, c.point, "dualBreath", 225);
-            damageLine(w, u, u, c.point, 750, 225, dps, true, (v) => {
-              slow(w, v, "dualBreath", 5, slw, slw);
-              spawnTimedEffect(w, u, {
-                x: v.x,
-                y: v.y,
-                duration: 5,
-                interval: 0.5,
-                onTick() {
-                  if (v.hp > 0 && !w.spellImmune(v)) w.hurt(u, v, dps * 0.5, true);
-                }
-              });
+            launchLinearProjectile(w, u, {
+              kind: "dualBreathIce",
+              origin,
+              angle: ang,
+              speed: 1050,
+              range: 750,
+              width: 225,
+              onHit(v) {
+                slow(w, v, "dualBreath", 5, slw, slw);
+              }
+            });
+            spawnTimedEffect(w, u, {
+              duration: 0.2,
+              interval: 0,
+              onEnd() {
+                launchLinearProjectile(w, u, {
+                  kind: "dualBreathFire",
+                  origin,
+                  angle: ang,
+                  speed: 1050,
+                  range: 750,
+                  width: 225,
+                  impactFx: "fireExplode",
+                  onHit(v) {
+                    slow(w, v, "dualBreath", 5, slw, slw);
+                    spawnTimedEffect(w, u, {
+                      x: v.x,
+                      y: v.y,
+                      duration: 5,
+                      interval: 0.5,
+                      onTick() {
+                        if (v.hp > 0 && !w.spellImmune(v)) w.hurt(u, v, dps * 0.5, true);
+                      }
+                    });
+                  }
+                });
+              }
             });
             return;
           }
@@ -1508,20 +1976,32 @@ var DotaEngineBundle = (() => {
             const endPt = { x: start.x + Math.cos(ang) * 1100, y: start.y + Math.sin(ang) * 1100 };
             w.spellSound("FrostNova", u, c.point);
             spawnTimedEffect(w, u, {
-              x: (start.x + endPt.x) * 0.5,
-              y: (start.y + endPt.y) * 0.5,
-              radius: 150,
-              duration: 3,
-              interval: 0.25,
-              data: { armedAt: w.time + 0.5 },
-              onTick(s) {
-                if (w.time < s.armedAt) return;
-                ring(w, u, endPt, "icePath", 140);
-                damageLine(w, u, start, endPt, 1100, 150, 0, true, (v) => {
-                  if (!hit.has(v.id)) {
-                    hit.add(v.id);
-                    w.hurt(u, v, dmg, true);
-                    stun(w, v, stunDur);
+              duration: 0.5,
+              interval: 0,
+              onEnd() {
+                for (let d = 160; d <= 1050; d += 260) {
+                  spawnGroundZone(w, u, {
+                    kind: "icePathSeg",
+                    x: start.x + Math.cos(ang) * d,
+                    y: start.y + Math.sin(ang) * d,
+                    angle: ang,
+                    duration: 2.5
+                  });
+                }
+                spawnTimedEffect(w, u, {
+                  x: (start.x + endPt.x) * 0.5,
+                  y: (start.y + endPt.y) * 0.5,
+                  radius: 150,
+                  duration: 2.5,
+                  interval: 0.2,
+                  onTick() {
+                    damageLine(w, u, start, endPt, 1100, 150, 0, true, (v) => {
+                      if (!hit.has(v.id)) {
+                        hit.add(v.id);
+                        w.hurt(u, v, dmg, true);
+                        stun(w, v, stunDur);
+                      }
+                    });
                   }
                 });
               }
@@ -1535,8 +2015,18 @@ var DotaEngineBundle = (() => {
             const ang = Math.atan2(c.point.y - u.y, c.point.x - u.x);
             const len = u.bag.includes("aghanim") ? 1350 : 900;
             const endPt = { x: start.x + Math.cos(ang) * len, y: start.y + Math.sin(ang) * len };
-            w.spellSound("FireBallMissileDeath", u, c.point);
-            ring(w, u, c.point, "macropyre", 240);
+            w.spellSound("Incinerate1", u, c.point);
+            const segCount = u.bag.includes("aghanim") ? 6 : 4;
+            for (let i = 1; i <= segCount; i++) {
+              const d = len * i / (segCount + 0.5);
+              spawnGroundZone(w, u, {
+                kind: "macropyreSeg",
+                x: start.x + Math.cos(ang) * d,
+                y: start.y + Math.sin(ang) * d,
+                angle: ang,
+                duration: dur
+              });
+            }
             spawnTimedEffect(w, u, {
               x: c.point.x,
               y: c.point.y,
@@ -1557,21 +2047,30 @@ var DotaEngineBundle = (() => {
           const dps = 10 + 5 * rank;
           const atkSlow = 0.2 + 0.1 * rank;
           w.spellSound("FireBallMissileLaunch1", u, v);
-          ring(w, u, v, "liquidFire", 300);
-          for (const t of w.units) {
-            if (t.team === u.team || t.hp <= 0 || t.ward || w.distance(v, t) > 300) continue;
-            if (!t.structure && w.spellImmune(t)) continue;
-            if (!t.structure) slow(w, t, "liquidFire", 5, 0, atkSlow);
-            spawnTimedEffect(w, u, {
-              x: t.x,
-              y: t.y,
-              duration: 5,
-              interval: 1,
-              onTick() {
-                if (t.hp > 0 && (t.structure || !w.spellImmune(t))) w.hurt(u, t, dps, true);
+          launchMissile(
+            w,
+            u,
+            v,
+            "liquidFire",
+            (hitTarget) => {
+              ring(w, u, hitTarget, "fireExplode", 300);
+              for (const t of w.units) {
+                if (t.team === u.team || t.hp <= 0 || t.ward || w.distance(hitTarget, t) > 300) continue;
+                if (!t.structure && w.spellImmune(t)) continue;
+                if (!t.structure) slow(w, t, "liquidFire", 5, 0, atkSlow);
+                spawnTimedEffect(w, u, {
+                  x: t.x,
+                  y: t.y,
+                  duration: 5,
+                  interval: 1,
+                  onTick() {
+                    if (t.hp > 0 && (t.structure || !w.spellImmune(t))) w.hurt(u, t, dps, true);
+                  }
+                });
               }
-            });
-          }
+            },
+            { rank, pierceImmune: true }
+          );
           return damage;
         }
       }
@@ -1629,15 +2128,24 @@ var DotaEngineBundle = (() => {
             const impact = [0, 25, 50, 75, 100][c.rank];
             const tick = [0, 15, 30, 45, 60][c.rank];
             w.spellSound("CorrosiveBreathMissileLaunch1", u, c.point);
-            damageLine(w, u, u, c.point, 850, 125, impact, true, (v) => {
-              slow(w, v, "venomGale", 15, 0.5, 0);
-              spawnTimedEffect(w, u, {
-                duration: 15,
-                interval: 3,
-                onTick() {
-                  if (v.hp > 0 && !w.spellImmune(v)) w.hurt(u, v, tick, true);
-                }
-              });
+            launchLinearProjectile(w, u, {
+              kind: "venomGale",
+              target: c.point,
+              speed: 1200,
+              range: 850,
+              width: 125,
+              impactFx: "decayHit",
+              onHit(v) {
+                if (impact > 0) w.hurt(u, v, impact, true);
+                slow(w, v, "venomGale", 15, 0.5, 0);
+                spawnTimedEffect(w, u, {
+                  duration: 15,
+                  interval: 3,
+                  onTick() {
+                    if (v.hp > 0 && !w.spellImmune(v)) w.hurt(u, v, tick, true);
+                  }
+                });
+              }
             });
             return;
           }
@@ -1677,10 +2185,19 @@ var DotaEngineBundle = (() => {
           if (c.n === 3) {
             const scepter = u.bag.includes("aghanim");
             const dps = scepter ? [58, 81, 108][c.rank - 1] : [36, 58, 81][c.rank - 1];
-            w.spellSound("CorrosiveBreathMissileTarget1", u, u);
-            ring(w, u, u, "poisonNova", 830);
+            w.spellSound("AlchemistAcidBurnMissileDeath1", u, u);
+            for (let i = 0; i < 12; i++) {
+              launchLinearProjectile(w, u, {
+                kind: "poisonNovaRing",
+                angle: Math.PI * 2 * i / 12,
+                speed: 500,
+                range: 830,
+                width: 110
+              });
+            }
             for (const v of nearbyEnemies(w, u, u, 830)) {
               if (v.structure) continue;
+              ring(w, u, v, "decayHit", 110);
               spawnTimedEffect(w, u, {
                 duration: 16,
                 interval: 1,
@@ -1778,30 +2295,39 @@ var DotaEngineBundle = (() => {
       impl: {
         release(w, u, c) {
           if (c.n === 0 && c.target) {
-            const v = c.target;
-            const dps = [14, 20, 26, 32][c.rank - 1];
-            w.spellSound("ShadowStrikeMissile1", u, v);
-            slow(w, v, "poisonTouch", 3, c.rank >= 2 ? 0.66 : 0.33, 0);
-            spawnTimedEffect(w, u, {
-              duration: 10,
-              interval: 1,
-              data: { ticks: 0 },
-              onTick(s) {
-                if (v.hp <= 0) {
-                  s.done = true;
-                  return;
-                }
-                s.ticks++;
-                if (s.ticks === 3 && c.rank >= 3 && !w.spellImmune(v)) stun(w, v, 1);
-                if (s.ticks >= 3 && !w.spellImmune(v)) w.hurt(u, v, dps, false, 0, "heroPhysical");
-              }
-            });
+            const rank = c.rank;
+            const dps = [14, 20, 26, 32][rank - 1];
+            w.spellSound("ShadowStrikeMissile1", u, c.target);
+            launchMissile(
+              w,
+              u,
+              c.target,
+              "poisonTouch",
+              (v) => {
+                slow(w, v, "poisonTouch", 3, rank >= 2 ? 0.66 : 0.33, 0);
+                spawnTimedEffect(w, u, {
+                  duration: 10,
+                  interval: 1,
+                  data: { ticks: 0 },
+                  onTick(s) {
+                    if (v.hp <= 0) {
+                      s.done = true;
+                      return;
+                    }
+                    s.ticks++;
+                    if (s.ticks === 3 && rank >= 3 && !w.spellImmune(v)) stun(w, v, 1);
+                    if (s.ticks >= 3 && !w.spellImmune(v)) w.hurt(u, v, dps, false, 0, "heroPhysical");
+                  }
+                });
+              },
+              { rank, impactFx: "decayHit" }
+            );
             return;
           }
           if (c.n === 1) {
             const v = c.target || u;
             w.spellSound("InnerFireBirth", u, v);
-            ring(w, u, v, "grave", 140);
+            ring(w, u, v, "falsePromise", 140);
             v.shallowGraveEnd = Math.max(v.shallowGraveEnd || 0, w.time + 5);
             return;
           }
@@ -1822,9 +2348,14 @@ var DotaEngineBundle = (() => {
               cur = next;
             }
             w.spellSound("HealTarget", u, first);
-            for (const ally of chain) {
+            for (let i = 0; i < chain.length; i++) {
+              const ally = chain[i];
+              if (i > 0) {
+                launchMissile(w, u, ally, "shadowWave", () => {
+                }, { origin: chain[i - 1], pierceImmune: true, dodgeable: false });
+              }
               healUnit(w, ally, healAmt);
-              ring(w, u, ally, "shadowWave", 185);
+              ring(w, u, ally, "darkMending", 185);
               for (const foe of nearbyEnemies(w, u, ally, 185)) {
                 w.hurt(u, foe, healAmt, false, 0, "heroPhysical");
               }
@@ -1837,7 +2368,7 @@ var DotaEngineBundle = (() => {
               ...nearbyAllies(w, u, c.point, 575),
               ...nearbyEnemies(w, u, c.point, 575)
             ];
-            ring(w, u, c.point, "weave", 575);
+            ring(w, u, c.point, "fatesEdict", 575);
             spawnTimedEffect(w, u, {
               x: c.point.x,
               y: c.point.y,
@@ -1918,7 +2449,8 @@ var DotaEngineBundle = (() => {
             const v = c.target || u;
             const dur = 2.5;
             const out = [0.3, 0.4, 0.5, 0.6][c.rank - 1];
-            w.spellSound("BlinkBirth1", u, v);
+            w.spellSound("PurgeTarget1", u, v);
+            ring(w, u, v, "disruptionHit", 140);
             v.cycloneEnd = Math.max(v.cycloneEnd || 0, w.time + dur);
             spawnTimedEffect(w, u, {
               x: v.x,
@@ -1935,7 +2467,7 @@ var DotaEngineBundle = (() => {
             const pool = w.units.filter(
               (v) => v.team !== u.team && v.hp > 0 && !v.structure && !v.ward && w.distance(v, c.point) <= 450 && !w.spellImmune(v)
             );
-            ring(w, u, c.point, "soulCatcher", 450);
+            ring(w, u, c.point, "astralHit", 450);
             if (!pool.length) return;
             const pick = pool[Math.floor(Math.random() * pool.length)];
             const amp = [0.2, 0.3, 0.4, 0.5][c.rank - 1];
@@ -1945,29 +2477,38 @@ var DotaEngineBundle = (() => {
           }
           if (c.n === 2) {
             const base = [20, 35, 50, 65][c.rank - 1];
-            w.spellSound("CarrionSwarmDamage2", u, c.point);
-            damageLine(w, u, u, c.point, 1500, 190, 50, true, (v) => {
-              v._sdPoisonStacks = Math.min(5, (v._sdPoisonEnd > w.time ? v._sdPoisonStacks : 0) + 1);
-              const first = !(v._sdPoisonEnd > w.time);
-              v._sdPoisonEnd = w.time + 10;
-              if (first) {
-                spawnTimedEffect(w, u, {
-                  duration: 10,
-                  interval: 0.5,
-                  onTick(s) {
-                    if (v.hp <= 0) {
-                      s.done = true;
-                      return;
+            w.spellSound("CarrionSwarmLaunch1", u, c.point);
+            launchLinearProjectile(w, u, {
+              kind: "shadowPoison",
+              target: c.point,
+              speed: 1e3,
+              range: 1500,
+              width: 190,
+              impactFx: "demonicPurge",
+              onHit(v) {
+                w.hurt(u, v, 50, true);
+                v._sdPoisonStacks = Math.min(5, (v._sdPoisonEnd > w.time ? v._sdPoisonStacks : 0) + 1);
+                const first = !(v._sdPoisonEnd > w.time);
+                v._sdPoisonEnd = w.time + 10;
+                if (first) {
+                  spawnTimedEffect(w, u, {
+                    duration: 10,
+                    interval: 0.5,
+                    onTick(s) {
+                      if (v.hp <= 0) {
+                        s.done = true;
+                        return;
+                      }
+                      if (w.time >= (v._sdPoisonEnd || 0)) {
+                        s.done = true;
+                        const stacks = v._sdPoisonStacks || 1;
+                        v._sdPoisonStacks = 0;
+                        const burst = base * Math.pow(2, Math.min(4, stacks - 1)) + Math.max(0, stacks - 4) * 50;
+                        if (!w.spellImmune(v)) w.hurt(u, v, burst, true);
+                      }
                     }
-                    if (w.time >= (v._sdPoisonEnd || 0)) {
-                      s.done = true;
-                      const stacks = v._sdPoisonStacks || 1;
-                      v._sdPoisonStacks = 0;
-                      const burst = base * Math.pow(2, Math.min(4, stacks - 1)) + Math.max(0, stacks - 4) * 50;
-                      if (!w.spellImmune(v)) w.hurt(u, v, burst, true);
-                    }
-                  }
-                });
+                  });
+                }
               }
             });
             return;
@@ -1975,7 +2516,8 @@ var DotaEngineBundle = (() => {
           if (c.n === 3 && c.target) {
             const v = c.target;
             const burst = [200, 300, 400][c.rank - 1];
-            w.spellSound("AbsorbMana", u, v);
+            w.spellSound("Disenchant", u, v);
+            ring(w, u, v, "demonicPurge", 180);
             purgeDebuffs(w, v, false);
             v._purgeSlowEnd = w.time + 5;
             slow(w, v, "demonicPurge", 5, 0.65, 0);
@@ -1983,7 +2525,10 @@ var DotaEngineBundle = (() => {
               duration: 5,
               interval: 0,
               onEnd() {
-                if (v.hp > 0) w.hurt(u, v, burst, true, 0, "hero");
+                if (v.hp > 0) {
+                  ring(w, u, v, "demonicPurge", 180);
+                  w.hurt(u, v, burst, true, 0, "hero");
+                }
               }
             });
           }
@@ -2068,8 +2613,10 @@ var DotaEngineBundle = (() => {
           if (c.n === 1) {
             const amt = [90, 160, 230, 300][c.rank - 1];
             w.spellSound("SiphonMana", u, v);
-            w.hurt(u, v, amt, "pure");
-            healUnit(w, u, amt);
+            launchMissile(w, u, v, "brainSap", (hitTarget) => {
+              w.hurt(u, hitTarget, amt, "pure");
+              healUnit(w, u, amt);
+            }, { rank: c.rank, impactFx: "astralHit" });
             return;
           }
           if (c.n === 2) {
@@ -2092,9 +2639,11 @@ var DotaEngineBundle = (() => {
           if (c.n === 3) {
             const dur = u.bag.includes("aghanim") ? 7 : 5;
             const dps = u.bag.includes("aghanim") ? [155, 215, 270][c.rank - 1] : [100, 155, 215][c.rank - 1];
-            w.spellSound("DarkRitual", u, v);
+            w.spellSound("MarkOfChaos", u, v);
+            ring(w, u, v, "demonicPurge", 160);
             stun(w, v, dur);
             u.abilityCast = { n: 3, channel: true, end: w.time + dur, target: v };
+            setDrainBeam(w, u, v, dur);
             spawnTimedEffect(w, u, {
               x: v.x,
               y: v.y,
@@ -2103,6 +2652,7 @@ var DotaEngineBundle = (() => {
               onTick(s) {
                 if (v.hp <= 0 || u.hp <= 0 || !u.abilityCast?.channel || w.distance(u, v) > 850) {
                   s.done = true;
+                  u.drainEnd = 0;
                   if (u.abilityCast?.target === v) u.abilityCast = null;
                   return;
                 }
@@ -2198,14 +2748,16 @@ var DotaEngineBundle = (() => {
             ) : { x: v.x, y: v.y };
             const travel = Math.min(1.6, Math.max(0.4, w.distance(v, past) / 1400));
             w.spellSound("MassTeleportTarget", u, v);
-            ring(w, u, past, "glimpseMark", 140);
+            launchMissile(w, u, v, "glimpseOrb", () => {
+            }, { rank: c.rank, dodgeable: false });
+            ring(w, u, past, "astralHit", 140);
             spawnTimedEffect(w, u, {
               duration: travel,
               interval: 0,
               onEnd() {
                 if (v.hp > 0 && !w.spellImmune(v)) {
                   slideUnit(w, v, past);
-                  ring(w, u, v, "glimpse", 140);
+                  ring(w, u, v, "astralHit", 140);
                 }
               }
             });
@@ -2214,13 +2766,13 @@ var DotaEngineBundle = (() => {
           if (c.n === 2) {
             const dur = [2.5, 3, 3.5, 4][c.rank - 1];
             const center = { x: c.point.x, y: c.point.y };
-            ring(w, u, center, "kinetic", 325);
+            spawnGroundZone(w, u, { kind: "kineticField", x: center.x, y: center.y, duration: dur + 1.2 });
             spawnTimedEffect(w, u, {
               x: center.x,
               y: center.y,
               radius: 325,
               duration: dur + 1.2,
-              interval: 0.15,
+              interval: 0.06,
               data: { armedAt: w.time + 1.2 },
               onTick(s) {
                 if (w.time < s.armedAt) return;
@@ -2228,7 +2780,7 @@ var DotaEngineBundle = (() => {
                   const dist = w.distance(v, center);
                   if (dist > 290 && dist <= 360) {
                     const ang = Math.atan2(v.y - center.y, v.x - center.x);
-                    slideUnit(w, v, { x: center.x + Math.cos(ang) * 280, y: center.y + Math.sin(ang) * 280 });
+                    moveUnitSmooth(w, v, { x: center.x + Math.cos(ang) * 280, y: center.y + Math.sin(ang) * 280 });
                   }
                 }
               }
@@ -2240,8 +2792,8 @@ var DotaEngineBundle = (() => {
             const dur = agh ? 7 : 5;
             const maxDps = [200, 250, 300][c.rank - 1];
             const center = { x: c.point.x, y: c.point.y };
-            w.spellSound("LightningBolt", u, center);
-            ring(w, u, center, "storm", 450);
+            w.spellSound("ManaFlareStrike", u, center);
+            spawnGroundZone(w, u, { kind: "staticStorm", x: center.x, y: center.y, duration: dur });
             spawnTimedEffect(w, u, {
               x: center.x,
               y: center.y,
@@ -2316,13 +2868,13 @@ var DotaEngineBundle = (() => {
           if (c.n === 0) {
             const dmg = [100, 175, 250, 325][c.rank - 1];
             const center = { x: c.point.x, y: c.point.y };
-            ring(w, u, center, "netherCharge", 400);
+            ring(w, u, center, "fireNova", 400);
             spawnTimedEffect(w, u, {
               duration: 0.9,
               interval: 0,
               onEnd() {
                 w.spellSound("FlameStrikeBirth1", u, center);
-                ring(w, u, center, "netherBlast", 400);
+                ring(w, u, center, "fireExplode", 400);
                 damageArea(w, u, center, 400, dmg, true);
                 for (const s of w.structures) {
                   if (s.team !== u.team && s.hp > 0 && !w.protectedTower(s) && w.distance(s, center) <= 400) {
@@ -2392,12 +2944,14 @@ var DotaEngineBundle = (() => {
             const dur = 5;
             w.spellSound("SiphonMana", u, v);
             u.abilityCast = { n: 3, channel: true, end: w.time + dur, target: v };
+            setDrainBeam(w, u, v, dur);
             spawnTimedEffect(w, u, {
               duration: dur,
               interval: 0.25,
               onTick(s) {
                 if (v.hp <= 0 || u.hp <= 0 || !u.abilityCast?.channel || w.distance(u, v) > 1100 || !w.visibleTo(u.team, v)) {
                   s.done = true;
+                  u.drainEnd = 0;
                   if (u.abilityCast?.target === v) u.abilityCast = null;
                   return;
                 }
@@ -2462,8 +3016,8 @@ var DotaEngineBundle = (() => {
           if (c.n === 0) {
             const dmg = [20, 60, 100, 140][c.rank - 1];
             const dur = [25, 30, 35, 40][c.rank - 1];
-            w.spellSound("CarrionSwarmDamage2", u, c.point);
-            ring(w, u, c.point, "decay", 325);
+            w.spellSound("CarrionSwarmLaunch1", u, c.point);
+            ring(w, u, c.point, "decayHit", 325);
             damageArea(w, u, c.point, 325, dmg, true, {
               onHit(v) {
                 if (w.combatHero(v)) {
@@ -2491,12 +3045,25 @@ var DotaEngineBundle = (() => {
           if (c.n === 1 && c.target) {
             const v = c.target;
             const cap = [5, 10, 15, 20][c.rank - 1];
-            const nearbyCount = w.units.filter(
+            const donors = w.units.filter(
               (z) => z !== u && z !== v && z.hp > 0 && !z.structure && !z.ward && w.distance(z, v) <= 1300
-            ).length;
-            const amt = 25 * Math.min(cap, nearbyCount);
-            if (v.team === u.team) healUnit(w, v, amt);
-            else if (!w.spellImmune(v)) w.hurt(u, v, amt, true);
+            );
+            const amt = 25 * Math.min(cap, donors.length);
+            for (const z of donors.slice(0, 4)) {
+              launchMissile(w, u, v, "soulRip", () => {
+              }, { origin: z, pierceImmune: true, dodgeable: false });
+            }
+            launchMissile(
+              w,
+              u,
+              v,
+              "soulRip",
+              (hitTarget) => {
+                if (hitTarget.team === u.team) healUnit(w, hitTarget, amt);
+                else w.hurt(u, hitTarget, amt, true);
+              },
+              { rank: c.rank, pierceImmune: v.team === u.team, impactFx: v.team === u.team ? "darkMending" : "decayHit" }
+            );
             return;
           }
           if (c.n === 2) {
@@ -2514,12 +3081,13 @@ var DotaEngineBundle = (() => {
               }
             });
             const rad = [600, 800, 1e3, 1200][c.rank - 1];
-            spawnTimedEffect(w, u, {
+            spawnGroundZone(w, u, {
+              kind: "tombstoneZone",
               x: tomb.x,
               y: tomb.y,
-              radius: rad,
               duration: dur,
               interval: 3,
+              immediate: true,
               onTick(s) {
                 if (tomb.hp <= 0) {
                   s.done = true;
@@ -2537,7 +3105,7 @@ var DotaEngineBundle = (() => {
                     bounty: 5
                   });
                   spawnTimedEffect(w, u, {
-                    duration: Math.max(1, dur - (w.time - s.start)),
+                    duration: Math.max(1, dur - (w.time - (s.end - dur))),
                     interval: 1.5,
                     onTick(zs) {
                       if (z.hp <= 0 || tomb.hp <= 0) {
@@ -2732,12 +3300,18 @@ var DotaEngineBundle = (() => {
           if (c.n === 0) {
             const rad = [250, 350, 450, 550][c.rank - 1];
             const dmg = [40, 80, 120, 160][c.rank - 1];
-            ring(w, u, c.point, "vacuum", rad);
+            w.spellSound("PurgeTarget1", u, c.point);
+            ring(w, u, c.point, "vacuumPull", rad);
             for (const v of nearbyEnemies(w, u, c.point, rad)) {
               if (v.roshan) continue;
-              slideUnit(w, v, {
-                x: c.point.x + (Math.random() - 0.5) * 60,
-                y: c.point.y + (Math.random() - 0.5) * 60
+              dashUnit(w, v, {
+                to: {
+                  x: c.point.x + (Math.random() - 0.5) * 60,
+                  y: c.point.y + (Math.random() - 0.5) * 60
+                },
+                duration: 0.4,
+                allowUnwalkable: true,
+                faceTarget: false
               });
               w.hurt(u, v, dmg, true);
               stun(w, v, 0.35);
@@ -2747,7 +3321,7 @@ var DotaEngineBundle = (() => {
           if (c.n === 1) {
             const v = c.target || u;
             const dps = [30, 50, 70, 90][c.rank - 1];
-            ring(w, u, v, "ionShell", 250);
+            ring(w, u, v, "surgeCast", 250);
             spawnTimedEffect(w, u, {
               x: v.x,
               y: v.y,
@@ -2771,7 +3345,7 @@ var DotaEngineBundle = (() => {
             const v = c.target || u;
             const dur = [3, 4.5, 6, 7.5][c.rank - 1];
             v.stampedeEnd = Math.max(v.stampedeEnd || 0, w.time + dur);
-            ring(w, u, v, "surge", 140);
+            ring(w, u, v, "surgeCast", 140);
             return;
           }
           if (c.n === 3) {
@@ -2781,7 +3355,15 @@ var DotaEngineBundle = (() => {
             const p1 = { x: c.point.x + Math.cos(ang) * 500, y: c.point.y + Math.sin(ang) * 500 };
             const p2 = { x: c.point.x - Math.cos(ang) * 500, y: c.point.y - Math.sin(ang) * 500 };
             const cloned = /* @__PURE__ */ new Set();
-            ring(w, u, c.point, "replica", 480);
+            for (const d of [-340, -170, 0, 170, 340]) {
+              spawnGroundZone(w, u, {
+                kind: "wallReplica",
+                x: c.point.x + Math.cos(ang) * d,
+                y: c.point.y + Math.sin(ang) * d,
+                angle: ang,
+                duration: dur
+              });
+            }
             spawnTimedEffect(w, u, {
               x: c.point.x,
               y: c.point.y,
@@ -2874,7 +3456,10 @@ var DotaEngineBundle = (() => {
                 }
                 s.ticks++;
                 if (!w.spellImmune(v)) w.hurt(u, v, tick, true);
-                if (s.ticks === 4 && v.hp > 0 && !w.spellImmune(v)) stun(w, v, freeze);
+                if (s.ticks === 4 && v.hp > 0 && !w.spellImmune(v)) {
+                  stun(w, v, freeze);
+                  ring(w, u, v, "iceBlastHit", 140);
+                }
               }
             });
             return;
@@ -2882,13 +3467,13 @@ var DotaEngineBundle = (() => {
           if (c.n === 1) {
             const amp = [0.15, 0.2, 0.25, 0.3][c.rank - 1];
             const slw = [0.18, 0.22, 0.26, 0.3][c.rank - 1];
-            ring(w, u, c.point, "vortex", 275);
-            spawnTimedEffect(w, u, {
+            spawnGroundZone(w, u, {
+              kind: "iceVortex",
               x: c.point.x,
               y: c.point.y,
-              radius: 275,
               duration: 16,
               interval: 0.4,
+              immediate: true,
               onTick() {
                 for (const v of nearbyEnemies(w, u, c.point, 275)) {
                   slow(w, v, "iceVortex", 0.6, slw, 0);
@@ -2916,17 +3501,19 @@ var DotaEngineBundle = (() => {
             const dps = [12.5, 20, 32][c.rank - 1];
             const dur = agh ? 17 : [8, 9, 10][c.rank - 1];
             const shatter = [0.1, 0.11, 0.12][c.rank - 1];
-            const delay = Math.min(2.2, Math.max(0.4, w.distance(u, c.point) / 1400));
             const targetPt = { x: c.point.x, y: c.point.y };
-            ring(w, u, targetPt, "iceMark", 275);
-            spawnTimedEffect(w, u, {
-              x: targetPt.x,
-              y: targetPt.y,
-              duration: delay,
-              interval: 0,
+            const travelDist = Math.max(100, w.distance(u, targetPt));
+            ring(w, u, targetPt, "iceBlastHit", 180);
+            launchLinearProjectile(w, u, {
+              kind: "iceBlastOrb",
+              target: targetPt,
+              speed: 1500,
+              range: travelDist,
+              width: 225,
+              endFx: "iceBlastHit",
+              endRadius: 325,
               onEnd() {
                 w.spellSound("FreezingBreath", u, targetPt);
-                ring(w, u, targetPt, "iceBlast", 325);
                 for (const v of w.units) {
                   if (v.team === u.team || v.hp <= 0 || v.structure || v.ward || v.cycloneEnd > w.time) continue;
                   if (w.distance(v, targetPt) > 325) continue;
@@ -3013,13 +3600,13 @@ var DotaEngineBundle = (() => {
             const minusArmor = [4, 5, 6, 7][c.rank - 1];
             const center = { x: c.point.x, y: c.point.y };
             const nerfed = /* @__PURE__ */ new Map();
-            ring(w, u, center, "acidSpray", 625);
-            spawnTimedEffect(w, u, {
+            spawnGroundZone(w, u, {
+              kind: "acidSpray",
               x: center.x,
               y: center.y,
-              radius: 625,
               duration: 16,
               interval: 1,
+              immediate: true,
               onTick() {
                 for (const v of nearbyEnemies(w, u, center, 625)) {
                   w.hurt(u, v, dps, false, 0, "heroPhysical");
@@ -3042,9 +3629,18 @@ var DotaEngineBundle = (() => {
             const v = c.target;
             const dur = [1.75, 2.5, 3.25, 4][c.rank - 1];
             const dmg = [150, 220, 290, 360][c.rank - 1];
-            w.spellSound("AlchemistAcidBurnMissileDeath1", u, v);
-            ring(w, u, v, "concoction", 175);
-            damageArea(w, u, v, 175, dmg, false, { stun: dur });
+            w.spellSound("Shockwave", u, v);
+            launchMissile(
+              w,
+              u,
+              v,
+              "concoction",
+              (hitTarget) => {
+                ring(w, u, hitTarget, "fireExplode", 175);
+                damageArea(w, u, hitTarget, 175, dmg, false, { stun: dur });
+              },
+              { rank: c.rank }
+            );
             return;
           }
           if (c.n === 3) {
@@ -3144,20 +3740,22 @@ var DotaEngineBundle = (() => {
             const dmg = [120, 180, 240, 300][c.rank - 1];
             const slwDur = [1, 2, 3, 4][c.rank - 1];
             const pt = { x: c.point.x, y: c.point.y };
-            ring(w, u, pt, "torrentMark", 225);
-            spawnTimedEffect(w, u, {
+            spawnGroundZone(w, u, {
+              kind: "torrentPool",
               x: pt.x,
               y: pt.y,
               duration: 1.6,
-              interval: 0,
               onEnd() {
-                w.spellSound("FrostNova", u, pt);
-                ring(w, u, pt, "torrent", 225);
+                w.spellSound("CrushingWaveTarget1", u, pt);
+                ring(w, u, pt, "torrentBurst", 225);
                 damageArea(w, u, pt, 225, dmg, true, {
                   stun: 1.53,
                   slowKey: "torrent",
                   slowDur: 1.53 + slwDur,
-                  slowMove: 0.35
+                  slowMove: 0.35,
+                  onHit(v) {
+                    dashUnit(w, v, { duration: 1.53, arcHeight: 240, faceTarget: false });
+                  }
                 });
               }
             });
@@ -3173,19 +3771,24 @@ var DotaEngineBundle = (() => {
           if (c.n === 3) {
             const dmg = [400, 500, 600][c.rank - 1];
             const center = { x: c.point.x, y: c.point.y };
-            w.spellSound("BoatMissileHit", u, center);
-            ring(w, u, center, "shipWake", 425);
+            const ang = Math.atan2(center.y - u.y, center.x - u.x);
+            const dist = Math.max(400, Math.min(1200, w.distance(u, center)));
+            const origin = { x: center.x - Math.cos(ang) * dist, y: center.y - Math.sin(ang) * dist };
+            w.spellSound("BoatMissileLaunch", u, center);
             for (const ally of nearbyAllies(w, u, u, 800)) {
               ally.stampedeEnd = Math.max(ally.stampedeEnd || 0, w.time + 5);
             }
-            spawnTimedEffect(w, u, {
-              x: center.x,
-              y: center.y,
-              duration: 2.2,
-              interval: 0,
+            launchLinearProjectile(w, u, {
+              kind: "ghostShip",
+              origin,
+              angle: ang,
+              speed: 650,
+              range: dist,
+              width: 300,
+              endFx: "torrentBurst",
+              endRadius: 425,
               onEnd() {
                 w.spellSound("BoatMissileHit", u, center);
-                ring(w, u, center, "shipCrash", 425);
                 damageArea(w, u, center, 425, dmg, true, { stun: 1.4 });
               }
             });
@@ -3268,7 +3871,16 @@ var DotaEngineBundle = (() => {
                 const pool = nearbyEnemies(w, u, u, 400).filter((v) => !v.structure && !v.ward);
                 if (!pool.length) return;
                 const hit = pool[Math.floor(Math.random() * pool.length)];
-                w.hurt(u, hit, perShot * 2, true);
+                launchMissile(
+                  w,
+                  u,
+                  hit,
+                  "rocketBarrage",
+                  (target) => {
+                    w.hurt(u, target, perShot * 2, true);
+                  },
+                  { rank: c.rank, impactFx: "fireExplode", impactRadius: 70 }
+                );
               }
             });
             return;
@@ -3278,19 +3890,20 @@ var DotaEngineBundle = (() => {
             const maxDmg = [125, 250, 375, 500][c.rank - 1];
             const stunDur = [2.2, 2.4, 2.6, 2.8][c.rank - 1];
             const startPos = { x: u.x, y: u.y };
-            const travel = Math.min(3.5, Math.max(1.2, w.distance(u, v) / 600));
             w.spellSound("BoatMissileLaunch", u, v);
-            spawnTimedEffect(w, u, {
-              duration: travel,
-              interval: 0,
-              onEnd() {
-                if (v.hp <= 0 || w.spellImmune(v)) return;
-                const dist = Math.min(1500, w.distance(startPos, v));
+            launchMissile(
+              w,
+              u,
+              v,
+              "homingMissile",
+              (hitTarget) => {
+                const dist = Math.min(1500, w.distance(startPos, hitTarget));
                 const dmg = Math.max(maxDmg * 0.35, maxDmg * (dist / 1500));
-                w.hurt(u, v, dmg, true);
-                stun(w, v, stunDur);
-              }
-            });
+                w.hurt(u, hitTarget, dmg, true);
+                stun(w, hitTarget, stunDur);
+              },
+              { rank: c.rank, impactFx: "fireExplode", impactRadius: 150 }
+            );
             return;
           }
           if (c.n === 2) {
@@ -3302,17 +3915,17 @@ var DotaEngineBundle = (() => {
             const d1 = [250, 300, 350][c.rank - 1];
             const d2 = u.bag.includes("aghanim") ? [200, 275, 350][c.rank - 1] : [100, 150, 200][c.rank - 1];
             const pt = { x: c.point.x, y: c.point.y };
-            ring(w, u, pt, "callDown", 600);
-            spawnTimedEffect(w, u, {
+            let wave = 0;
+            spawnGroundZone(w, u, {
+              kind: "callDownZone",
               x: pt.x,
               y: pt.y,
               duration: 4.1,
               interval: 2,
-              data: { wave: 0 },
-              onTick(s) {
-                s.wave++;
-                ring(w, u, pt, "missileImpact", 600);
-                if (s.wave === 1) damageArea(w, u, pt, 600, d1, true, { slowKey: "callDown1", slowDur: 2, slowMove: 0.3 });
+              onTick() {
+                wave++;
+                ring(w, u, pt, "callDownHit", 600);
+                if (wave === 1) damageArea(w, u, pt, 600, d1, true, { slowKey: "callDown1", slowDur: 2, slowMove: 0.3 });
                 else damageArea(w, u, pt, 600, d2, true, { slowKey: "callDown2", slowDur: 3, slowMove: 0.6 });
               }
             });
@@ -3401,7 +4014,7 @@ var DotaEngineBundle = (() => {
         release(w, u, c) {
           if (c.n === 0 && c.target) {
             const bonus = [25, 50, 75, 100][c.rank - 1];
-            w.spellSound("DarkRitual", u, c.target);
+            w.spellSound("MarkOfChaos", u, c.target);
             w.hurt(u, c.target, c.target.hp + 100, "pure", 0, "hero");
             u.runtime?.addGold?.(bonus);
             healUnit(w, u, 80);
@@ -3412,10 +4025,14 @@ var DotaEngineBundle = (() => {
             const dur = [10, 12, 14, 16][c.rank - 1];
             const oldSpd = u.speed;
             u.speed = Math.round(u.speed * 1.16);
-            ring(w, u, u, "scorchedEarth", 600);
-            spawnTimedEffect(w, u, {
+            ring(w, u, u, "fireNova", 600);
+            spawnGroundZone(w, u, {
+              kind: "fireflyTrail",
+              x: u.x,
+              y: u.y,
               duration: dur,
               interval: 1,
+              followUnit: u,
               onTick() {
                 if (u.hp <= 0) return;
                 healUnit(w, u, dps);
@@ -3433,6 +4050,7 @@ var DotaEngineBundle = (() => {
             const base = [125, 175, 225, 275][c.rank - 1];
             const lvl = v.level || 1;
             const bonus = lvl % mult === 0 || lvl === 25 ? v.maxHp * 0.2 : 0;
+            ring(w, u, v, "doomCast", 160);
             w.hurt(u, v, base + bonus, true);
             stun(w, v, 0.01);
             return;
@@ -3441,8 +4059,8 @@ var DotaEngineBundle = (() => {
             const v = c.target;
             const dur = u.bag.includes("aghanim") ? 16 : 15;
             const dps = u.bag.includes("aghanim") ? [30, 50, 70][c.rank - 1] : [20, 35, 50][c.rank - 1];
-            w.spellSound("DarkRitual", u, v);
-            ring(w, u, v, "doom", 200);
+            w.spellSound("MarkOfChaos", u, v);
+            ring(w, u, v, "doomCast", 200);
             v.doomEnd = w.time + dur;
             v.doomDps = dps;
             v.doomCaster = u;
@@ -3579,27 +4197,47 @@ var DotaEngineBundle = (() => {
           }
           if (c.n === 1 && c.target) {
             const v = c.target;
-            const dmg = [100, 180, 260, 340][c.rank - 1];
+            const rank = c.rank;
+            const dmg = [100, 180, 260, 340][rank - 1];
             w.spellSound("FrostNova", u, v);
-            ring(w, u, v, "splinter", 500);
-            for (const other of nearbyEnemies(w, u, v, 500)) {
-              if (other === v) continue;
-              w.hurt(u, other, dmg, true);
-              slow(w, other, "splinter", 4, 0.25, 0);
-            }
+            launchMissile(
+              w,
+              u,
+              v,
+              "splinterPrimary",
+              (centerUnit) => {
+                ring(w, u, centerUnit, "iceBlastHit", 350);
+                for (const other of nearbyEnemies(w, u, centerUnit, 500)) {
+                  if (other === centerUnit) continue;
+                  launchMissile(
+                    w,
+                    u,
+                    other,
+                    "splinterShard",
+                    (shardTarget) => {
+                      w.hurt(u, shardTarget, dmg, true);
+                      slow(w, shardTarget, "splinter", 4, 0.25, 0);
+                    },
+                    { rank, origin: { x: centerUnit.x, y: centerUnit.y }, impactFx: "frostNova", impactRadius: 100 }
+                  );
+                }
+              },
+              { rank }
+            );
             return;
           }
           if (c.n === 2) {
             const v = c.target || u;
             v.coldEmbraceEnd = w.time + 4;
             v.coldEmbracePct = [0.03, 0.04, 0.05, 0.06][c.rank - 1];
-            ring(w, u, v, "embrace", 140);
+            ring(w, u, v, "iceBlastHit", 140);
             return;
           }
           if (c.n === 3 && c.target) {
             const v = c.target;
             const dur = [2.5, 2.75, 3][c.rank - 1];
             w.spellSound("FreezingBreath", u, v);
+            ring(w, u, v, "wintersCurse", 400);
             stun(w, v, dur);
             v.winterCurseEnd = w.time + dur;
             v.curseCaster = u;
@@ -3781,25 +4419,45 @@ var DotaEngineBundle = (() => {
             const dist = Math.min(range, d);
             const dest = { x: u.x + dx / d * dist, y: u.y + dy / d * dist };
             w.spellSound("BlinkArrival1", u, dest);
-            damageLine(w, u, u, dest, dist, 250, 0, true, (v) => slow(w, v, "timeWalk", 3, slw, slw));
-            slideUnit(w, u, dest);
-            ring(w, u, u, "timeWalk", 250);
+            ring(w, u, u, "disruptionHit", 140);
+            const slowed = /* @__PURE__ */ new Set();
+            w.spellSound("CrushingWaveTarget1", u, u);
+            dashUnit(w, u, {
+              to: dest,
+              speed: 2400,
+              invuln: true,
+              allowUnwalkable: true,
+              trailFx: "disruptionHit",
+              trailRadius: 120,
+              trailInterval: 0.08,
+              onStep() {
+                for (const v of nearbyEnemies(w, u, u, 250)) {
+                  if (!slowed.has(v)) {
+                    slowed.add(v);
+                    slow(w, v, "timeWalk", 3, slw, slw);
+                  }
+                }
+              },
+              onEnd() {
+                ring(w, u, u, "disruptionHit", 250);
+              }
+            });
             return;
           }
           if (c.n === 3) {
             const dur = [4, 4.5, 5][c.rank - 1] + (u.bag.includes("aghanim") ? 1 : 0);
             const center = { x: c.point.x, y: c.point.y };
-            w.spellSound("LightningBolt", u, center);
-            ring(w, u, center, "chrono", 425);
+            w.spellSound("ManaFlareStrike", u, center);
             u._chronoCenter = center;
             u._chronoEnd = w.time + dur;
             u.stampedeEnd = Math.max(u.stampedeEnd || 0, w.time + dur);
-            spawnTimedEffect(w, u, {
+            spawnGroundZone(w, u, {
+              kind: "chronosphere",
               x: center.x,
               y: center.y,
-              radius: 425,
               duration: dur,
               interval: 0.15,
+              immediate: true,
               onTick() {
                 for (const unit of w.units) {
                   if (unit === u || unit.summoner === u || unit.hp <= 0 || unit.ward) continue;
@@ -3881,13 +4539,13 @@ var DotaEngineBundle = (() => {
             const rad = [250, 275, 300, 325][c.rank - 1];
             const slw = 0.25;
             const pt = { x: c.point.x, y: c.point.y };
-            ring(w, u, pt, "smoke", rad);
-            spawnTimedEffect(w, u, {
+            spawnGroundZone(w, u, {
+              kind: "smokeScreen",
               x: pt.x,
               y: pt.y,
-              radius: rad,
               duration: 6,
               interval: 0.25,
+              immediate: true,
               onTick() {
                 for (const v of nearbyEnemies(w, u, pt, rad)) {
                   silenceUnit(w, v, 0.45);
@@ -3902,6 +4560,7 @@ var DotaEngineBundle = (() => {
             const bonus = [40, 70, 100][c.rank - 1];
             const ang = v.angle || 0;
             slideUnit(w, u, { x: v.x - Math.cos(ang) * 70, y: v.y - Math.sin(ang) * 70 });
+            ring(w, u, v, "blinkStrike", 120);
             u.aggro = v;
             u.attackLock = v;
             w.hurt(u, v, bonus + (u.damage || 50), false, 0, "heroPhysical");
@@ -3985,7 +4644,7 @@ var DotaEngineBundle = (() => {
               onEnd() {
                 if (u.hp <= 0) return;
                 purgeDebuffs(w, u, true);
-                ring(w, u, u, "darkPact", 325);
+                ring(w, u, u, "waterSplash", 325);
                 damageArea(w, u, u, 325, dmg, true);
                 w.hurt(u, u, dmg * 0.5, true, 0, false);
               }
@@ -3996,23 +4655,26 @@ var DotaEngineBundle = (() => {
             const dmg = [60, 120, 180, 240][c.rank - 1];
             const ang = c.angle ?? u.angle ?? 0;
             const end = { x: u.x + Math.cos(ang) * 700, y: u.y + Math.sin(ang) * 700 };
-            let caught = null;
-            for (const foe of nearbyEnemies(w, u, u, 700)) {
-              if (!w.combatHero(foe)) continue;
-              const proj = (foe.x - u.x) * Math.cos(ang) + (foe.y - u.y) * Math.sin(ang);
-              const perp = Math.abs((foe.x - u.x) * Math.sin(ang) - (foe.y - u.y) * Math.cos(ang));
-              if (proj >= -40 && proj <= 700 && perp <= 140) {
-                caught = foe;
-                break;
+            w.spellSound("CrushingWaveTarget1", u, u);
+            dashUnit(w, u, {
+              to: end,
+              speed: 933,
+              arcHeight: 170,
+              allowUnwalkable: true,
+              stopOnHero: {
+                caster: u,
+                radius: 120,
+                onCatch(caught) {
+                  ring(w, u, caught, "waterSplash", 140);
+                  w.spellSound("CrushingWaveTarget1", u, caught);
+                  w.hurt(u, caught, dmg, true);
+                  rootUnit(w, caught, 3.5);
+                }
+              },
+              onEnd() {
+                ring(w, u, u, "waterSplash", 120);
               }
-            }
-            if (caught) {
-              slideUnit(w, u, caught);
-              w.hurt(u, caught, dmg, true);
-              rootUnit(w, caught, 3.5);
-            } else {
-              slideUnit(w, u, end);
-            }
+            });
             return;
           }
           if (c.n === 3) {
@@ -4101,17 +4763,37 @@ var DotaEngineBundle = (() => {
             const dmg = [80, 140, 200, 260][c.rank - 1];
             const dur = [1.27, 1.77, 2.27, 2.77][c.rank - 1];
             w.spellSound("ImpaleHit", u, c.point);
-            damageLine(w, u, u, c.point, 750, 125, dmg, true, (v) => stun(w, v, dur));
+            launchLinearProjectile(w, u, {
+              kind: "impaleLine",
+              target: c.point,
+              speed: 1600,
+              range: 750,
+              width: 125,
+              impactFx: "impaleHit",
+              onHit(v) {
+                w.hurt(u, v, dmg, true);
+                w.spellSound("SiphonMana", u, v);
+                stun(w, v, dur);
+              }
+            });
             return;
           }
           if (c.n === 1 && c.target) {
             const v = c.target;
             const mult = [3.5, 4, 4.5, 5][c.rank - 1];
-            const enemyInt = v.runtime?.attributes?.int || v.level * 3 + 20;
-            const burn = Math.min(v.mana || 0, enemyInt * mult);
-            v.mana = Math.max(0, (v.mana || 0) - burn);
-            w.hurt(u, v, Math.max(burn, enemyInt * mult * 0.5), true);
-            ring(w, u, v, "manaBurn", 140);
+            launchMissile(
+              w,
+              u,
+              v,
+              "manaBurn",
+              (hitTarget) => {
+                const enemyInt = hitTarget.runtime?.attributes?.int || hitTarget.level * 3 + 20;
+                const burn = Math.min(hitTarget.mana || 0, enemyInt * mult);
+                hitTarget.mana = Math.max(0, (hitTarget.mana || 0) - burn);
+                w.hurt(u, hitTarget, Math.max(burn, enemyInt * mult * 0.5), true);
+              },
+              { rank: c.rank, impactFx: "manaBreak" }
+            );
             return;
           }
           if (c.n === 2) {
@@ -4190,20 +4872,33 @@ var DotaEngineBundle = (() => {
         release(w, u, c) {
           if (c.n === 0) {
             const perHit = [15, 20, 25, 30][c.rank - 1];
-            damageLine(w, u, u, c.point, 1200, 220, 0, false, (v) => {
-              spawnTimedEffect(w, u, {
-                duration: 12,
-                interval: 1.5,
-                onTick(s) {
-                  if (v.hp <= 0) {
-                    s.done = true;
-                    return;
-                  }
-                  v.armor = (v.armor || 0) - 1;
-                  w.hurt(u, v, perHit, false, 0, "heroPhysical");
+            const baseAng = Math.atan2(c.point.y - u.y, c.point.x - u.x);
+            const latchetIds = /* @__PURE__ */ new Set();
+            for (const offset of [-0.14, 0, 0.14]) {
+              launchLinearProjectile(w, u, {
+                kind: "swarmBug",
+                angle: baseAng + offset,
+                speed: 600,
+                range: 3e3,
+                width: 140,
+                onHit(v) {
+                  if (latchetIds.has(v.id)) return;
+                  latchetIds.add(v.id);
+                  spawnTimedEffect(w, u, {
+                    duration: 12,
+                    interval: 1.5,
+                    onTick(s) {
+                      if (v.hp <= 0) {
+                        s.done = true;
+                        return;
+                      }
+                      v.armor = (v.armor || 0) - 1;
+                      w.hurt(u, v, perHit, false, 0, "heroPhysical");
+                    }
+                  });
                 }
               });
-            });
+            }
             return;
           }
           if (c.n === 1) {
@@ -4308,7 +5003,8 @@ var DotaEngineBundle = (() => {
             const v = c.target;
             const dur = [1, 2, 3, 4][c.rank - 1];
             const steal = [4, 7, 10, 13][c.rank - 1];
-            w.spellSound("BlinkBirth1", u, v);
+            w.spellSound("PurgeTarget1", u, v);
+            ring(w, u, v, "astralHit", 140);
             v.cycloneEnd = Math.max(v.cycloneEnd || 0, w.time + dur);
             if (v.team !== u.team && v.runtime) {
               const amount = Math.min(steal, Math.max(0, v.runtime.attributes.int - 1));
@@ -4347,6 +5043,8 @@ var DotaEngineBundle = (() => {
               u.mana = Math.min(u.maxMana, u.mana + u.maxMana * (0.05 + 0.05 * u.levels[2]));
             }
             const orbDmg = u.mana * [0.06, 0.07, 0.08, 0.09][rank - 1];
+            launchMissile(w, u, v, "arcaneOrb", () => {
+            }, { rank, pierceImmune: true });
             w.hurt(u, v, orbDmg, "pure");
           }
           return damage;
@@ -4415,7 +5113,16 @@ var DotaEngineBundle = (() => {
           if (c.n === 0) {
             const dmg = [75, 150, 225, 300][c.rank - 1];
             w.spellSound("Shockwave", u, c.point);
-            damageLine(w, u, u, c.point, 1150, 150, dmg, true);
+            launchLinearProjectile(w, u, {
+              kind: "shockwave",
+              target: c.point,
+              speed: 1050,
+              range: 1150,
+              width: 150,
+              onHit(v) {
+                w.hurt(u, v, dmg, true);
+              }
+            });
             return;
           }
           if (c.n === 1) {
@@ -4441,14 +5148,28 @@ var DotaEngineBundle = (() => {
             const dy = c.point.y - u.y;
             const d = Math.hypot(dx, dy) || 1;
             const dest = { x: u.x + dx / d * Math.min(range, d), y: u.y + dy / d * Math.min(range, d) };
-            const dragged = damageLine(w, u, u, dest, Math.min(range, d), 160, dmg, true);
-            slideUnit(w, u, dest);
-            for (const foe of dragged) {
-              if (w.combatHero(foe)) {
-                slideUnit(w, foe, { x: dest.x + (Math.random() - 0.5) * 80, y: dest.y + (Math.random() - 0.5) * 80 });
-                slow(w, foe, "skewer", 2.5, slw, slw);
+            w.spellSound("Shockwave", u, u);
+            ring(w, u, u, "skewerGlow", 150);
+            w.spellSound("CrushingWaveTarget1", u, u);
+            dashUnit(w, u, {
+              to: dest,
+              speed: 950,
+              allowUnwalkable: true,
+              trailFx: "skewerGlow",
+              trailRadius: 130,
+              trailInterval: 0.12,
+              dragEnemies: { caster: u, radius: 150, leadOffset: 80 },
+              onEnd(_u, s) {
+                w.spellSound("Shockwave", u, u);
+                ring(w, u, u, "skewerGlow", 150);
+                for (const foe of s.dragged || []) {
+                  if (foe.hp > 0 && !w.spellImmune(foe)) {
+                    w.hurt(u, foe, dmg, true);
+                    slow(w, foe, "skewer", 2.5, slw, slw);
+                  }
+                }
               }
-            }
+            });
             return;
           }
           if (c.n === 3) {
@@ -4456,11 +5177,17 @@ var DotaEngineBundle = (() => {
             const stunDur = [2.25, 3, 3.75][c.rank - 1];
             const front = { x: u.x + Math.cos(u.angle || 0) * 110, y: u.y + Math.sin(u.angle || 0) * 110 };
             w.spellSound("WarStompBirth1", u, u);
-            ring(w, u, u, "polarity", 410);
+            ring(w, u, u, "vacuumPull", 410);
+            ring(w, u, u, "warStomp", 410);
             for (const v of w.units) {
               if (v.team === u.team || v.hp <= 0 || v.ward || v.healingWard || v.structure || v.roshan) continue;
               if (w.distance(u, v) > 410) continue;
-              slideUnit(w, v, { x: front.x + (Math.random() - 0.5) * 50, y: front.y + (Math.random() - 0.5) * 50 });
+              dashUnit(w, v, {
+                to: { x: front.x + (Math.random() - 0.5) * 50, y: front.y + (Math.random() - 0.5) * 50 },
+                duration: 0.18,
+                allowUnwalkable: true,
+                faceTarget: false
+              });
               w.hurt(u, v, dmg, true, 0, "hero");
               stun(w, v, stunDur);
             }
@@ -4531,14 +5258,34 @@ var DotaEngineBundle = (() => {
           }
           if (c.n === 1) {
             const dmg = [75, 150, 225, 300][c.rank - 1];
-            ring(w, u, c.point, "flamebreak", 375);
-            for (const v of nearbyEnemies(w, u, c.point, 375)) {
-              const extra = (v._napalmEnd > w.time ? v._napalm * v._napalmBonus : 0) || 0;
-              w.hurt(u, v, dmg + extra, true);
-              stun(w, v, 0.5);
-              const ang = Math.atan2(v.y - c.point.y, v.x - c.point.x);
-              slideUnit(w, v, { x: v.x + Math.cos(ang) * 200, y: v.y + Math.sin(ang) * 200 });
-            }
+            const dest = { x: c.point.x, y: c.point.y };
+            const dist = Math.max(80, Math.min(1500, w.distance(u, dest)));
+            w.spellSound("FireBallMissileLaunch1", u, dest);
+            launchLinearProjectile(w, u, {
+              kind: "flamebreak",
+              target: dest,
+              speed: 900,
+              range: dist,
+              width: 140,
+              endFx: "fireExplode",
+              endRadius: 375,
+              onEnd(_world, s) {
+                w.spellSound("FireBallMissileDeath", u, s);
+                for (const v of nearbyEnemies(w, u, s, 375)) {
+                  const extra = (v._napalmEnd > w.time ? v._napalm * v._napalmBonus : 0) || 0;
+                  w.hurt(u, v, dmg + extra, true);
+                  stun(w, v, 0.5);
+                  const ang = Math.atan2(v.y - s.y, v.x - s.x);
+                  dashUnit(w, v, {
+                    to: { x: v.x + Math.cos(ang) * 200, y: v.y + Math.sin(ang) * 200 },
+                    duration: 0.25,
+                    arcHeight: 60,
+                    allowUnwalkable: true,
+                    faceTarget: false
+                  });
+                }
+              }
+            });
             return;
           }
           if (c.n === 2) {
@@ -4549,6 +5296,7 @@ var DotaEngineBundle = (() => {
               interval: 0.5,
               onTick() {
                 if (u.hp <= 0) return;
+                spawnGroundZone(w, u, { kind: "fireflyTrail", x: u.x, y: u.y, duration: 2.5 });
                 for (const v of nearbyEnemies(w, u, u, 240)) {
                   const extra = (v._napalmEnd > w.time ? v._napalm * v._napalmBonus : 0) || 0;
                   w.hurt(u, v, (dps + extra) * 0.5, true);
@@ -4563,19 +5311,22 @@ var DotaEngineBundle = (() => {
           if (c.n === 3 && c.target) {
             const v = c.target;
             const dur = [3, 3.5, 4][c.rank - 1];
+            w.spellSound("SiphonMana", u, v);
             stun(w, v, dur);
+            setDrainBeam(w, u, v, dur);
             spawnTimedEffect(w, u, {
               duration: dur,
-              interval: 0.15,
+              interval: 0.05,
               onTick(s) {
                 if (u.hp <= 0 || v.hp <= 0) {
                   s.done = true;
+                  u.drainEnd = 0;
                   return;
                 }
                 v.stunnedUntil = Math.max(v.stunnedUntil || 0, w.time + 0.25);
                 if (w.distance(u, v) > 190) {
                   const ang = Math.atan2(v.y - u.y, v.x - u.x);
-                  slideUnit(w, v, { x: u.x + Math.cos(ang) * 140, y: u.y + Math.sin(ang) * 140 });
+                  moveUnitSmooth(w, v, { x: u.x + Math.cos(ang) * 140, y: u.y + Math.sin(ang) * 140 });
                 }
               }
             });
@@ -4654,22 +5405,37 @@ var DotaEngineBundle = (() => {
                 const pool = nearbyEnemies(w, u, u, 275);
                 if (!pool.length) return;
                 const hit = pool[Math.floor(Math.random() * pool.length)];
-                w.hurt(u, hit, perHit, true);
-                stun(w, hit, 0.1);
+                launchMissile(
+                  w,
+                  u,
+                  hit,
+                  "batteryShot",
+                  (target) => {
+                    w.hurt(u, target, perHit, true);
+                    stun(w, target, 0.1);
+                  },
+                  { rank: c.rank, impactFx: "fireExplode", impactRadius: 70 }
+                );
               }
             });
             return;
           }
           if (c.n === 1) {
             const burn = [65, 100, 135, 175][c.rank - 1];
-            ring(w, u, u, "cogs", 240);
+            spawnGroundZone(w, u, { kind: "cullingCogs", x: u.x, y: u.y, duration: 5 });
             for (const foe of nearbyEnemies(w, u, u, 260)) {
               const d = w.distance(u, foe);
               if (d > 155) {
                 foe.mana = Math.max(0, (foe.mana || 0) - burn);
                 w.hurt(u, foe, burn, true);
                 const ang = Math.atan2(foe.y - u.y, foe.x - u.x);
-                slideUnit(w, foe, { x: u.x + Math.cos(ang) * 320, y: u.y + Math.sin(ang) * 320 });
+                dashUnit(w, foe, {
+                  to: { x: u.x + Math.cos(ang) * 320, y: u.y + Math.sin(ang) * 320 },
+                  duration: 0.25,
+                  arcHeight: 55,
+                  allowUnwalkable: true,
+                  faceTarget: false
+                });
               } else {
                 rootUnit(w, foe, 2);
               }
@@ -4678,13 +5444,19 @@ var DotaEngineBundle = (() => {
           }
           if (c.n === 2) {
             const dmg = [80, 120, 160, 200][c.rank - 1];
-            const delay = Math.min(2, Math.max(0.25, w.distance(u, c.point) / 1750));
             const pt = { x: c.point.x, y: c.point.y };
-            spawnTimedEffect(w, u, {
-              duration: delay,
-              interval: 0,
+            const dist = Math.max(100, w.distance(u, pt));
+            w.spellSound("FlareTarget2", u, pt);
+            launchLinearProjectile(w, u, {
+              kind: "rocketFlare",
+              target: pt,
+              speed: 1750,
+              range: dist,
+              width: 140,
+              endFx: "fireExplode",
+              endRadius: 575,
               onEnd() {
-                ring(w, u, pt, "flare", 575);
+                w.spellSound("MortarImpact", u, pt);
                 damageArea(w, u, pt, 575, dmg, true);
               }
             });
@@ -4694,12 +5466,40 @@ var DotaEngineBundle = (() => {
             const dmg = [100, 200, 300][c.rank - 1];
             const dur = [1, 1.5, 2][c.rank - 1];
             const range = [2e3, 2500, 3e3][c.rank - 1];
-            const ang = c.angle ?? Math.atan2(c.point.y - u.y, c.point.x - u.x);
-            const latch = damageLine(w, u, u, c.point, range, 135, 0, true)[0];
-            const dest = latch || { x: u.x + Math.cos(ang) * range, y: u.y + Math.sin(ang) * range };
-            slideUnit(w, u, dest);
-            ring(w, u, u, "hookshot", 175);
-            damageArea(w, u, u, 175, dmg, true, { pierceImmune: true, stun: dur });
+            let latchTarget = null;
+            w.spellSound("Shockwave", u, c.point);
+            launchLinearProjectile(w, u, {
+              kind: "hookshot",
+              target: c.point,
+              angle: c.angle,
+              speed: 4e3,
+              range,
+              width: 125,
+              pierceImmune: true,
+              onHit(v, s) {
+                if (!latchTarget) {
+                  latchTarget = v;
+                  s.done = true;
+                }
+              },
+              onEnd() {
+                if (!latchTarget || latchTarget.hp <= 0) return;
+                setDrainBeam(w, u, latchTarget, 1);
+                w.spellSound("CrushingWaveTarget1", u, u);
+                dashUnit(w, u, {
+                  targetUnit: latchTarget,
+                  speed: 3e3,
+                  stopDistance: 100,
+                  allowUnwalkable: true,
+                  onEnd() {
+                    u.drainEnd = 0;
+                    ring(w, u, u, "axeCall", 175);
+                    w.spellSound("MortarImpact", u, u);
+                    damageArea(w, u, u, 175, dmg, true, { pierceImmune: true, stun: dur });
+                  }
+                });
+              }
+            });
           }
         },
         cooldown(n, r, u, rules) {
@@ -4776,36 +5576,60 @@ var DotaEngineBundle = (() => {
           if (c.n === 0) {
             const dmg = [75, 150, 225, 300][c.rank - 1];
             const rootDur = [1.5, 1.9, 2.2, 2.5][c.rank - 1];
-            purgeDebuffs(w, v, false);
-            ring(w, u, v, "fortune", 215);
-            damageArea(w, u, v, 215, dmg, true, {
-              onHit(t) {
-                rootUnit(w, t, rootDur);
-              }
-            });
+            launchMissile(
+              w,
+              u,
+              v,
+              "fortunesEnd",
+              (hitTarget) => {
+                purgeDebuffs(w, hitTarget, false);
+                ring(w, u, hitTarget, "fortunesEndHit", 215);
+                damageArea(w, u, hitTarget, 215, dmg, true, {
+                  onHit(t) {
+                    rootUnit(w, t, rootDur);
+                  }
+                });
+              },
+              { rank: c.rank }
+            );
             return;
           }
           if (c.n === 1) {
             const dur = [3, 4, 5, 6][c.rank - 1];
             disarmUnit(w, v, dur);
             v.rageMagicEnd = Math.max(v.rageMagicEnd || 0, w.time + dur);
+            ring(w, u, v, "fatesEdict", 140);
             return;
           }
           if (c.n === 2) {
             const burst = [90, 180, 270, 360][c.rank - 1];
             const hps = [11, 22, 33, 44][c.rank - 1];
-            w.hurt(u, v, v.team === u.team ? Math.min(Math.max(0, v.hp - 1), burst) : burst, true);
-            spawnTimedEffect(w, u, {
-              duration: 9,
-              interval: 1,
-              onTick(s) {
-                if (v.hp <= 0) {
-                  s.done = true;
-                  return;
-                }
-                healUnit(w, v, hps);
-              }
-            });
+            launchMissile(
+              w,
+              u,
+              v,
+              "purifyingFlames",
+              (hitTarget) => {
+                w.hurt(
+                  u,
+                  hitTarget,
+                  hitTarget.team === u.team ? Math.min(Math.max(0, hitTarget.hp - 1), burst) : burst,
+                  true
+                );
+                spawnTimedEffect(w, u, {
+                  duration: 9,
+                  interval: 1,
+                  onTick(s) {
+                    if (hitTarget.hp <= 0) {
+                      s.done = true;
+                      return;
+                    }
+                    healUnit(w, hitTarget, hps);
+                  }
+                });
+              },
+              { rank: c.rank, pierceImmune: v.team === u.team, impactFx: "firagaHit" }
+            );
             return;
           }
           if (c.n === 3) {
@@ -4815,7 +5639,7 @@ var DotaEngineBundle = (() => {
             v.falsePromiseDmg = v.falsePromiseDmg || 0;
             v.falsePromiseHeal = v.falsePromiseHeal || 0;
             v.falsePromiseCaster = u;
-            ring(w, u, v, "promise", 160);
+            ring(w, u, v, "falsePromise", 160);
           }
         }
       }
@@ -4873,15 +5697,15 @@ var DotaEngineBundle = (() => {
             const waveDmg = [25, 40, 55, 70][c.rank - 1];
             const pct = [75e-4, 0.015, 0.0225, 0.03][c.rank - 1];
             const pt = { x: c.point.x, y: c.point.y };
-            ring(w, u, pt, "firestormMark", 400);
-            spawnTimedEffect(w, u, {
+            spawnGroundZone(w, u, {
+              kind: "firestormZone",
               x: pt.x,
               y: pt.y,
-              radius: 400,
               duration: 5.5,
               interval: 0.9,
+              immediate: true,
               onTick() {
-                ring(w, u, pt, "firestorm", 400);
+                ring(w, u, pt, "firagaHit", 400);
                 for (const v of nearbyEnemies(w, u, pt, 400)) {
                   w.hurt(u, v, waveDmg + v.maxHp * pct, true);
                 }
@@ -4893,13 +5717,13 @@ var DotaEngineBundle = (() => {
             const dur = [1, 1.5, 2, 2.5][c.rank - 1];
             const pt = { x: c.point.x, y: c.point.y };
             const trapped = /* @__PURE__ */ new Set();
-            ring(w, u, pt, "pit", 275);
-            spawnTimedEffect(w, u, {
+            spawnGroundZone(w, u, {
+              kind: "pitOfMalice",
               x: pt.x,
               y: pt.y,
-              radius: 275,
               duration: 7,
               interval: 0.25,
+              immediate: true,
               onTick() {
                 for (const v of w.units) {
                   if (v.team === u.team || v.hp <= 0 || v.structure || v.ward || w.distance(v, pt) > 275) continue;
@@ -4916,6 +5740,7 @@ var DotaEngineBundle = (() => {
           if (c.n === 3) {
             const delay = [5, 4, 3][c.rank - 1];
             const targetTower = w.structures.filter((s) => s.team === u.team && s.hp > 0).sort((a, b) => w.distance(a, c.point) - w.distance(b, c.point))[0] || u.homePoint;
+            ring(w, u, u, "furionTp", 220);
             spawnTimedEffect(w, u, {
               duration: delay,
               interval: 0,
@@ -4925,6 +5750,7 @@ var DotaEngineBundle = (() => {
                 for (const ally of allies) {
                   slideUnit(w, ally, targetTower);
                 }
+                ring(w, u, targetTower, "furionTp", 220);
               }
             });
           }
@@ -4996,8 +5822,8 @@ var DotaEngineBundle = (() => {
           if (c.n === 0) {
             const dmg = [140, 180, 220, 260][c.rank - 1];
             const spot = { x: u.x, y: u.y };
-            ring(w, u, spot, "remnant", 235);
-            spawnTimedEffect(w, u, {
+            spawnGroundZone(w, u, {
+              kind: "staticRemnant",
               x: spot.x,
               y: spot.y,
               duration: 12,
@@ -5006,10 +5832,12 @@ var DotaEngineBundle = (() => {
                 const near = nearbyEnemies(w, u, spot, 235);
                 if (near.length) {
                   s.done = true;
+                  ring(w, u, spot, "boltDamage", 260);
                   damageArea(w, u, spot, 260, dmg, true);
                 }
               },
               onEnd() {
+                ring(w, u, spot, "boltDamage", 260);
                 damageArea(w, u, spot, 260, dmg, true);
               }
             });
@@ -5018,19 +5846,21 @@ var DotaEngineBundle = (() => {
           if (c.n === 1 && c.target) {
             const v = c.target;
             const dur = [1, 1.5, 2, 2.5][c.rank - 1];
+            w.spellSound("SiphonMana", u, v);
             stun(w, v, dur);
-            ring(w, u, v, "electricVortex", 200);
+            setDrainBeam(w, u, v, dur);
             spawnTimedEffect(w, u, {
               duration: dur,
-              interval: 0.25,
+              interval: 0.05,
               onTick(s) {
                 if (v.hp <= 0 || u.hp <= 0) {
                   s.done = true;
+                  u.drainEnd = 0;
                   return;
                 }
                 const ang = Math.atan2(v.y - u.y, v.x - u.x);
-                const d = Math.max(90, w.distance(u, v) - 45);
-                slideUnit(w, v, { x: u.x + Math.cos(ang) * d, y: u.y + Math.sin(ang) * d });
+                const d = Math.max(90, w.distance(u, v) - 10);
+                moveUnitSmooth(w, v, { x: u.x + Math.cos(ang) * d, y: u.y + Math.sin(ang) * d });
               }
             });
             return;
@@ -5042,11 +5872,30 @@ var DotaEngineBundle = (() => {
             const extraCost = d / 100 * (12 + u.maxMana * 7e-3);
             u.mana = Math.max(0, u.mana - extraCost);
             const dmg = (8 + 4 * (c.rank - 1)) * Math.max(2, d / 100);
+            const rad = [125, 200, 275][c.rank - 1];
             const dest = { x: u.x + dx / (Math.hypot(dx, dy) || 1) * d, y: u.y + dy / (Math.hypot(dx, dy) || 1) * d };
-            u.invulnEnd = Math.max(u.invulnEnd || 0, w.time + 0.4);
-            damageLine(w, u, u, dest, d, [125, 200, 275][c.rank - 1], dmg, true);
-            slideUnit(w, u, dest);
-            ring(w, u, u, "ballLightning", 225);
+            const hit = /* @__PURE__ */ new Set();
+            w.spellSound("LightningBolt", u, dest);
+            dashUnit(w, u, {
+              to: dest,
+              speed: [1250, 1875, 2500][c.rank - 1],
+              invuln: true,
+              allowUnwalkable: true,
+              trailFx: "boltDamage",
+              trailRadius: 140,
+              trailInterval: 0.08,
+              onStep() {
+                for (const v of nearbyEnemies(w, u, u, rad)) {
+                  if (!hit.has(v)) {
+                    hit.add(v);
+                    w.hurt(u, v, dmg, true);
+                  }
+                }
+              },
+              onEnd() {
+                ring(w, u, u, "boltDamage", 225);
+              }
+            });
           }
         },
         attack(w, u, v, damage) {
@@ -5113,8 +5962,9 @@ var DotaEngineBundle = (() => {
             const total = [80, 160, 240, 320][c.rank - 1];
             const dur = [1, 2, 2, 3][c.rank - 1];
             const picks = nearbyEnemies(w, u, u, 400).filter((v) => !v.structure).slice(0, 2);
-            ring(w, u, u, "chains", 400);
+            ring(w, u, u, "firagaHit", 400);
             for (const v of picks) {
+              ring(w, u, v, "firagaHit", 140);
               rootUnit(w, v, dur);
               spawnTimedEffect(w, u, {
                 duration: dur,
@@ -5131,8 +5981,9 @@ var DotaEngineBundle = (() => {
             const bonus = [20, 40, 60, 80][c.rank - 1];
             const targets = nearbyEnemies(w, u, c.point, rad);
             u.invulnEnd = Math.max(u.invulnEnd || 0, w.time + 0.35);
-            ring(w, u, c.point, "sleight", rad);
+            ring(w, u, c.point, "fireBlink", rad);
             for (const v of targets) {
+              ring(w, u, v, "fireBlink", 90);
               const dmg = (u.damage || 60) + (w.combatHero(v) ? bonus : 0);
               w.hurt(u, v, dmg, false, 0, "heroPhysical");
             }
@@ -5144,6 +5995,8 @@ var DotaEngineBundle = (() => {
             const dur = [8, 12, 16, 20][c.rank - 1];
             u.barrierHp = Math.max(u.barrierHp || 0, absorb);
             u.barrierEnd = Math.max(u.barrierEnd || 0, w.time + dur);
+            w.spellSound("FlameStrikeBirth1", u, u);
+            ring(w, u, u, "flameGuardCast", 220);
             spawnTimedEffect(w, u, {
               duration: dur,
               interval: 0.5,
@@ -5159,10 +6012,30 @@ var DotaEngineBundle = (() => {
           }
           if (c.n === 3) {
             const dmg = [100, 150, 200][c.rank - 1];
-            u.invulnEnd = Math.max(u.invulnEnd || 0, w.time + 0.3);
-            slideUnit(w, u, c.point);
-            ring(w, u, u, "fireRemnant", 450);
-            damageArea(w, u, u, 450, dmg, true);
+            const dest = { x: c.point.x, y: c.point.y };
+            const dist = Math.max(80, Math.min(1500, w.distance(u, dest)));
+            w.spellSound("Incinerate1", u, dest);
+            launchLinearProjectile(w, u, {
+              kind: "fireRemnant",
+              target: dest,
+              speed: 2200,
+              range: dist,
+              width: 120
+            });
+            dashUnit(w, u, {
+              to: dest,
+              speed: 1800,
+              invuln: true,
+              allowUnwalkable: true,
+              trailFx: "fireBlink",
+              trailRadius: 160,
+              trailInterval: 0.08,
+              onEnd() {
+                ring(w, u, u, "fireNova", 450);
+                w.spellSound("FlameStrikeBirth1", u, u);
+                damageArea(w, u, u, 450, dmg, true);
+              }
+            });
           }
         }
       }
@@ -5226,7 +6099,7 @@ var DotaEngineBundle = (() => {
                 }
               }
             }
-            ring(w, u, u, "whirling", 300);
+            ring(w, u, u, "whirlingDeath", 300);
             damageArea(w, u, u, 300, dmg, cutAny ? "pure" : true);
             return;
           }
@@ -5237,28 +6110,63 @@ var DotaEngineBundle = (() => {
             const dy = c.point.y - u.y;
             const d = Math.min(range, Math.hypot(dx, dy));
             const dest = { x: u.x + dx / (Math.hypot(dx, dy) || 1) * d, y: u.y + dy / (Math.hypot(dx, dy) || 1) * d };
-            damageLine(w, u, u, dest, d, 225, dmg, "pure");
-            slideUnit(w, u, dest);
+            const hit = /* @__PURE__ */ new Set();
+            const pullSpeed = [1600, 2e3, 2400, 2800][c.rank - 1];
+            w.spellSound("Shockwave", u, dest);
+            launchLinearProjectile(w, u, {
+              kind: "timberChain",
+              target: dest,
+              speed: 2400,
+              range: Math.max(80, d),
+              width: 120,
+              onEnd(_world, s) {
+                if (u.hp <= 0) return;
+                dashUnit(w, u, {
+                  to: { x: s.x, y: s.y },
+                  speed: pullSpeed,
+                  allowUnwalkable: true,
+                  onStep() {
+                    for (const v of nearbyEnemies(w, u, u, 225)) {
+                      if (!hit.has(v)) {
+                        hit.add(v);
+                        w.hurt(u, v, dmg, "pure");
+                      }
+                    }
+                  }
+                });
+              }
+            });
             return;
           }
           if (c.n === 3) {
             const passDmg = [100, 140, 180][c.rank - 1];
             const dps = [50, 75, 100][c.rank - 1];
             const pt = { x: c.point.x, y: c.point.y };
-            ring(w, u, pt, "chakram", 200);
-            damageArea(w, u, pt, 200, passDmg, "pure");
-            spawnTimedEffect(w, u, {
-              x: pt.x,
-              y: pt.y,
-              radius: 200,
-              duration: 5.5,
-              interval: 0.5,
-              onTick() {
-                ring(w, u, pt, "chakram", 200);
-                for (const v of nearbyEnemies(w, u, pt, 200)) {
-                  slow(w, v, "chakram", 0.7, Math.min(0.65, 1 - v.hp / Math.max(1, v.maxHp)), 0);
-                  w.hurt(u, v, dps * 0.5, "pure");
-                }
+            const dist = Math.max(80, Math.min(1200, w.distance(u, pt)));
+            launchLinearProjectile(w, u, {
+              kind: "chakram",
+              target: pt,
+              speed: 900,
+              range: dist,
+              width: 200,
+              onHit(v) {
+                w.hurt(u, v, passDmg, "pure");
+              },
+              onEnd(_world, s) {
+                spawnGroundZone(w, u, {
+                  kind: "chakramSpin",
+                  x: s.x,
+                  y: s.y,
+                  duration: 5.5,
+                  interval: 0.5,
+                  immediate: true,
+                  onTick() {
+                    for (const v of nearbyEnemies(w, u, s, 200)) {
+                      slow(w, v, "chakram", 0.7, Math.min(0.65, 1 - v.hp / Math.max(1, v.maxHp)), 0);
+                      w.hurt(u, v, dps * 0.5, "pure");
+                    }
+                  }
+                });
               }
             });
           }
@@ -5331,7 +6239,7 @@ var DotaEngineBundle = (() => {
             u._refractionHits = charges;
             u._refractionBonus = [20, 40, 60, 80][c.rank - 1];
             u._refractionEnd = w.time + 17;
-            ring(w, u, u, "refraction", 140);
+            ring(w, u, u, "fatesEdict", 140);
             return;
           }
           if (c.n === 1) {
@@ -5343,18 +6251,17 @@ var DotaEngineBundle = (() => {
           }
           if (c.n === 3) {
             const pt = { x: c.point.x, y: c.point.y };
-            ring(w, u, pt, "trap", 400);
-            spawnTimedEffect(w, u, {
+            spawnGroundZone(w, u, {
+              kind: "psionicTrap",
               x: pt.x,
               y: pt.y,
-              radius: 400,
               duration: 24,
               interval: 0.25,
               onTick(s) {
                 const foes = nearbyEnemies(w, u, pt, 350);
                 if (foes.length) {
                   s.done = true;
-                  ring(w, u, pt, "detonate", 400);
+                  ring(w, u, pt, "astralHit", 400);
                   for (const f of nearbyEnemies(w, u, pt, 400)) {
                     slow(w, f, "psionicTrap", 5, 0.5, 0);
                   }
@@ -5452,36 +6359,27 @@ var DotaEngineBundle = (() => {
         release(w, u, c) {
           if (c.n === 0) {
             const dmg = [70, 140, 210, 280][c.rank - 1];
-            const origin = { x: u.x, y: u.y };
-            const angle = Math.atan2(c.point.y - u.y, c.point.x - u.x);
-            const struck = /* @__PURE__ */ new Set();
-            const effect = { id: ++w.serial, kind: "kit/orb", team: u.team, x: u.x, y: u.y, end: w.time + 3 };
-            w.effects.push(effect);
-            u.orbFlight = spawnTimedEffect(w, u, {
-              duration: 3,
-              interval: 0.025,
-              inclusive: true,
-              onTick(s) {
-                const d = Math.min(1800, (s.next - 0.025 - s.start) * 600);
-                effect.x = s.x = origin.x + Math.cos(angle) * d;
-                effect.y = s.y = origin.y + Math.sin(angle) * d;
-                for (const v of nearbyEnemies(w, u, s, 250)) {
-                  if (struck.has(v.id)) continue;
-                  struck.add(v.id);
-                  w.hurt(u, v, dmg, true);
-                }
+            const ang = Math.atan2(c.point.y - u.y, c.point.x - u.x);
+            u.orbFlight = launchLinearProjectile(w, u, {
+              kind: "illusoryOrb",
+              angle: ang,
+              speed: 600,
+              range: 1800,
+              width: 225,
+              impactFx: "astralHit",
+              onHit(v) {
+                w.hurt(u, v, dmg, true);
               },
-              onEnd(s) {
+              onEnd(_world, s) {
                 if (u.orbFlight === s) u.orbFlight = null;
-              },
-              data: { orbEffect: effect }
+              }
             });
             return;
           }
           if (c.n === 1) {
             const dmg = [70, 140, 210, 280][c.rank - 1];
             const sil = [0.75, 1.5, 2.25, 3][c.rank - 1];
-            ring(w, u, u, "rift", 400);
+            ring(w, u, u, "astralHit", 400);
             damageArea(w, u, u, 400, dmg, true, {
               onHit(v) {
                 silenceUnit(w, v, sil);
@@ -5499,13 +6397,13 @@ var DotaEngineBundle = (() => {
             const snapDmg = [100, 150, 200][c.rank - 1];
             const stunDur = [1.5, 2.25, 3][c.rank - 1];
             const center = { x: c.point.x, y: c.point.y };
-            ring(w, u, center, "coil", 375);
             const tethered = nearbyEnemies(w, u, center, 375).filter((v) => w.combatHero(v));
             for (const v of tethered) {
               w.hurt(u, v, snapDmg * 0.5, true);
               stun(w, v, 0.5);
             }
-            spawnTimedEffect(w, u, {
+            spawnGroundZone(w, u, {
+              kind: "dreamCoil",
               x: center.x,
               y: center.y,
               duration: 6,
@@ -5580,33 +6478,80 @@ var DotaEngineBundle = (() => {
           if (c.n === 0) {
             u.hp = Math.max(1, u.hp * 0.85);
             const dps = [10, 30, 50, 70][c.rank - 1];
-            damageLine(w, u, u, c.point, 1400, 200, dps * 2, true, (v) => slow(w, v, "icarus", 4, 0.25, 0));
-            slideUnit(w, u, c.point);
+            const dx = c.point.x - u.x;
+            const dy = c.point.y - u.y;
+            const d = Math.max(80, Math.min(1400, Math.hypot(dx, dy) || 1));
+            const ang = Math.atan2(dy, dx);
+            const dest = { x: u.x + Math.cos(ang) * d, y: u.y + Math.sin(ang) * d };
+            const hit = /* @__PURE__ */ new Set();
+            w.spellSound("PhoenixAttack", u, dest);
+            ring(w, u, u, "fireBlink", 200);
+            dashUnit(w, u, {
+              to: dest,
+              speed: 1200,
+              arcHeight: 120,
+              curveOffset: 220,
+              allowUnwalkable: true,
+              trailFx: "fireBlink",
+              trailRadius: 140,
+              trailInterval: 0.09,
+              onStep() {
+                for (const v of nearbyEnemies(w, u, u, 200)) {
+                  if (!hit.has(v)) {
+                    hit.add(v);
+                    w.hurt(u, v, dps * 2, true);
+                    slow(w, v, "icarus", 4, 0.25, 0);
+                  }
+                }
+              },
+              onEnd() {
+                w.spellSound("PhoenixAttack", u, dest);
+                ring(w, u, u, "fireBlink", 200);
+              }
+            });
             return;
           }
           if (c.n === 1) {
             u.hp = Math.max(1, u.hp * 0.8);
             const dps = [10, 30, 50, 70][c.rank - 1];
             const atk = [80, 100, 120, 140][c.rank - 1];
-            ring(w, u, c.point, "dive", 225);
-            for (const v of nearbyEnemies(w, u, c.point, 225)) {
-              slow(w, v, "fireSpirits", 4, 0, atk * 0.01);
-              spawnTimedEffect(w, u, {
-                duration: 4,
-                interval: 1,
-                onTick() {
-                  if (v.hp > 0 && !w.spellImmune(v)) w.hurt(u, v, dps, true);
+            const pt = { x: c.point.x, y: c.point.y };
+            const dist = Math.max(80, Math.min(1200, w.distance(u, pt)));
+            launchLinearProjectile(w, u, {
+              kind: "fireSpiritShot",
+              target: pt,
+              speed: 900,
+              range: dist,
+              width: 175,
+              endFx: "fireExplode",
+              endRadius: 225,
+              onEnd(_world, s) {
+                for (const v of nearbyEnemies(w, u, s, 225)) {
+                  slow(w, v, "fireSpirits", 4, 0, atk * 0.01);
+                  spawnTimedEffect(w, u, {
+                    duration: 4,
+                    interval: 1,
+                    onTick() {
+                      if (v.hp > 0 && !w.spellImmune(v)) w.hurt(u, v, dps, true);
+                    }
+                  });
                 }
-              });
-            }
+              }
+            });
             return;
           }
           if (c.n === 2) {
             const pct = [0.01, 0.02, 0.03, 0.04][c.rank - 1];
             const endPt = { x: c.point.x, y: c.point.y };
-            spawnTimedEffect(w, u, {
+            const beamAng = Math.atan2(endPt.y - u.y, endPt.x - u.x);
+            spawnGroundZone(w, u, {
+              kind: "sunRayBeam",
+              x: (u.x + endPt.x) * 0.5,
+              y: (u.y + endPt.y) * 0.5,
+              angle: beamAng,
               duration: 4.5,
               interval: 0.5,
+              immediate: true,
               onTick(s) {
                 if (u.hp <= 0) {
                   s.done = true;
@@ -5627,12 +6572,13 @@ var DotaEngineBundle = (() => {
             const stunDur = [1.5, 2, 2.5][c.rank - 1];
             const spot = { x: u.x, y: u.y };
             u.invulnEnd = Math.max(u.invulnEnd || 0, w.time + 5);
-            ring(w, u, spot, "sun", 1e3);
-            spawnTimedEffect(w, u, {
+            spawnGroundZone(w, u, {
+              kind: "supernova",
               x: spot.x,
               y: spot.y,
               duration: 5,
               interval: 1,
+              immediate: true,
               onTick() {
                 damageArea(w, u, spot, 1e3, dps, true);
               },
@@ -5641,7 +6587,7 @@ var DotaEngineBundle = (() => {
                   u.hp = u.maxHp;
                   u.mana = u.maxMana;
                   u.ready[0] = u.ready[1] = u.ready[2] = 0;
-                  ring(w, u, spot, "rebirth", 1e3);
+                  ring(w, u, spot, "fireNova", 1e3);
                   damageArea(w, u, spot, 1e3, 0, true, { pierceImmune: true, stun: stunDur });
                 }
               }
@@ -5706,7 +6652,19 @@ var DotaEngineBundle = (() => {
           if (c.n === 0) {
             const dmg = [70, 140, 210, 280][c.rank - 1];
             w.spellSound("FrostNova", u, c.point);
-            damageLine(w, u, u, c.point, 1200, 200, dmg, true, (v) => slow(w, v, "shards", 2, 0.3, 0));
+            launchLinearProjectile(w, u, {
+              kind: "iceShards",
+              target: c.point,
+              speed: 1100,
+              range: 1200,
+              width: 200,
+              endFx: "iceBlastHit",
+              endRadius: 200,
+              onHit(v) {
+                w.hurt(u, v, dmg, true);
+                slow(w, v, "shards", 2, 0.3, 0);
+              }
+            });
             return;
           }
           if (c.n === 1 && c.target) {
@@ -5714,30 +6672,37 @@ var DotaEngineBundle = (() => {
             const dmg = [80, 120, 160, 200][c.rank - 1];
             const dur = [0.5, 0.75, 1, 1.25][c.rank - 1];
             const mates = nearbyAllies(w, u, u, 400);
-            for (const ally of mates) ally.invulnEnd = Math.max(ally.invulnEnd || 0, w.time + 0.9);
-            spawnTimedEffect(w, u, {
-              duration: 0.9,
-              interval: 0,
+            w.spellSound("FrostBoltLaunch", u, v);
+            dashUnit(w, u, {
+              targetUnit: v,
+              speed: 675,
+              stopDistance: 110,
+              invuln: true,
+              allowUnwalkable: true,
+              carryAllies: mates.filter((a) => a !== u),
+              trailFx: "iceBlastHit",
+              trailRadius: 130,
+              trailInterval: 0.14,
               onEnd() {
-                if (u.hp <= 0 || v.hp <= 0) return;
-                for (const ally of mates) {
-                  if (ally.hp > 0) slideUnit(w, ally, v);
-                }
-                damageArea(w, u, v, 225, dmg + 20 * mates.length, true, { stun: dur });
+                if (u.hp <= 0) return;
+                ring(w, u, u, "iceBlastHit", 225);
+                w.spellSound("MortarImpact", u, u);
+                damageArea(w, u, u, 225, dmg + 20 * mates.length, true, { stun: dur });
               }
             });
             return;
           }
           if (c.n === 2) {
             const slw = [0.1, 0.15, 0.2, 0.25][c.rank - 1];
-            spawnTimedEffect(w, u, {
+            spawnGroundZone(w, u, {
+              kind: "walrusSigil",
+              x: u.x,
+              y: u.y,
               duration: 20,
               interval: 0.5,
-              onTick(s) {
-                if (u.hp <= 0) {
-                  s.done = true;
-                  return;
-                }
+              immediate: true,
+              followUnit: u,
+              onTick() {
                 for (const v of nearbyEnemies(w, u, u, 600)) {
                   slow(w, v, "sigil", 0.8, slw, slw * 2);
                 }
@@ -5748,9 +6713,12 @@ var DotaEngineBundle = (() => {
           if (c.n === 3 && c.target) {
             const v = c.target;
             const slwDur = [2, 3, 4][c.rank - 1];
+            w.spellSound("ThunderBoltMissileDeath", u, v);
+            ring(w, u, v, "walrusPunch", 150);
             w.hurt(u, v, (u.damage || 60) * 3.5, false, 0, "hero");
             stun(w, v, 1);
             slow(w, v, "walrusPunch", slwDur, 0.4, 0.4);
+            dashUnit(w, v, { duration: 1, arcHeight: 280, faceTarget: false });
           }
         }
       }
@@ -5807,7 +6775,18 @@ var DotaEngineBundle = (() => {
             const dmg = [50, 100, 150, 200][c.rank - 1];
             const move = [0.05, 0.09, 0.14, 0.18][c.rank - 1];
             u.stampedeEnd = Math.max(u.stampedeEnd || 0, w.time + 5);
-            damageLine(w, u, u, c.point, 1800, 175, dmg, true, (v) => slow(w, v, "dagger", 5, move, 0));
+            launchLinearProjectile(w, u, {
+              kind: "spectralDagger",
+              target: c.point,
+              speed: 800,
+              range: 1800,
+              width: 175,
+              impactFx: "disruptionHit",
+              onHit(v) {
+                w.hurt(u, v, dmg, true);
+                slow(w, v, "dagger", 5, move, 0);
+              }
+            });
             return;
           }
           if (c.n === 3) {
@@ -5905,9 +6884,29 @@ var DotaEngineBundle = (() => {
         release(w, u, c) {
           if (c.n === 0) {
             const dmg = [100, 175, 250, 325][c.rank - 1];
-            u.invulnEnd = Math.max(u.invulnEnd || 0, w.time + 0.45);
-            damageLine(w, u, u, c.point, 1e3, 200, dmg, true);
-            slideUnit(w, u, c.point);
+            const dx = c.point.x - u.x;
+            const dy = c.point.y - u.y;
+            const d = Math.hypot(dx, dy) || 1;
+            const dist = Math.max(80, Math.min(1e3, d));
+            const dest = { x: u.x + dx / d * dist, y: u.y + dy / d * dist };
+            w.spellSound("CrushingWaveTarget1", u, dest);
+            launchLinearProjectile(w, u, {
+              kind: "waveform",
+              target: dest,
+              speed: 1250,
+              range: dist,
+              width: 200,
+              impactFx: "waterSplash",
+              onHit(v) {
+                w.hurt(u, v, dmg, true);
+              }
+            });
+            dashUnit(w, u, {
+              to: dest,
+              speed: 1250,
+              invuln: true,
+              allowUnwalkable: true
+            });
             return;
           }
           if (c.n === 1 && c.target) {
@@ -5916,8 +6915,29 @@ var DotaEngineBundle = (() => {
             const str = u.runtime?.attributes?.str || 25;
             const dmg = [20, 40, 60, 80][c.rank - 1] + agi * (0.25 + 0.25 * c.rank);
             const stunDur = str > agi ? [1.25, 2.25, 3.25, 4.25][c.rank - 1] : 0.75;
-            w.hurt(u, v, dmg, true);
-            stun(w, v, stunDur);
+            const knock = str > agi;
+            w.spellSound("FrostBoltLaunch", u, v);
+            launchMissile(
+              w,
+              u,
+              v,
+              "adaptiveStrike",
+              (hitTarget) => {
+                w.hurt(u, hitTarget, dmg, true);
+                stun(w, hitTarget, stunDur);
+                if (knock) {
+                  const ang = Math.atan2(hitTarget.y - u.y, hitTarget.x - u.x);
+                  dashUnit(w, hitTarget, {
+                    to: { x: hitTarget.x + Math.cos(ang) * 220, y: hitTarget.y + Math.sin(ang) * 220 },
+                    duration: 0.25,
+                    arcHeight: 45,
+                    allowUnwalkable: true,
+                    faceTarget: false
+                  });
+                }
+              },
+              { rank: c.rank, impactFx: "waterSplash" }
+            );
             return;
           }
           if (c.n === 2) {
@@ -6003,11 +7023,27 @@ var DotaEngineBundle = (() => {
           if (c.n === 1) {
             if (u._trollMelee) {
               const dmg = [75, 125, 175, 225][c.rank - 1];
-              ring(w, u, u, "axes", 450);
+              ring(w, u, u, "whirlingDeath", 450);
               damageArea(w, u, u, 450, dmg, true, { slowKey: "axesMelee", slowDur: 4, slowAtk: 0.4 });
             } else {
               const slwDur = [3, 3.75, 4.5, 5.25][c.rank - 1];
-              damageLine(w, u, u, c.point, 900, 175, 75, true, (v) => slow(w, v, "axesRanged", slwDur, 0.3, 0));
+              const baseAng = Math.atan2(c.point.y - u.y, c.point.x - u.x);
+              const sharedHit = /* @__PURE__ */ new Set();
+              for (const offset of [-0.14, 0, 0.14]) {
+                launchLinearProjectile(w, u, {
+                  kind: "whirlingAxe",
+                  angle: baseAng + offset,
+                  speed: 1500,
+                  range: 900,
+                  width: 140,
+                  onHit(v) {
+                    if (sharedHit.has(v.id)) return;
+                    sharedHit.add(v.id);
+                    w.hurt(u, v, 75, true);
+                    slow(w, v, "axesRanged", slwDur, 0.3, 0);
+                  }
+                });
+              }
             }
             return;
           }
@@ -6082,17 +7118,32 @@ var DotaEngineBundle = (() => {
         release(w, u, c) {
           if (c.n === 0) {
             const dmg = [200, 300, 400, 500][c.rank - 1];
-            const dest = { x: c.point.x, y: c.point.y };
+            const origin = { x: u.x, y: u.y };
+            const ang = Math.atan2(c.point.y - u.y, c.point.x - u.x);
             const instant = (u._spiritFormEnd || 0) > w.time;
             spawnTimedEffect(w, u, {
               duration: instant ? 0.5 : 1.5,
               interval: 0,
               onEnd() {
-                ring(w, u, dest, "illuminate", 350);
-                damageLine(w, u, u, dest, 1550, 350, dmg, true);
-                if (u.bag.includes("aghanim") || instant) {
-                  for (const ally of nearbyAllies(w, u, dest, 450)) {
-                    healUnit(w, ally, dmg * 0.65);
+                const aghs = u.bag.includes("aghanim") || instant;
+                launchLinearProjectile(w, u, {
+                  kind: "illuminate",
+                  origin,
+                  angle: ang,
+                  speed: 1050,
+                  range: 1550,
+                  width: 350,
+                  onHit(v) {
+                    w.hurt(u, v, dmg, true);
+                  }
+                });
+                if (aghs) {
+                  for (const ally of nearbyAllies(w, u, origin, 1550)) {
+                    const rx = ally.x - origin.x;
+                    const ry = ally.y - origin.y;
+                    const proj = rx * Math.cos(ang) + ry * Math.sin(ang);
+                    const perp = Math.abs(rx * Math.sin(ang) - ry * Math.cos(ang));
+                    if (proj >= -60 && proj <= 1550 && perp <= 350) healUnit(w, ally, dmg * 0.65);
                   }
                 }
               }
@@ -6103,6 +7154,7 @@ var DotaEngineBundle = (() => {
             const v = c.target;
             const dur = [4, 5, 6, 7][c.rank - 1];
             const stunDur = [1.5, 2, 2.5, 3][c.rank - 1];
+            ring(w, u, v, "disruptionHit", 140);
             spawnTimedEffect(w, u, {
               duration: dur,
               interval: 0.25,
@@ -6134,6 +7186,7 @@ var DotaEngineBundle = (() => {
             for (let i = 0; i < 3; i++) {
               if (v.ready?.[i] > w.time) v.ready[i] = Math.max(w.time, v.ready[i] - cdRed);
             }
+            ring(w, u, v, "fatesEdict", 140);
             return;
           }
           if (c.n === 3) {
@@ -6148,7 +7201,9 @@ var DotaEngineBundle = (() => {
 
   // src/heroes/batch-d.ts
   function attachAutoFollowCombat(w, caster, minion, duration, radius = 750, hitDamage) {
-    const interval = Math.max(0.6, minion.period || 1.2);
+    const interval = 0.12;
+    const attackPeriod = Math.max(0.6, minion.period || 1.2);
+    let nextAttackAt = 0;
     spawnTimedEffect(w, caster, {
       duration,
       interval,
@@ -6160,13 +7215,17 @@ var DotaEngineBundle = (() => {
         const focus = caster.aggro && caster.aggro.hp > 0 && w.distance(minion, caster.aggro) <= radius ? caster.aggro : nearbyEnemies(w, caster, minion, radius).sort((a, b) => w.distance(minion, a) - w.distance(minion, b))[0];
         if (focus && focus.hp > 0) {
           const dist = w.distance(minion, focus);
+          minion.angle = Math.atan2(focus.y - minion.y, focus.x - minion.x);
           if (dist <= (minion.reach || 150) + 60) {
-            w.hurt(caster, focus, hitDamage ?? minion.damage ?? 30, false, 0, false);
+            if (w.time >= nextAttackAt) {
+              nextAttackAt = w.time + attackPeriod;
+              w.hurt(caster, focus, hitDamage ?? minion.damage ?? 30, false, 0, false);
+            }
           } else if (minion.speed > 0) {
             const ang = Math.atan2(focus.y - minion.y, focus.x - minion.x);
             const step = Math.min(dist - 80, minion.speed * interval);
-            if (step > 5) {
-              slideUnit(w, minion, {
+            if (step > 2) {
+              moveUnitSmooth(w, minion, {
                 x: minion.x + Math.cos(ang) * step,
                 y: minion.y + Math.sin(ang) * step
               });
@@ -6251,7 +7310,7 @@ var DotaEngineBundle = (() => {
           if (c.n === 0 && c.target) {
             const dur = [3, 3.75, 4.5, 5.25][c.rank - 1];
             rootUnit(w, c.target, dur);
-            ring(w, u, c.target, "sprout", 160);
+            spawnGroundZone(w, u, { kind: "sproutRing", x: c.target.x, y: c.target.y, duration: dur });
             return;
           }
           if (c.n === 1) {
@@ -6260,6 +7319,8 @@ var DotaEngineBundle = (() => {
               x: Math.max(-7e3, Math.min(7e3, rawPt.x)),
               y: Math.max(-7e3, Math.min(7e3, rawPt.y))
             };
+            w.spellSound("MassTeleportTarget", u, u);
+            ring(w, u, u, "furionTp", 200);
             u.abilityCast = { n: 1, channel: true, end: w.time + 2.2 };
             spawnTimedEffect(w, u, {
               duration: 2.2,
@@ -6268,6 +7329,8 @@ var DotaEngineBundle = (() => {
                 if (u.hp > 0 && u.abilityCast?.channel) {
                   u.abilityCast = null;
                   slideUnit(w, u, dest);
+                  w.spellSound("BlinkArrival1", u, dest);
+                  ring(w, u, dest, "furionTp", 200);
                 }
               }
             });
@@ -6293,11 +7356,31 @@ var DotaEngineBundle = (() => {
             const base = u.bag.includes("aghanim") ? [175, 225, 275][c.rank - 1] : [140, 180, 225][c.rank - 1];
             const maxHits = [16, 16, 16][c.rank - 1];
             const targets = w.units.filter((v) => v.team !== u.team && v.hp > 0 && !v.structure && !v.ward && w.visibleTo(u.team, v) && !w.spellImmune(v)).sort((a, b) => w.distance(c.point, a) - w.distance(c.point, b)).slice(0, maxHits);
-            let cur = base;
-            for (const t of targets) {
-              w.hurt(u, t, cur, true);
-              cur *= 1.11;
-            }
+            const bounceNext = (idx, curDmg, originPt) => {
+              if (idx >= targets.length) return;
+              const tgt = targets[idx];
+              if (tgt.hp <= 0) {
+                bounceNext(idx + 1, curDmg * 1.11, originPt);
+                return;
+              }
+              launchMissile(
+                w,
+                u,
+                tgt,
+                "wrathBolt",
+                (hitTarget) => {
+                  w.hurt(u, hitTarget, curDmg, true);
+                  bounceNext(idx + 1, curDmg * 1.11, { x: hitTarget.x, y: hitTarget.y });
+                },
+                {
+                  rank: c.rank,
+                  origin: originPt,
+                  impactFx: "boltDamage",
+                  onExpire: (_world, bolt) => bounceNext(idx + 1, curDmg * 1.11, { x: bolt.x, y: bolt.y })
+                }
+              );
+            };
+            bounceNext(0, base, { x: u.x, y: u.y });
           }
         }
       }
@@ -6357,10 +7440,20 @@ var DotaEngineBundle = (() => {
             const maxT = [1, 3, 5, 7][c.rank - 1];
             w.spellSound("LightningBolt", u, c.target);
             const list = [c.target, ...nearbyEnemies(w, u, c.target, 500).filter((v) => v !== c.target)].slice(0, maxT);
-            for (const v of list) w.hurt(u, v, dmg, true);
+            for (const v of list) {
+              launchMissile(
+                w,
+                u,
+                v,
+                "forkedLightning",
+                (hitTarget) => w.hurt(u, hitTarget, dmg, true),
+                { rank: c.rank, impactFx: "boltDamage" }
+              );
+            }
             return;
           }
           if (c.n === 1 && c.target) {
+            ring(w, u, c.target, "hexCast", 120);
             hexUnit(w, c.target, [1.25, 2, 2.75, 3.5][c.rank - 1]);
             return;
           }
@@ -6370,12 +7463,14 @@ var DotaEngineBundle = (() => {
             const total = [120, 160, 160, 200][c.rank - 1];
             stun(w, v, dur);
             u.abilityCast = { n: 2, channel: true, end: w.time + dur, target: v };
+            setDrainBeam(w, u, v, dur);
             spawnTimedEffect(w, u, {
               duration: dur,
               interval: 0.5,
               onTick(s) {
                 if (u.hp <= 0 || v.hp <= 0 || !u.abilityCast?.channel) {
                   s.done = true;
+                  u.drainEnd = 0;
                   if (u.abilityCast?.target === v) u.abilityCast = null;
                   return;
                 }
@@ -6478,13 +7573,17 @@ var DotaEngineBundle = (() => {
             const cap = [3, 4, 5, 6][c.rank - 1];
             const targets = [c.target, ...nearbyEnemies(w, u, c.target, 700).filter((v) => v !== c.target)].slice(0, cap);
             const bond = { end: w.time + 25, pct: 0.25, caster: u, targets };
-            for (const t of targets) t._bonds = bond;
-            ring(w, u, c.target, "fatalBonds", 500);
+            for (const t of targets) {
+              t._bonds = bond;
+              launchMissile(w, u, t, "fatalBonds", () => {
+              }, { rank: c.rank, impactFx: "doomCast", dodgeable: false });
+            }
             return;
           }
           if (c.n === 1 && c.target) {
             const v = c.target;
             const tick = [15, 25, 35, 45][c.rank - 1];
+            ring(w, u, v, v.team === u.team ? "darkMending" : "doomCast", 140);
             spawnTimedEffect(w, u, {
               duration: 11,
               interval: 1,
@@ -6501,11 +7600,12 @@ var DotaEngineBundle = (() => {
           }
           if (c.n === 2) {
             const center = { x: c.point.x, y: c.point.y };
+            const startedAt = w.time;
             u.abilityCast = { n: 2, channel: true, end: w.time + 6 };
-            spawnTimedEffect(w, u, {
+            spawnGroundZone(w, u, {
+              kind: "upheaval",
               x: center.x,
               y: center.y,
-              radius: 650,
               duration: 6,
               interval: 0.5,
               onTick(s) {
@@ -6513,7 +7613,7 @@ var DotaEngineBundle = (() => {
                   s.done = true;
                   return;
                 }
-                const pct = Math.min(0.84, 0.14 * (1 + (w.time - s.start)));
+                const pct = Math.min(0.84, 0.14 * (1 + (w.time - startedAt)));
                 for (const v of nearbyEnemies(w, u, center, 650)) slow(w, v, "upheaval", 0.8, pct, 0);
               }
             });
@@ -6525,7 +7625,7 @@ var DotaEngineBundle = (() => {
             const hp2 = agh ? [675, 1050, 1425][c.rank - 1] : [900, 1400, 1900][c.rank - 1];
             const dmg = agh ? [56, 84, 112][c.rank - 1] : [75, 110, 150][c.rank - 1];
             const pt = { x: c.point.x, y: c.point.y };
-            ring(w, u, pt, "infernal", 600);
+            ring(w, u, pt, "infernalDrop", 600);
             damageArea(w, u, pt, 600, 100, true, { pierceImmune: true, stun: 1 });
             for (let i = 0; i < count; i++) {
               const golem = spawnCombatUnit(w, u, "ugho", { x: pt.x + i * 90, y: pt.y }, {
@@ -6613,6 +7713,7 @@ var DotaEngineBundle = (() => {
             const sDur = [0.25, 0.5, 0.75, 1][c.rank - 1];
             const hit = () => {
               if (v.hp > 0 && !w.spellImmune(v)) {
+                ring(w, u, v, "astralHit", 140);
                 w.hurt(u, v, dmg, true);
                 stun(w, v, sDur);
               }
@@ -6639,13 +7740,13 @@ var DotaEngineBundle = (() => {
           if (c.n === 2) {
             const pct = [0.03, 0.0375, 0.045, 0.0525][c.rank - 1];
             const pt = { x: c.point.x, y: c.point.y };
-            ring(w, u, pt, "midnight", 600);
-            spawnTimedEffect(w, u, {
+            spawnGroundZone(w, u, {
+              kind: "midnightPulse",
               x: pt.x,
               y: pt.y,
-              radius: 600,
               duration: 11,
               interval: 1,
+              immediate: true,
               onTick() {
                 for (const v of w.units) {
                   if (v.team !== u.team && v.hp > 0 && !v.structure && !v.ward && w.distance(v, pt) <= 600) {
@@ -6659,14 +7760,15 @@ var DotaEngineBundle = (() => {
           if (c.n === 3) {
             const dps = [55, 110, 165][c.rank - 1];
             const pt = { x: c.point.x, y: c.point.y };
+            w.spellSound("MarkOfChaos", u, pt);
             u.abilityCast = { n: 3, channel: true, end: w.time + 4 };
-            ring(w, u, pt, "blackHole", 400);
-            spawnTimedEffect(w, u, {
+            spawnGroundZone(w, u, {
+              kind: "blackHole",
               x: pt.x,
               y: pt.y,
-              radius: 400,
               duration: 4,
-              interval: 0.25,
+              interval: 0.06,
+              immediate: true,
               onTick(s) {
                 if (u.hp <= 0 || !u.abilityCast?.channel) {
                   s.done = true;
@@ -6674,11 +7776,11 @@ var DotaEngineBundle = (() => {
                 }
                 for (const v of w.units) {
                   if (v.team === u.team || v.hp <= 0 || v.structure || v.ward || w.distance(v, pt) > 400) continue;
-                  stun(w, v, 0.4);
+                  stun(w, v, 0.25);
                   const ang = Math.atan2(v.y - pt.y, v.x - pt.x);
-                  const pullD = Math.max(30, w.distance(v, pt) - 35);
-                  slideUnit(w, v, { x: pt.x + Math.cos(ang) * pullD, y: pt.y + Math.sin(ang) * pullD });
-                  w.hurt(u, v, dps * 0.25, "pure", 0, "hero");
+                  const pullD = Math.max(30, w.distance(v, pt) - 8);
+                  moveUnitSmooth(w, v, { x: pt.x + Math.cos(ang) * pullD, y: pt.y + Math.sin(ang) * pullD });
+                  w.hurt(u, v, dps * 0.06, "pure", 0, "hero");
                 }
               }
             });
@@ -6737,6 +7839,7 @@ var DotaEngineBundle = (() => {
           if (c.n === 0) {
             const hp2 = [200, 240, 280, 320][c.rank - 1];
             const dmg = [18, 29, 37, 46][c.rank - 1];
+            ring(w, u, u, "mirrorCast", 160);
             for (let i = 0; i < 2; i++) {
               const wolf = spawnCombatUnit(w, u, "ugho", { x: u.x + (i ? 70 : -70), y: u.y + 40 }, {
                 hp: hp2,
@@ -6753,6 +7856,7 @@ var DotaEngineBundle = (() => {
           if (c.n === 1) {
             const bonus = [14, 26, 38, 50][c.rank - 1];
             const boosted = [...w.players.filter((p) => p.team === u.team && p.hp > 0)];
+            ring(w, u, u, "warcry", 300);
             for (const p of boosted) p.damage += bonus;
             spawnTimedEffect(w, u, {
               duration: 10,
@@ -6766,7 +7870,7 @@ var DotaEngineBundle = (() => {
           if (c.n === 3) {
             u._shapeshiftEnd = w.time + 18;
             u.stampedeEnd = Math.max(u.stampedeEnd || 0, w.time + 18);
-            ring(w, u, u, "shapeshift", 200);
+            ring(w, u, u, "fireBlink", 200);
           }
         },
         statBonus(u) {
@@ -6835,32 +7939,42 @@ var DotaEngineBundle = (() => {
       impl: {
         release(w, u, c) {
           if (c.n === 0 && c.target) {
-            const dmg = [75, 150, 225, 300][c.rank - 1];
-            w.hurt(u, c.target, dmg, true);
-            for (let i = 0; i < c.rank; i++) {
-              const sp = spawnCombatUnit(w, u, "uske", u, {
-                hp: 250,
-                damage: 18,
-                duration: 60,
-                reach: 120,
-                speed: 350,
-                bounty: 12
-              });
-              attachAutoFollowCombat(w, u, sp, 60, 750);
-            }
+            const rank = c.rank;
+            const dmg = [75, 150, 225, 300][rank - 1];
+            launchMissile(
+              w,
+              u,
+              c.target,
+              "spiderlings",
+              (hitTarget) => {
+                w.hurt(u, hitTarget, dmg, true);
+                for (let i = 0; i < rank; i++) {
+                  const sp = spawnCombatUnit(w, u, "uske", hitTarget, {
+                    hp: 250,
+                    damage: 18,
+                    duration: 60,
+                    reach: 120,
+                    speed: 350,
+                    bounty: 12
+                  });
+                  attachAutoFollowCombat(w, u, sp, 60, 750);
+                }
+              },
+              { rank, impactFx: "decayHit" }
+            );
             return;
           }
           if (c.n === 1) {
             const regen = [2, 4, 6, 8][c.rank - 1];
             const center = { x: c.point.x, y: c.point.y };
-            ring(w, u, center, "web", 900);
-            spawnTimedEffect(w, u, {
+            spawnGroundZone(w, u, {
+              kind: "spinWeb",
               x: center.x,
               y: center.y,
-              radius: 900,
               duration: 90,
               interval: 0.25,
-              onTick(s) {
+              immediate: true,
+              onTick() {
                 if (u.hp <= 0) return;
                 if (w.distance(u, center) <= 900) {
                   healUnit(w, u, regen * 0.25);
@@ -6947,11 +8061,21 @@ var DotaEngineBundle = (() => {
       impl: {
         release(w, u, c) {
           if (c.n === 0 && c.target) {
-            const dmg = [100, 150, 200, 250][c.rank - 1];
-            const slw = [0.1, 0.2, 0.3, 0.4][c.rank - 1];
-            w.hurt(u, c.target, dmg, true);
-            slow(w, c.target, "spiritLance", 3.25, slw, 0);
-            spawnHeroIllusions(w, u, u, 1, [2, 4, 6, 8][c.rank - 1], 0.2, 4);
+            const rank = c.rank;
+            const dmg = [100, 150, 200, 250][rank - 1];
+            const slw = [0.1, 0.2, 0.3, 0.4][rank - 1];
+            launchMissile(
+              w,
+              u,
+              c.target,
+              "spiritLance",
+              (hitTarget) => {
+                w.hurt(u, hitTarget, dmg, true);
+                slow(w, hitTarget, "spiritLance", 3.25, slw, 0);
+                spawnHeroIllusions(w, u, u, 1, [2, 4, 6, 8][rank - 1], 0.2, 4);
+              },
+              { rank, impactFx: "boltDamage" }
+            );
             return;
           }
           if (c.n === 1) {
@@ -6959,12 +8083,14 @@ var DotaEngineBundle = (() => {
             const dest = { x: rawPt.x, y: rawPt.y };
             purgeDebuffs(w, u, false);
             u.invulnEnd = Math.max(u.invulnEnd || 0, w.time + 1);
+            ring(w, u, u, "mirrorCast", 160);
             spawnTimedEffect(w, u, {
               duration: 1,
               interval: 0,
               onEnd() {
                 if (u.hp > 0) {
                   slideUnit(w, u, dest);
+                  ring(w, u, dest, "mirrorCast", 160);
                   spawnHeroIllusions(w, u, u, 2, 8, 0.2, 4);
                 }
               }
@@ -7032,12 +8158,22 @@ var DotaEngineBundle = (() => {
         release(w, u, c) {
           if (c.n === 0) {
             purgeDebuffs(w, u, false);
+            ring(w, u, u, "mirrorCast", 160);
             spawnHeroIllusions(w, u, u, 3, 30, [0.2, 0.25, 0.3, 0.35][c.rank - 1], [5, 4, 3, 2][c.rank - 1]);
             return;
           }
           if (c.n === 1 && c.target) {
-            c.target.ensnareEnd = Math.max(c.target.ensnareEnd || 0, w.time + c.rank + 1);
-            ring(w, u, c.target, "ensnare", 120);
+            const rank = c.rank;
+            launchMissile(
+              w,
+              u,
+              c.target,
+              "ensnare",
+              (hitTarget) => {
+                hitTarget.ensnareEnd = Math.max(hitTarget.ensnareEnd || 0, w.time + rank + 1);
+              },
+              { rank, pierceImmune: true, impactFx: "waterSplash" }
+            );
             return;
           }
           if (c.n === 2) {
@@ -7045,7 +8181,7 @@ var DotaEngineBundle = (() => {
             const sources = [u, ...w.units.filter((x) => x.illusion && x.summoner === u && x.hp > 0)];
             const hit = /* @__PURE__ */ new Set();
             for (const src of sources) {
-              ring(w, u, src, "ripTide", 320);
+              ring(w, u, src, "riptideBurst", 320);
               for (const v of nearbyEnemies(w, u, src, 320)) {
                 if (hit.has(v.id)) continue;
                 hit.add(v.id);
@@ -7056,10 +8192,14 @@ var DotaEngineBundle = (() => {
             return;
           }
           if (c.n === 3) {
-            ring(w, u, u, "song", 1250);
-            spawnTimedEffect(w, u, {
+            spawnGroundZone(w, u, {
+              kind: "sirenSong",
+              x: u.x,
+              y: u.y,
               duration: 6,
               interval: 0.25,
+              immediate: true,
+              followUnit: u,
               onTick(s) {
                 if (u.hp <= 0) {
                   s.done = true;
@@ -7136,6 +8276,7 @@ var DotaEngineBundle = (() => {
           if (c.n === 0 && c.target) {
             const v = c.target;
             const dur = [2.5, 3.5, 4.5, 5.5][c.rank - 1];
+            ring(w, u, v, "disruptionHit", 140);
             slow(w, v, "reflection", dur, 0.6, 0.6);
             spawnTimedEffect(w, u, {
               duration: dur,
@@ -7147,6 +8288,7 @@ var DotaEngineBundle = (() => {
             return;
           }
           if (c.n === 1) {
+            ring(w, u, u, "mirrorCast", 160);
             spawnHeroIllusions(w, u, u, 1, 32, [0.3, 0.4, 0.5, 0.6][c.rank - 1], 4.25);
             return;
           }
@@ -7160,7 +8302,7 @@ var DotaEngineBundle = (() => {
               u._metaBonus = bonus;
             }
             u._metaEnd = w.time + dur;
-            ring(w, u, u, "metamorphosis", 200);
+            ring(w, u, u, "doomCast", 200);
             spawnTimedEffect(w, u, {
               duration: dur,
               interval: 0,
@@ -7175,12 +8317,20 @@ var DotaEngineBundle = (() => {
             return;
           }
           if (c.n === 3 && c.target) {
-            const v = c.target;
-            const myPct = Math.max(0.2, u.hp / Math.max(1, u.maxHp));
-            const foePct = Math.max(0.2, v.hp / Math.max(1, v.maxHp));
-            u.hp = Math.min(u.maxHp, u.maxHp * foePct);
-            v.hp = Math.min(v.maxHp, v.maxHp * myPct);
-            ring(w, u, v, "sunder", 160);
+            launchMissile(
+              w,
+              u,
+              c.target,
+              "sunderOrb",
+              (hitTarget) => {
+                const myPct = Math.max(0.2, u.hp / Math.max(1, u.maxHp));
+                const foePct = Math.max(0.2, hitTarget.hp / Math.max(1, hitTarget.maxHp));
+                if (u.hp > 0) u.hp = Math.min(u.maxHp, u.maxHp * foePct);
+                hitTarget.hp = Math.min(hitTarget.maxHp, hitTarget.maxHp * myPct);
+                ring(w, u, u, "swap", 160);
+              },
+              { rank: c.rank, pierceImmune: true, impactFx: "swap", impactRadius: 160 }
+            );
           }
         }
       }
@@ -13158,6 +14308,10 @@ var DotaEngineBundle = (() => {
             if (v.hp > 0 && !this.spellImmune(v) && !(v.cycloneEnd > this.time)) this.transmute(b);
             continue;
           }
+          if (typeof b.onHit === "function") {
+            b.onHit(this, b);
+            continue;
+          }
           const bkit = getHeroKit(b.from.type);
           if (b.spell && bkit?.impact) {
             bkit.impact(this, b);
@@ -15923,7 +17077,24 @@ var DotaEngineBundle = (() => {
         s.kind,
         s.angle != null ? +s.angle.toFixed(3) : q2(s.end)
       ];
-      if (s.kind !== "dragon" && s.kind !== "terror") return row;
+      if (s.kind !== "dragon" && s.kind !== "terror") {
+        if (s.linearSpeed) {
+          let ahead2 = s.done ? 0 : Math.min((s.maxDist ?? Infinity) - (s.distance || 0), s.linearSpeed * 0.1);
+          if (ahead2 > 0 && s.caster.team !== team && s.angle != null) {
+            const dx = Math.cos(s.angle);
+            const dy = Math.sin(s.angle);
+            for (let d = 16; d < ahead2 + 16; d += 16) {
+              const offset = Math.min(d, ahead2);
+              if (!this.seesPoint(team, { x: s.x + dx * offset, y: s.y + dy * offset })) {
+                ahead2 = d - 16;
+                break;
+              }
+            }
+          }
+          row.push(Math.round(Math.max(0, ahead2)));
+        }
+        return row;
+      }
       const fire = s.kind === "dragon";
       let ahead = fire ? Math.min(scene.dragonSlaveArea.length - s.distance, scene.dragonSlaveArea.speed * 0.1) : s.steps ? scene.terrorArea.step : 0;
       if (s.done) ahead = 0;
@@ -15994,11 +17165,13 @@ var DotaEngineBundle = (() => {
       }
       let jumps = null;
       let travel = null;
+      let lifts = null;
       for (const unit of observed) {
         if (unit.positionJump) (jumps ?? (jumps = {}))[unit.id] = unit.positionJump;
         if (unit.travelX || unit.travelY) {
           (travel ?? (travel = {}))[unit.id] = [rnd(unit.travelX), rnd(unit.travelY)];
         }
+        if (unit.leapLift > 0) (lifts ?? (lifts = {}))[unit.id] = rnd(unit.leapLift);
       }
       const pingRows = this.pings.filter((p) => p.team === team).map((p) => {
         const row = [];
@@ -16049,6 +17222,7 @@ var DotaEngineBundle = (() => {
         channels,
         jumps,
         ...travel ? { travel } : {},
+        ...lifts ? { lifts } : {},
         daytime: this.isDaytime(),
         firstWaveAt: this.firstWaveAt,
         call4,
@@ -16125,7 +17299,7 @@ var DotaEngineBundle = (() => {
             e.kind,
             e.end,
             e.height,
-            visible(e.target) ? e.target.id : null
+            e.target && visible(e.target) ? e.target.id : null
           ] : e.kind === "missileDeath" ? [
             e.id,
             rnd(e.x),
@@ -16364,7 +17538,10 @@ var DotaEngineBundle = (() => {
         staticLinks: this.releasedSpells.filter(
           (s) => s.staticLink && !s.done && s.caster.hp > 0 && s.target.hp > 0 && visible(s.caster) && visible(s.target) && this.distance(s.caster, s.target) <= 700
         ).map((s) => [s.caster.id, s.target.id]),
-        drains: observed.filter((u) => u.type === "UC18" && u.abilityCast?.channel && visible(u.abilityCast.target)).map((u) => [u.id, u.abilityCast.target.id]),
+        drains: observed.flatMap((u) => {
+          const target = u.type === "UC18" && u.abilityCast?.channel ? u.abilityCast.target : u.drainEnd > this.time ? u.drainTarget : null;
+          return target && target.hp > 0 && visible(target) ? [[u.id, target.id]] : [];
+        }),
         // Own controllable summons (illusions and dominated creeps) so the view
         // can offer tap-to-select unit control: [unitId, masterSlot].
         pets: petRows,
@@ -16873,7 +18050,7 @@ var DotaEngineBundle = (() => {
         const ty = travel?.[1] ?? 0;
         const dx = tx - (track.tx ?? 0);
         const dy = ty - (track.ty ?? 0);
-        const lift = unit[UNIT.TYPE] === "N01V" ? Number(unit[UNIT.EXTRA_0] || 0) : 0;
+        const lift = state.lifts?.[id] ?? (unit[UNIT.TYPE] === "N01V" ? Number(unit[UNIT.EXTRA_0] || 0) : 0);
         const laneCreep = !!unit[UNIT.ROUTE] && unit[UNIT.SLOT] === -1;
         const movingActor = unit[UNIT.SLOT] >= 0 || laneCreep;
         const continuous = running && span <= (movingActor ? 1 : 0.25);
@@ -18980,7 +20157,55 @@ var DotaEngineBundle = (() => {
     Hmbr: "arcane",
     H004: "arcane",
     Hvwd: "arcane",
-    Nfir: "arcane"
+    Nfir: "arcane",
+    // 47 new heroes (ranged + melee fallback)
+    O00P: "ice",
+    Hblm: "arcane",
+    Emns: "stone",
+    N016: "blade",
+    Orkn: "lightning",
+    E00P: "fire",
+    H00S: "lightning",
+    E01Y: "blade",
+    N00B: "arcane",
+    E02N: "rifle",
+    E02J: "lightning",
+    E02F: "fire",
+    N0MD: "arcane",
+    H00H: "haunt",
+    Oshd: "haunt",
+    Ubal: "blade",
+    U00P: "arcane",
+    E01C: "ember",
+    N01W: "arcane",
+    Uktl: "haunt",
+    O016: "fire",
+    N0HP: "frost",
+    E02H: "haunt",
+    EC57: "haunt",
+    N0M7: "frost",
+    HC49: "blade",
+    HC92: "blade",
+    Ogrh: "blade",
+    Ucrl: "stone",
+    N01I: "hammer",
+    H00T: "hammer",
+    H06S: "blade",
+    E02I: "hammer",
+    N0M0: "blade",
+    E032: "blade",
+    UC42: "blade",
+    U000: "blade",
+    EC45: "hammer",
+    E01B: "blade",
+    N00R: "hammer",
+    H00R: "hammer",
+    H00N: "hammer",
+    H071: "blade",
+    Eevi: "blade",
+    UC11: "hammer",
+    U008: "blade",
+    U006: "blade"
   };
   function mountIndex(model, mount) {
     const idx = model.attachments.findIndex((p) => p.name.trim().toLowerCase() === `${mount} ref`);
@@ -19010,14 +20235,30 @@ var DotaEngineBundle = (() => {
       if (tags && model && (!legacy || legacy.trim() === "spell" || !model.sequences.some((sequence) => sequence.name.toLowerCase() === legacy))) {
         const index = catalogCastSequence(model.sequences, tags);
         if (index >= 0) return model.sequences[index].name.toLowerCase();
+        const firstTag = Array.isArray(tags) ? tags[0]?.toLowerCase() : void 0;
+        if (firstTag) {
+          const prefixMatch = model.sequences.find(
+            (sequence) => sequence.name.trim().toLowerCase().startsWith(firstTag)
+          );
+          if (prefixMatch) return prefixMatch.name.trim().toLowerCase();
+        }
       }
       if (kit?.mobileBatch && model) {
-        const names = model.sequences.map((seq) => seq.name.toLowerCase());
+        const names = model.sequences.map((seq) => seq.name.trim().toLowerCase());
         return names.find((name) => name.startsWith("spell")) || names.find((name) => name.startsWith("attack")) || "stand";
       }
-      return legacy || "spell";
+      if (legacy) return legacy;
+      if (model) {
+        const names = model.sequences.map((seq) => seq.name.trim().toLowerCase());
+        return names.find((name) => name.startsWith("spell")) || names.find((name) => name.startsWith("attack")) || "stand";
+      }
+      return "spell";
     }
     if (clips && action === "attack") return clips.attack[Math.max(0, swing - 1) % clips.attack.length];
+    if (!clips && action === "attack" && model) {
+      const attacks = model.sequences.map((seq) => seq.name.trim().toLowerCase()).filter((name) => name.startsWith("attack") || name.startsWith("spell attack"));
+      if (attacks.length) return attacks[Math.max(0, swing - 1) % attacks.length];
+    }
     return action;
   }
   var arenaSkillIcon = (id, n) => id === "Nfir" ? ["shadowraze.png", "arena-icons/Nfir-necromastery.webp", "arena-icons/Nfir-presence.webp", "requiem.png"][n] : `arena-icons/${id}-${n}.webp`;
@@ -19172,7 +20413,97 @@ var DotaEngineBundle = (() => {
     nova: ["war3mapImported/IceNova.mdx", "stand", 1],
     aftershock: ["Abilities/Spells/Orc/WarStomp/WarStompCaster.mdx", "stand", 0.76],
     echo: ["Abilities/Spells/Human/Thunderclap/ThunderClapCaster.mdx", "stand", 1],
-    rebirth: ["Abilities/Spells/Orc/Reincarnation/ReincarnationTarget.mdx", "birth", 1]
+    rebirth: ["Abilities/Spells/Orc/Reincarnation/ReincarnationTarget.mdx", "birth", 1],
+    decayHit: ["effects/DecayGreen_Groundonly_1.mdx", "birth", 1],
+    vacuumPull: ["war3mapImported/ConjureForceAoE.mdx", "birth", 1],
+    surgeCast: ["effects/Surge.mdx", "birth", 1],
+    iceBlastHit: ["war3mapImported/Cryofreeze5.mdx", "birth", 1.2],
+    torrentBurst: ["effects/TidalErruption.mdx", "birth", 1.2],
+    callDownHit: ["war3mapImported/CallDown_4.mdx", "birth", 1.2],
+    wintersCurse: ["war3mapImported/WintersCurse.mdx", "birth", 1.2],
+    blinkStrike: ["war3mapImported/BlinkStrike.mdx", "birth", 1],
+    whirlingDeath: ["war3mapImported/WhirlingDeath_01.mdx", "birth", 1.3],
+    walrusPunch: ["war3mapImported/WalrusPunchWeaponFX.mdx", "birth", 1.3],
+    riptideBurst: ["war3mapImported/RipTide09.mdx", "birth", 1.2],
+    fortunesEndHit: ["war3mapImported/FortunesEndTarget.mdx", "birth", 1.1],
+    fatesEdict: ["war3mapImported/FatesEdict.mdx", "birth", 1],
+    falsePromise: ["war3mapImported/FalsePromise.mdx", "birth", 1.1],
+    flameGuardCast: ["war3mapImported/FlameGuard.mdx", "birth", 1],
+    fireBlink: ["war3mapImported/Fire_Blink_2.mdx", "birth", 1],
+    furionTp: ["war3mapImported/FurionTeleportTarget.mdx", "birth", 1.1],
+    fireNova: ["war3mapImported/FireNova2.mdx", "birth", 1.3],
+    firagaHit: ["war3mapImported/Firaga_2.mdx", "birth", 1.1],
+    darkMending: ["war3mapImported/DarkMending.mdx", "birth", 1.1],
+    demonicPurge: ["war3mapImported/Purge_NoBirth.mdx", "stand", 1.1],
+    disruptionHit: ["war3mapImported/DG_Disappear.mdx", "birth", 1],
+    infernalDrop: ["Abilities/Spells/Demon/ReviveDemon/ReviveDemon.mdx", "birth", 1.1],
+    fireExplode: ["Abilities/Spells/Other/Incinerate/FireLordDeathExplode.mdx", "birth", 1.1],
+    waterSplash: ["effects/BasicWaterFlash.mdx", "birth", 1.1],
+    skewerGlow: ["war3mapImported/SkewerTuskGlow_1.mdx", "birth", 1.1],
+    avalancheHit: ["Abilities/Spells/Other/Volcano/VolcanoMissile.mdx", "death", 1.2],
+    doomCast: ["Abilities/Spells/Demon/DemonBoltImpact/DemonBoltImpact.mdx", "birth", 1.2],
+    astralHit: ["Abilities/Spells/Human/Banish/BanishTarget.mdx", "birth", 1.2],
+    sanityEclipse: ["Abilities/Spells/Undead/Unsummon/UnsummonTarget.mdx", "birth", 1.35],
+    mirrorCast: ["Abilities/Spells/Orc/MirrorImage/MirrorImageCaster.mdx", "birth", 1],
+    boltDamage: ["Abilities/Spells/Orc/LightningBolt/LightningBoltMissile.mdx", "birth", 1.2],
+    ravage: ["Abilities/Spells/Undead/Impale/ImpaleHitTarget.mdx", "birth", 1.35]
+  };
+  var linearProjectileArt = {
+    dualBreathIce: ["Abilities/Spells/Undead/FreezingBreath/FreezingBreathTargetArt.mdx", 1050, "stand", 1.15, 40],
+    dualBreathFire: ["Abilities/Spells/Other/BreathOfFire/BreathOfFireMissile.mdx", 1050, "stand", 1.2, 40],
+    venomGale: ["Abilities/Weapons/PoisonArrow/PoisonArrowMissile.mdx", 1200, "stand", 1.5, 45],
+    poisonNovaRing: ["Abilities/Spells/Undead/PlagueCloud/PlagueCloudCaster.mdx", 500, "birth", 1.1, 30],
+    shadowPoison: ["Abilities/Weapons/BansheeMissile/BansheeMissile.mdx", 1e3, "stand", 1.3, 50],
+    iceBlastOrb: ["war3mapImported/IcyWind.mdx", 1500, "stand", 1.2, 60],
+    ghostShip: ["Abilities/Weapons/BoatMissile/BoatMissile.mdx", 650, "stand", 2.4, 55],
+    shockwave: ["Abilities/Spells/Orc/Shockwave/ShockwaveMissile.mdx", 1050, "stand", 1.35, 30],
+    flamebreak: ["Abilities/Weapons/FireBallMissile/FireBallMissile.mdx", 900, "stand", 1.6, 55],
+    rocketFlare: ["Abilities/Weapons/Mortar/MortarMissile.mdx", 1750, "stand", 1.5, 70],
+    hookshot: ["Abilities/Weapons/HarpyMissile/HarpyMissile.mdx", 4e3, "stand", 1.6, 50],
+    swarmBug: ["Abilities/Weapons/CryptFiendMissile/CryptFiendMissile.mdx", 600, "stand", 1.1, 40],
+    timberChain: ["Abilities/Weapons/HarpyMissile/HarpyMissile.mdx", 2e3, "stand", 1.3, 45],
+    chakram: ["war3mapImported/WhirlingDeath_01.mdx", 900, "stand", 1.15, 40],
+    illusoryOrb: ["Abilities/Weapons/FaerieDragonMissile/FaerieDragonMissile.mdx", 650, "stand", 1.6, 55],
+    fireSpiritShot: ["war3mapImported/Phoenix_Missile_smaller.mdx", 900, "stand", 1.4, 60],
+    iceShards: ["Abilities/Spells/Other/FrostBolt/FrostBoltMissile.mdx", 1100, "stand", 1.35, 45],
+    spectralDagger: ["Abilities/Weapons/VengeanceMissile/VengeanceMissile.mdx", 800, "stand", 1.4, 45],
+    waveform: ["Abilities/Spells/Other/CrushingWave/CrushingWaveDamage.mdx", 1250, "birth", 1.4, 30],
+    whirlingAxe: ["Abilities/Weapons/Axe/AxeMissile.mdx", 1500, "stand", 1.3, 50],
+    illuminate: ["Abilities/Weapons/PriestMissile/PriestMissile.mdx", 1050, "stand", 1.9, 45],
+    impaleLine: ["Abilities/Spells/Undead/Impale/ImpaleHitTarget.mdx", 1600, "birth", 1.15, 0],
+    fireRemnant: ["war3mapImported/Fire_Blink_2.mdx", 1300, "stand", 1.25, 40],
+    tossUnit: ["Abilities/Weapons/AncientProtectorMissile/AncientProtectorMissile.mdx", 900, "stand", 1.25, 95]
+  };
+  var groundEffectArt = {
+    icePathSeg: ["effects/IcePath.mdx", "stand", 1, 0],
+    macropyreSeg: ["Abilities/Spells/Human/FlameStrike/FlameStrike1.mdx", "stand", 1.1, 0],
+    kineticField: ["war3mapImported/KineticField_FX_Stand.mdx", "stand", 1.2, 0],
+    staticStorm: ["war3mapImported/ThunderStorm_Groundeffect.mdx", "stand", 1.4, 0],
+    iceVortex: ["war3mapImported/IceWindGroundFX.mdx", "stand", 1.2, 0],
+    acidSpray: ["Abilities/Spells/Other/AcidBomb/BottleImpact.mdx", "stand", 1.8, 0],
+    torrentPool: ["war3mapImported/Whirlpool.mdx", "stand", 1.3, 0],
+    chronosphere: ["war3mapImported/WILLTHEALMIGHTY-Void5.mdx", "stand", 1.8, 10],
+    smokeScreen: ["Abilities/Spells/Other/Silence/SilenceAreaBirth.mdx", "stand", 1.35, 0],
+    pitOfMalice: ["effects/EntanglingBonesTarget.mdx", "stand", 1.3, 0],
+    firestormZone: ["war3mapImported/Firaga_2.mdx", "stand", 1.5, 0],
+    staticRemnant: ["effects/Static_Remnant_FX.mdx", "stand", 1.1, 0],
+    chakramSpin: ["war3mapImported/WhirlingDeath_01.mdx", "stand", 1.35, 10],
+    supernova: ["war3mapImported/PhoenixDown_2.mdx", "stand", 1.5, 40],
+    blackHole: ["war3mapImported/void.mdx", "stand", 1.7, 10],
+    midnightPulse: ["war3mapImported/Nebula.mdx", "stand", 1.6, 0],
+    upheaval: ["war3mapImported/Nebula.mdx", "stand", 1.4, 0],
+    spinWeb: ["war3mapImported/Nebula.mdx", "stand", 1.5, 0],
+    fireflyTrail: ["Abilities/Spells/Other/Incinerate/FireLordDeathExplode.mdx", "birth", 0.9, 0],
+    callDownZone: ["war3mapImported/CallDown_4.mdx", "stand", 1.3, 0],
+    dreamCoil: ["war3mapImported/MagneticField04.mdx", "stand", 1.25, 0],
+    sirenSong: ["war3mapImported/SongOfTheSiren_2.mdx", "stand", 1.5, 0],
+    sproutRing: ["Objects/Spawnmodels/NightElf/EntBirthTarget/EntBirthTarget.mdx", "stand", 1.1, 0],
+    tombstoneZone: ["units/creeps/Zombie/Zombie.mdx", "stand", 1.6, 0],
+    wallReplica: ["war3mapImported/Purge_NoBirth.mdx", "stand", 1.1, 0],
+    cullingCogs: ["war3mapImported/MagneticField04.mdx", "stand", 1.15, 0],
+    psionicTrap: ["war3mapImported/MagneticField04.mdx", "stand", 0.9, 0],
+    walrusSigil: ["effects/IcePath.mdx", "stand", 1.1, 80],
+    sunRayBeam: ["war3mapImported/FireRayTarget.mdx", "stand", 1.3, 40]
   };
   var scepterArt = {
     H004: [
@@ -21002,156 +22333,6 @@ var DotaEngineBundle = (() => {
       }
     };
   }
-
-  // src/heroes/effects.ts
-  var heroEffects = {
-    dualBreath: ["abilities/spells/other/breathoffire/breathoffiredamage.mdx", "birth", 1],
-    icePath: ["abilities/spells/other/frostdamage/frostdamage.mdx", "birth", 1],
-    macropyre: ["abilities/spells/human/flamestrike/flamestrike1.mdx", "birth", 1],
-    liquidFire: ["abilities/spells/orc/liquidfire/liquidfire.mdx", "birth", 1],
-    poisonNova: ["abilities/spells/undead/plaguecloud/plaguecloudcaster.mdx", "birth", 1],
-    grave: ["abilities/spells/orc/voodoo/voodooauratarget.mdx", "birth", 1],
-    shadowWave: ["abilities/spells/items/healingsalve/healingsalvetarget.mdx", "stand", 1],
-    weave: ["abilities/spells/orc/spiritlink/spiritlinktarget.mdx", "birth", 1],
-    soulCatcher: ["abilities/spells/human/banish/banishtarget.mdx", "death", 1],
-    thunderStrike: ["abilities/spells/other/forkedlightning/forkedlightningtarget.mdx", "birth", 1],
-    glimpseMark: ["abilities/spells/nightelf/blink/blinkcaster.mdx", "birth", 1],
-    glimpse: ["abilities/spells/nightelf/blink/blinktarget.mdx", "birth", 1],
-    kinetic: ["abilities/spells/orc/lightningshield/lightningshieldtarget.mdx", "birth", 1],
-    storm: ["abilities/spells/other/forkedlightning/forkedlightningtarget.mdx", "birth", 1],
-    netherCharge: ["abilities/spells/human/manaflare/manaflarebase.mdx", "birth", 1],
-    netherBlast: ["abilities/spells/undead/devourmagic/devourmagicbirthmissile.mdx", "birth", 1],
-    netherDrain: ["abilities/spells/other/drain/manadraintarget.mdx", "birth", 1],
-    decay: ["abilities/spells/undead/darkritual/darkritualtarget.mdx", "birth", 1],
-    fleshGolem: ["abilities/spells/undead/deathpact/deathpactcaster.mdx", "birth", 1],
-    vacuum: ["abilities/spells/nightelf/cyclone/cyclonetarget.mdx", "birth", 1],
-    ionShell: ["abilities/spells/orc/lightningshield/lightningshieldtarget.mdx", "birth", 1],
-    surge: ["abilities/spells/orc/purge/purgebufftarget.mdx", "birth", 1],
-    replica: ["abilities/spells/orc/mirrorimage/mirrorimagecaster.mdx", "birth", 1],
-    vortex: ["abilities/spells/undead/frostnova/frostnovatarget.mdx", "birth", 1],
-    chill: ["abilities/spells/undead/frostarmor/frostarmortarget.mdx", "birth", 1],
-    iceMark: ["abilities/spells/other/frostbolt/frostboltmissile.mdx", "birth", 1],
-    iceBlast: ["war3mapimported/icenova.mdx", "stand", 1],
-    acidSpray: ["abilities/spells/undead/plaguecloud/plaguecloudcaster.mdx", "birth", 1],
-    concoction: ["abilities/spells/other/acidbomb/bottleimpact.mdx", "birth", 1.5],
-    chemicalRage: ["abilities/spells/orc/bloodlust/bloodlusttarget.mdx", "birth", 1],
-    torrentMark: ["abilities/spells/other/crushingwave/crushingwavedamage.mdx", "birth", 1],
-    torrent: ["abilities/spells/other/crushingwave/crushingwavedamage.mdx", "birth", 1],
-    xMark: ["abilities/spells/nightelf/faeriefire/faeriefiretarget.mdx", "birth", 1],
-    shipWake: ["abilities/spells/other/crushingwave/crushingwavedamage.mdx", "birth", 1],
-    shipCrash: ["abilities/spells/other/crushingwave/crushingwavedamage.mdx", "birth", 1],
-    callDown: ["abilities/spells/human/flakcannons/flaktarget.mdx", "birth", 1],
-    missileImpact: ["abilities/spells/human/flakcannons/flaktarget.mdx", "birth", 1],
-    scorchedEarth: ["abilities/spells/orc/liquidfire/liquidfire.mdx", "birth", 1],
-    doom: ["abilities/spells/other/soulburn/soulburnbuff.mdx", "birth", 1],
-    splinter: ["abilities/spells/other/frostdamage/frostdamage.mdx", "birth", 1],
-    embrace: ["abilities/spells/undead/frostarmor/frostarmortarget.mdx", "birth", 1],
-    timeWalk: ["abilities/spells/nightelf/blink/blinktarget.mdx", "birth", 1],
-    chrono: ["abilities/spells/human/manashield/manashieldcaster.mdx", "nothing", 3],
-    smoke: ["abilities/spells/undead/plaguecloud/plaguecloudcaster.mdx", "birth", 1],
-    darkPact: ["abilities/spells/undead/darkritual/darkritualcaster.mdx", "birth", 1],
-    shadowDance: ["abilities/spells/human/invisibility/invisibilitytarget.mdx", "stand", 1],
-    manaBurn: ["abilities/spells/other/drain/manadraintarget.mdx", "birth", 1],
-    carapace: ["abilities/spells/nightelf/thornsaura/thornsauradamage.mdx", "stand", 1],
-    timeLapse: ["abilities/spells/nightelf/blink/blinkcaster.mdx", "birth", 1],
-    eclipse: ["abilities/spells/undead/devourmagic/devourmagicbirthmissile.mdx", "birth", 1],
-    empower: ["abilities/spells/human/innerfire/innerfiretarget.mdx", "birth", 1],
-    polarity: ["abilities/spells/human/thunderclap/thunderclapcaster.mdx", "stand", 1],
-    napalm: ["abilities/spells/orc/liquidfire/liquidfire.mdx", "birth", 1],
-    flamebreak: ["abilities/spells/other/volcano/volcanodeath.mdx", "birth", 1],
-    cogs: ["abilities/spells/orc/lightningshield/lightningshieldtarget.mdx", "birth", 1],
-    flare: ["abilities/spells/human/flakcannons/flaktarget.mdx", "birth", 1],
-    hookshot: ["abilities/spells/human/flakcannons/flaktarget.mdx", "birth", 1.7],
-    fortune: ["abilities/spells/orc/purge/purgebufftarget.mdx", "birth", 1],
-    promise: ["abilities/spells/human/divineshield/divineshieldtarget.mdx", "birth", 1],
-    firestormMark: ["abilities/spells/other/incinerate/incineratebuff.mdx", "stand", 1],
-    firestorm: ["abilities/spells/human/flamestrike/flamestrike1.mdx", "birth", 1],
-    pit: ["abilities/spells/undead/unholyaura/unholyaura.mdx", "stand", 1],
-    remnant: ["abilities/spells/orc/lightningshield/lightningshieldtarget.mdx", "birth", 1],
-    electricVortex: ["abilities/spells/nightelf/cyclone/cyclonetarget.mdx", "birth", 1],
-    ballLightning: ["abilities/spells/orc/lightningshield/lightningshieldtarget.mdx", "birth", 1],
-    overload: ["abilities/spells/other/forkedlightning/forkedlightningtarget.mdx", "birth", 1],
-    chains: ["abilities/spells/other/incinerate/incineratebuff.mdx", "stand", 1],
-    sleight: ["abilities/spells/other/cleave/cleavedamagetarget.mdx", "birth", 1],
-    fireRemnant: ["abilities/spells/other/volcano/volcanodeath.mdx", "birth", 1],
-    whirling: ["abilities/spells/nightelf/fanofknives/fanofknivescaster.mdx", "birth - 1", 1.25],
-    chakram: ["abilities/spells/nightelf/fanofknives/fanofknivescaster.mdx", "birth - 1", 1],
-    refraction: ["abilities/spells/undead/antimagicshell/antimagicshell.mdx", "birth", 1],
-    trap: ["abilities/spells/orc/stasistrap/stasistotemtarget.mdx", "birth", 1],
-    detonate: ["abilities/spells/human/manaflare/manaflaretarget.mdx", "birth", 1],
-    rift: ["abilities/spells/other/silence/silenceareabirth.mdx", "birth", 1],
-    phase: ["abilities/spells/nightelf/faeriedragoninvis/faeriedragon_invis.mdx", "birth", 1],
-    coil: ["abilities/spells/human/manaflare/manaflarebase.mdx", "birth", 1],
-    dive: ["abilities/spells/other/breathoffire/breathoffiredamage.mdx", "birth", 1],
-    sun: ["abilities/spells/human/flamestrike/flamestrike1.mdx", "birth", 1],
-    rebirth: ["abilities/spells/other/incinerate/firelorddeathexplode.mdx", "birth", 2],
-    axes: ["abilities/spells/nightelf/fanofknives/fanofknivescaster.mdx", "birth - 1", 1],
-    illuminate: ["abilities/spells/human/resurrect/resurrecttarget.mdx", "stand", 1],
-    spiritForm: ["abilities/spells/human/brilliance/brilliance.mdx", "stand", 1],
-    sprout: ["abilities/spells/nightelf/thornsaura/thornsaura.mdx", "stand", 1],
-    serpents: ["abilities/spells/orc/voodoo/voodooaura.mdx", "birth", 1],
-    fatalBonds: ["abilities/spells/orc/spiritlink/spiritlinktarget.mdx", "birth", 1],
-    infernal: ["abilities/spells/other/volcano/volcanodeath.mdx", "birth", 1],
-    midnight: ["abilities/spells/undead/unholyaura/unholyaura.mdx", "stand", 1],
-    blackHole: ["abilities/spells/items/orbdarkness/orbdarkness.mdx", "stand", 3],
-    shapeshift: ["abilities/spells/orc/feralspirit/feralspirittarget.mdx", "birth", 1],
-    web: ["abilities/spells/orc/stasistrap/stasistotemtarget.mdx", "birth", 1],
-    ensnare: ["abilities/spells/human/slow/slowtarget.mdx", "birth", 1],
-    ripTide: ["abilities/spells/other/crushingwave/crushingwavedamage.mdx", "birth", 1],
-    song: ["abilities/spells/nightelf/trueshotaura/trueshotaura.mdx", "stand", 1],
-    metamorphosis: ["abilities/spells/demon/revivedemon/revivedemon.mdx", "stand", 1],
-    sunder: ["abilities/spells/orc/spiritlink/spiritlinkzaptarget.mdx", "stand", 1],
-    avalanche: ["abilities/spells/other/volcano/volcanodeath.mdx", "birth", 0.8],
-    tossImpact: ["abilities/spells/orc/earthquake/earthquaketarget.mdx", "birth", 0.95],
-    orb: ["abilities/spells/human/manaflare/manaflaremissile.mdx", "birth", 1.3],
-    craggy: ["abilities/spells/nightelf/thornsaura/thornsauradamage.mdx", "stand", 1]
-  };
-  var rockModel = "doodads/ashenvale/rocks/ashenrock/ashenrock3.mdx";
-  var effectsForDraft = {
-    E00P: ["dualBreath", "icePath", "macropyre", "liquidFire"],
-    E01C: ["fatalBonds", "infernal"],
-    E01Y: ["refraction", "trap", "detonate"],
-    E02F: ["dive", "sun", "rebirth"],
-    E02H: ["soulCatcher"],
-    E02J: ["thunderStrike", "glimpseMark", "glimpse", "kinetic", "storm"],
-    E02N: ["callDown", "missileImpact"],
-    E032: ["whirling", "chakram"],
-    EC45: ["timeWalk", "chrono"],
-    EC57: ["poisonNova"],
-    Eevi: ["metamorphosis", "sunder"],
-    Emns: ["sprout"],
-    H00H: ["netherCharge", "netherBlast", "netherDrain"],
-    H00N: ["vacuum", "ionShell", "surge", "replica"],
-    H00R: ["decay", "fleshGolem"],
-    H00S: ["remnant", "electricVortex", "ballLightning", "overload"],
-    H00T: ["cogs", "flare", "hookshot"],
-    H06S: ["torrentMark", "torrent", "xMark", "shipWake", "shipCrash"],
-    H071: ["darkPact", "shadowDance"],
-    HC49: ["ensnare", "ripTide", "song"],
-    HC92: ["smoke"],
-    Hblm: ["illuminate", "spiritForm"],
-    N00B: ["rift", "phase", "coil", "orb"],
-    N00R: ["firestormMark", "firestorm", "pit"],
-    N016: ["axes"],
-    N01I: ["acidSpray", "concoction", "chemicalRage"],
-    N01W: ["grave", "shadowWave", "weave"],
-    N0HP: ["vortex", "chill", "iceMark", "iceBlast"],
-    N0M0: ["chains", "sleight", "fireRemnant"],
-    N0M7: ["splinter", "embrace"],
-    N0MD: ["fortune", "promise"],
-    O016: ["napalm", "flamebreak"],
-    Orkn: ["serpents"],
-    U000: ["manaBurn", "carapace"],
-    U006: ["web"],
-    U008: ["shapeshift"],
-    U00P: ["eclipse"],
-    UC11: ["empower", "polarity"],
-    UC42: ["scorchedEarth", "doom"],
-    Ubal: ["timeLapse"],
-    Ucrl: ["avalanche", "tossImpact", "craggy"],
-    Uktl: ["midnight", "blackHole"]
-  };
-  var bladeModel = "abilities/spells/nightelf/fanofknives/fanofknivesmissile.mdx";
 
   // src/view/lobby-ui.ts
   function createLobbyUIController(ctx) {
@@ -24392,7 +25573,7 @@ var DotaEngineBundle = (() => {
         const impaleTick = Math.floor((now - (impaled.get(uid) ?? NaN)) / 0.02 + 1e-7);
         const spikeLift = impaleTick >= 1 && impaleTick < 26 ? 375 - (impaleTick - 13) ** 2 : 0;
         const hover = hexed.has(uid) ? 0 : utype === "H0DO" ? 240 : utype === "Hlgr" && u[UNIT.EXTRA_0] ? 250 : 0;
-        const leapLift = utype === "N01V" ? ctx.movement.at(uid, ctx.state.frameClock)?.lift ?? 0 : 0;
+        const leapLift = ctx.movement.at(uid, ctx.state.frameClock)?.lift ?? 0;
         const tossTick = 65 - ((tossed.get(uid) || 0) - now) / 0.02;
         const tossLift = tossTick > 0 && tossTick < 65 ? Math.max(0, 775 - (tossTick - 33) ** 2) : 0;
         const unitScale = heroScale * (utype === "Ucrl" ? 1 + 0.5 * Number(u[UNIT.EXTRA_0] || 0) : 1);
@@ -24845,6 +26026,13 @@ var DotaEngineBundle = (() => {
           if (!row[8]) prop(`dragon${id}`, dragonFile, x + ahead * Math.cos(value), y + ahead * Math.sin(value), 0, value, 1, "stand", seen);
         } else if (kind === "sonicWave") {
           prop(`sonic${id}`, "effects/SonicBreathStream.mdx", x, y, 0, value, 1, "attack", seen);
+        } else if (linearProjectileArt[kind]) {
+          const [file, speed, clip = "stand", scale = 1, z = 40] = linearProjectileArt[kind];
+          const ahead = Math.min(Number(row[5]) || 0, Math.max(0, now - state.t) * speed);
+          prop(`lin${id}`, file, x + ahead * Math.cos(value), y + ahead * Math.sin(value), z, value, scale, clip, seen);
+        } else if (groundEffectArt[kind]) {
+          const [file, clip = "stand", scale = 1, z = 0] = groundEffectArt[kind];
+          prop(`zone${id}`, file, x, y, z, value || 0, scale, clip, seen);
         }
       }
       for (const [id, x, y, kind, a = 0, originX, originY, building, empowered, sourceSlot, amount, , coldMissile] of state.fx) {
