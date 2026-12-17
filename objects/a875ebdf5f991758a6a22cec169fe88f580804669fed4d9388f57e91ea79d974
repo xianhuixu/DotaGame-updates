@@ -1340,7 +1340,10 @@ class ShadowMatch extends HeroRuntime {
     const v=this.units.find(u=>u.id===id);
     this.selected=v!==this.hero&&this.targetable(v)?v:null;
   }
-  combatHero(u){return u.type==='Nfir';}
+  combatHero(u){
+    const rules=globalThis.__arenaRules;
+    return rules?.combatHero?rules.combatHero(u):u?.type==='Nfir';
+  }
   heroAggro(attacker,victim){
     if(attacker.team===victim.team||!this.combatHero(victim)||!this.combatHero(attacker)||!this.visibleTo(victim.team,attacker))return;
     // CV2 / CX2 and CH2 in 6.83d. The timer belongs to the defending hero.

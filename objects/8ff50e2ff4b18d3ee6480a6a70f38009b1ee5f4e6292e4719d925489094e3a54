@@ -166,7 +166,7 @@ const sniperKit={
     const ammo=u.ammo;
     if(ammo&&ammo.left<3&&w.time+1e-8>=ammo.next){ammo.left++;ammo.next=ammo.left===3?0:ammo.next+40;}
   },
-  canTarget(w,u,v){return v.team!==u.team&&v.hp>0&&!v.structure&&!v.ward&&!v.siege&&!v.ancientCreep&&!v.roshan&&!v.omni&&!v.healingWard&&!(v.cycloneEnd>w.time)&&!w.spellImmune(v);},
+  canTarget(w,u,v){return mobileSpellTarget(w,u,v);},
   selectTarget(w,u,range,id,angle,visible){
     return selectAimedUnit(w,u,range,id,angle,v=>visible(v)&&this.canTarget(w,u,v));
   },
@@ -704,6 +704,8 @@ function mapWaveTarget(w,u,v){
   return u.team!==v.team&&w.mapRangeTarget(v);
 }
 function mobileSpellTarget(w,u,v){
+  const rules=globalThis.__arenaRules;
+  if(rules?.spellTargetable)return rules.spellTargetable(w,u,v);
   return v.team!==u.team&&v.hp>0&&!v.ward&&!v.healingWard&&!v.structure&&!v.ancientCreep&&!v.roshan&&!v.siege&&!v.omni&&!(v.cycloneEnd>w.time)&&!w.spellImmune(v);
 }
 function faceForCast(world,hero,cast,angle,dt){
