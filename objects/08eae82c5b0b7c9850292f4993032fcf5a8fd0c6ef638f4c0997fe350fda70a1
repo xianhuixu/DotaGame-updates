@@ -1,0 +1,3608 @@
+'use strict';
+const spreeCalls = ['Killing_Spree','Dominating','MegaKill','Unstoppable','WhickedSick','MonsterKill','GodLike','HolyShit'];
+const multiCalls = ['Double_Kill','triple_kill','UltraKill','Rampage'];
+
+// MDX sound events (milliseconds into Birth/Death/Stand), resolved through AnimLookups and AnimSounds.
+// AnimSounds rows with the same 3D distance settings and full source volume.
+const coldMissileFile='Abilities/Weapons/ZigguratFrostMissile/ZigguratFrostMissile.mdx';
+const frostArrowFile='Abilities/Spells/Other/FrostArrows/NagaColdArrowMissile.mdx';
+const coldBuffFile='Abilities/Spells/Other/FrostDamage/FrostDamage.mdx';
+const modelSoundPitchVariance={LichMissileHit1:.1,LichMissileHit2:.1,LichMissileHit3:.1,StrongDrinkMissile:0,RestorationPotion:0,PolymorphDone:0,TransmuteMissileImpact:.1,InnerFire:0,DarkRitual:0,FrostNova:0};
+for(const prefix of ['CannonTowerMissileLaunch','CannonTowerMissile']){
+  for(let variant=1;variant<=3;variant++)modelSoundPitchVariance[prefix+variant]=.1;
+}
+const classicSoundDelay={StormBoltLaunch:0,ThunderBoltMissileDeath:0,BlinkBirth1:.033,BlinkArrival1:0,LightningBolt:.033,
+  FlameStrikeBirth1:.067,ZigguratMissileHit1:0,FrostBoltLaunch:0,FrostBoltHit:0,DeathPactTarget:0,FreezingBreath:0,BoatMissileHit:0,BoatMissileLaunch:0};
+const extraSpellClips=[
+  'AlchemistAcidBurnMissileDeath1','AlchemistTransmuteDeath1','AntiMagicShellBirth1','Avatar',
+  'BigBadVoodooSpellBirth1','BloodlustTarget','BreathOfFire1','Cannibalize','CarrionSwarmLaunch1',
+  'CorrosiveBreathMissileLaunch1','CorrosiveBreathMissileTarget1','CrippleTarget1','CrushingWaveTarget1',
+  'DarkRitualTarget1','DeathCoilMissileLaunch1','DeathCoilSpecialArt1','Devour','Disenchant','DivineShield',
+  'EarthquakeRock','FaerieFireLaunch1','FanOfKnivesMissileHit1','Feedback','FeralSpiritTarget1',
+  'FireBallMissileDeath','FireBallMissileLaunch1','FlakCannon','FlameStrikeTargetWaveNonLoop1','FlareTarget2',
+  'FreezingBreathTarget1','FrostArmorTarget1','FrostArrowLaunch1','FrostNovaTarget1','HealTarget','HolyBolt',
+  'HowlOfTerror','ImpaleHit','Incinerate1','InnerFireBirth','InvisibilityTarget','ManaFlareStrike',
+  'ManaShieldCaster1','MarkOfChaos','MassTeleportTarget','MirrorImage','MortarImpact',
+  'PhoenixAttack','PhoenixBirth','PhoenixDeath1','PhoenixToEgg','PossessionMissileHit1','PurgeTarget1','RainOfFireTarget1',
+  'RaiseSkeleton','RejuvenationTarget1','SearingArrowMissileLaunch1','SentryWard','ShadowMeld1',
+  'ShadowStrikeBirth1','ShadowStrikeMissile1','Shockwave','Silence1','SiphonMana','SleepBirth1',
+  'SlowTarget','SoulGem','SpellStealMissile','SpellStealTarget','SpiritLink1','StasisTotem',
+  'StasisTrapBirth','TheBlackArrow','ThunderClapCaster','TornadoLoop','VolcanoLoop','WarStompBirth1','WindWalk'
+];
+const meleeWeapons={
+  Edem:'MetalHeavySlice',Ewar:'MetalHeavySlice',Huth:'WoodHeavyBash',H000:'MetalMediumChop',UC91:'MetalHeavyChop',
+  Harf:'MetalHeavyBash',H001:'MetalHeavySlice',Nbbc:'MetalHeavySlice',NC00:'MetalHeavySlice',Otch:'WoodHeavyBash',
+  Ofar:'MetalHeavyChop',Hlgr:'MetalHeavySlice',Opgh:'MetalHeavySlice',Hmkg:'WoodHeavyBash',U00F:'MetalHeavyChop',
+  U00A:'MetalHeavySlice',H008:'WoodHeavyBash',Udre:'WoodHeavyBash',U00C:'WoodHeavyBash',Naka:'MetalHeavySlice',
+  Udea:'MetalHeavySlice',E02K:'MetalHeavySlice',O00J:'MetalHeavyChop',Hvsh:'MetalHeavySlice',Hamg:'WoodHeavyBash',
+  U00K:'WoodHeavyBash',
+  HC49:'MetalHeavySlice',HC92:'MetalHeavySlice',Ogrh:'MetalHeavySlice',Ucrl:'WoodHeavyBash',N01I:'WoodHeavyBash',
+  H00T:'MetalHeavySlice',H06S:'MetalHeavySlice',E02I:'MetalHeavySlice',N0M0:'MetalHeavySlice',E032:'MetalHeavySlice',
+  UC42:'MetalHeavySlice',U000:'WoodHeavyBash',EC45:'WoodHeavyBash',E01B:'MetalHeavySlice',N00R:'MetalHeavySlice',
+  H00R:'WoodHeavyBash',H00N:'WoodHeavyBash',H071:'MetalHeavySlice',Eevi:'MetalHeavySlice',UC11:'MetalHeavyChop',
+  U008:'WoodHeavyBash',U006:'WoodHeavyBash'
+};
+const weaponMaterials=['Flesh','Metal','Wood','Stone'];
+const meleeClips=[...new Set(Object.values(meleeWeapons))].flatMap(weapon=>
+  weaponMaterials.flatMap(material=>[1,3].map(n=>weapon+material+n)));
+function meleeImpactSound(hero,material,serial){
+  return meleeWeapons[hero]&&weaponMaterials.includes(material)?meleeWeapons[hero]+material+(serial%2?1:3):null;
+}
+// Length of each ranged weapon's Death clip in its original MDX.
+const dragonMissiles=[null,
+  {file:'Abilities/Weapons/GreenDragonMissile/GreenDragonMissile.mdx',death:1.5},
+  {file:'Abilities/Weapons/RedDragonBreath/RedDragonMissile.mdx',death:1.5},
+  {file:'Abilities/Weapons/FrostWyrmMissile/FrostWyrmMissile.mdx',death:6.3}
+];
+const weaponDeathTime={E01A:.566,Nbrn:.333,Nfir:1.5,H004:1.5,Hmbr:1.267,Hvwd:1.133,UC01:.333,Ulic:1.434,UC18:.5,H0DO:1,
+  O00P:2.333,Hblm:2.333,Emns:.667,N016:.5,Orkn:1.6,H00S:1.267,E01Y:1.6,N00B:2.333,E02J:1.267,E02F:1,N0MD:.5,H00H:1.5,Oshd:.567,Ubal:.333,U00P:2.333,E01C:.9,N01W:1.367,Uktl:.833,O016:1.333,N0HP:.333,E02H:.667,EC57:2.333,N0M7:.367,U00E:1.033};
+function missileDeathSeconds(rules,type){
+  const model=rules.missileImpacts?.[type];
+  return model?model.deathSeconds:weaponDeathTime[type];
+}
+
+const homingArt={
+  chaosBolt:{speed:1000,file:'war3mapImported/ChaosBolt.mdx',clip:'stand',scale:1},
+  assassinate:{speed:2500,birth:0.333,file:'Abilities/Weapons/CannonTowerMissile/CannonTowerMissile.mdx',clip:'stand',scale:1},
+  stiflingDagger:{speed:1200,file:'Abilities/Weapons/WardenMissile/WardenMissile.mdx',clip:'stand',scale:1},
+  shadowStrike:{speed:1200,file:'Abilities/Spells/NightElf/ShadowStrike/ShadowStrikeMissile.mdx',clip:'stand',scale:1},
+  painScream:{speed:700,height:65,birth:.034,death:1.333,clip:'stand',file:'war3mapImported/Sonicwave.mdx',scale:1},
+  chainFrost:{speed:675,file:'Abilities/Weapons/FrostWyrmMissile/FrostWyrmMissile.mdx',clip:'birth',scale:1},
+  arcaneBolt:{speed:650,height:65,death:1.366,file:'Abilities/Weapons/WingedSerpentMissile/WingedSerpentMissile.mdx',clip:'stand',scale:2},
+  concussiveShot:{speed:800,height:65,death:1.5,file:'war3mapImported/DivineWrathMissile.mdx',clip:'birth',scale:1},
+  echo:{speed:550,file:'Abilities/Spells/Orc/Shockwave/ShockwaveMissile.mdx',height:0,clip:'stand',scale:.25},
+  stormBolt:{speed:1000,file:'Abilities/Spells/Human/StormBolt/StormBoltMissile.mdx',clip:'birth',scale:2},
+  transmute:{file:'Abilities/Spells/Other/Transmute/GoldBottleMissile.mdx',clip:'stand',scale:1},
+  magicMissile:{speed:1250,birth:0.1,file:'Abilities/Spells/Other/FrostBolt/FrostBoltMissile.mdx',clip:'stand',scale:1},
+  cask:{speed:1000,file:'Abilities/Spells/Other/AcidBomb/BottleMissile.mdx',clip:'stand',scale:1},
+  caskBounce:{speed:600,file:'Abilities/Spells/Other/AcidBomb/BottleMissile.mdx',clip:'stand',scale:1},
+  deathWardShot:{speed:1000,file:'Abilities/Weapons/SerpentWardMissile/SerpentWardMissile.mdx',clip:'stand',scale:1},
+  // WaterElemental.mdx in scene/wc3 is a truncated unit model (ModelViewer parse error);
+  // the Sea Elemental missile is a valid water projectile with Birth[33,533] (0.5s),
+  // matching Gush's 700 range at 1400 speed. It has no Stand sequence.
+  gush:{speed:1400,file:'Abilities/Weapons/SeaElementalMissile/SeaElementalMissile.mdx',clip:'birth',scale:1.2},
+  hellfire:{speed:1000,birth:0.033,file:'Abilities/Weapons/LordofFlameMissile/LordofFlameMissile.mdx',clip:'stand',scale:1},
+  ogreFire:{speed:1000,file:'Abilities/Weapons/BatTrollMissile/BatTrollMissile.mdx',clip:'stand',scale:1},
+  poisonTouch:{speed:1300,file:'Abilities/Weapons/GargoyleMissile/GargoyleMissile.mdx',clip:'stand',scale:1},
+  brainSap:{speed:1500,file:'Abilities/Spells/Undead/AbsorbMana/AbsorbManaBirthMissile.mdx',clip:'stand',scale:1.2},
+  soulRip:{speed:900,file:'Abilities/Spells/Undead/DeathCoil/DeathCoilMissile.mdx',clip:'birth',scale:.85},
+  // Q22/UnitUI h0BD: the Unstable Concoction projectile dummy uses the
+  // Phoenix_Missile model at scale 1 (speed 900 from the 0.02s/18-unit dummy step).
+  concoction:{speed:900,file:'Abilities/Weapons/PhoenixMissile/Phoenix_Missile.mdx',clip:'stand',scale:1},
+  homingMissile:{speed:550,file:'Abilities/Weapons/Mortar/MortarMissile.mdx',clip:'stand',scale:1.35},
+  rocketBarrage:{speed:1200,file:'Abilities/Weapons/FireBallMissile/FireBallMissile.mdx',clip:'stand',scale:.7},
+  splinterPrimary:{speed:1200,file:'Abilities/Weapons/FrostWyrmMissile/FrostWyrmMissile.mdx',clip:'birth',scale:1.15},
+  splinterShard:{speed:650,file:'Abilities/Spells/Other/FrostBolt/FrostBoltMissile.mdx',clip:'stand',scale:.9},
+  arcaneOrb:{speed:900,file:'war3mapImported/PlasmaShot.mdx',clip:'stand',scale:1.1},
+  fortunesEnd:{speed:1200,file:'war3mapImported/PlasmaShot.mdx',clip:'stand',scale:1.25},
+  purifyingFlames:{speed:1600,file:'Abilities/Weapons/PhoenixMissile/Phoenix_Missile_mini.mdx',clip:'stand',scale:1.1},
+  adaptiveStrike:{speed:1150,file:'Abilities/Weapons/SeaElementalMissile/SeaElementalMissile.mdx',clip:'birth',scale:1.3},
+  spiderlings:{speed:1200,file:'Abilities/Weapons/CryptFiendMissile/CryptFiendMissile.mdx',clip:'stand',scale:1.2},
+  spiritLance:{speed:1000,file:'Abilities/Weapons/DruidoftheTalonMissile/DruidoftheTalonMissile.mdx',clip:'stand',scale:1.3},
+  ensnare:{speed:1500,file:'Abilities/Weapons/CryptFiendMissile/CryptFiendMissile.mdx',clip:'stand',scale:1.25},
+  fatalBonds:{speed:1100,file:'Abilities/Spells/Undead/Possession/PossessionMissile.mdx',clip:'stand',scale:1},
+  liquidFire:{speed:1100,file:'Abilities/Weapons/RedDragonBreath/RedDragonMissile.mdx',clip:'birth',scale:1},
+  glimpseOrb:{speed:600,file:'Abilities/Spells/Human/ManaFlare/ManaFlareMissile.mdx',clip:'birth',scale:1.15},
+  forkedLightning:{speed:1800,file:'Abilities/Spells/Orc/LightningBolt/LightningBoltMissile.mdx',clip:'stand',scale:1},
+  wrathBolt:{speed:1600,file:'Abilities/Weapons/KeeperGroveMissile/KeeperGroveMissile.mdx',clip:'stand',scale:1.3},
+  fireSpirit:{speed:900,file:'war3mapImported/Phoenix_Missile_smaller.mdx',clip:'stand',scale:1.3},
+  batteryShot:{speed:1400,file:'Abilities/Weapons/FireBallMissile/FireBallMissile.mdx',clip:'stand',scale:.75},
+  manaBurn:{speed:1400,file:'Abilities/Spells/Undead/DevourMagic/DevourMagicBirthMissile.mdx',clip:'stand',scale:1},
+  shadowWave:{speed:1600,file:'war3mapImported/DarkMending.mdx',clip:'stand',scale:.9},
+  sunderOrb:{speed:1400,file:'Abilities/Spells/Undead/DeathCoil/DeathCoilMissile.mdx',clip:'birth',scale:1.2},
+  tossUnit:{speed:750,file:'Abilities/Weapons/AncientProtectorMissile/AncientProtectorMissile.mdx',clip:'stand',scale:1.2}
+};
+function launchHomingSpell(w,u,target,rank,spell){
+  const mask=(1<<u.team)|(w.visibleTo(1-u.team,u)?1<<(1-u.team):0);
+  w.bolts.push({id:++w.serial,from:u,to:target,x:u.x,y:u.y,rank,spell,speed:homingArt[spell].speed,
+    heading:u.angle,born:w.time,launchMask:mask,dodgeable:spell!=='chainFrost'});
+}
+function missileImpact(w,b){
+  const v=b.to;
+  if(v.hp<=0)return;
+  const height=w.types[v.type]?.impact||60;
+  w.effects.push({id:++w.serial,kind:b.spell+'Hit',x:v.x,y:v.y,height,
+    mask:(w.seesPoint(0,v)?1:0)|(w.seesPoint(1,v)?2:0),end:w.time+(b.spell==='hellfire'?.9:.45)});
+}
+// Ability implementations receive the same caster, target and world in every mode.
+function selectAimedUnit(w,u,range,id,angle,eligible){
+  const aimed=Number.isFinite(angle);
+  if(aimed&&u.compactMap){
+    const dx=Math.cos(angle),dy=Math.sin(angle);
+    let best=null,bestHero=false,bestAlignment=0,bestDistance=Infinity;
+    for(const v of w.units){
+      const x=v.x-u.x,y=v.y-u.y,distance=Math.hypot(x,y);
+      if(!distance||distance>range)continue;
+      const alignment=(x*dx+y*dy)/distance;
+      if(alignment<=.82||!eligible(v))continue;
+      const hero=w.combatHero(v);
+      if(bestHero&&!hero)continue;
+      if(hero===bestHero&&(alignment<bestAlignment||alignment===bestAlignment&&distance>=bestDistance))continue;
+      best=v;bestHero=hero;bestAlignment=alignment;bestDistance=distance;
+    }
+    return best;
+  }
+  const valid=v=>eligible(v)&&w.distance(u,v)<=range&&(!aimed||Math.cos(Math.atan2(v.y-u.y,v.x-u.x)-angle)>.82);
+  if(id&&!aimed)return w.units.find(v=>v.id===id&&valid(v));
+  return w.nearest(u,range,v=>w.combatHero(v)&&valid(v))||w.nearest(u,range,valid);
+}
+// Pinned 6.83d: A2ZO/NT3/NN3 (Shrapnel), A03S/S33 (Headshot),
+// A03U (Take Aim), A04P and Usyl's cast point (Assassinate).
+// NS3 orders ten e00J artillery dummies. NN3 uses 305 degrees for the eighth impact.
+const shrapnelOffsets=[[0,0],[150,45],[275,90],[150,135],[275,180],[150,225],[275,270],[150,305],[275,360]]
+  .map(([r,a])=>[r*Math.cos(a*Math.PI/180),r*Math.sin(a*Math.PI/180)]);
+function rankedCastResources(ids, legacyMana, legacyCooldown, scepterCooldown){
+  return {
+    castIds:ids,
+    costFor(n,rank,u,rules){
+      return rules?.castResources?.[ids[n]]?.mana?.[rank-1]??legacyMana(n,rank);
+    },
+    cooldown(n,rank,u,rules){
+      if(n===3&&scepterCooldown!=null&&u?.bag?.includes('aghanim'))return scepterCooldown;
+      return rules?.castResources?.[ids[n]]?.cooldown?.[rank-1]??legacyCooldown(n,rank);
+    }
+  };
+}
+const sniperKit={
+  names:['矮人狙击手','榴霰弹','爆头','瞄准','暗杀'],passive:[1,2],
+  descriptions:['向指定区域发射榴霰弹。最多储存 3 发，每 40 秒恢复一发。消耗 50 法力，持续对目标区域造成伤害和减速。',
+    '普攻有 40% 概率额外造成 15 / 40 / 65 / 90 点物理伤害，并降低目标的移动与攻击速度 0.5 秒。',
+    '每级增加 100 攻击距离，四级时普攻射程为 950。',
+    '锁定一个可见敌人后瞄准开火。伤害 355 / 505 / 655，升级延长射程。开火前可用移动或停止取消。'],
+  rangeFor(n,rank,u){
+    return n===0?1800:1500+500*rank;
+  },
+  ...rankedCastResources([null, null, null, 'A04P'],
+    (n,r)=>n===0?50:75+100*r,(n,r)=>25-5*r),
+  learned(w,u,n){
+    if(n===0&&!u.ammo)u.ammo={left:3,next:0};
+    if(n===2)u.reach=w.types[u.type].reach+100*u.levels[2];
+  },
+  clock(w,u){
+    const ammo=u.ammo;
+    if(ammo&&ammo.left<3&&w.time+1e-8>=ammo.next){ammo.left++;ammo.next=ammo.left===3?0:ammo.next+40;}
+  },
+  canTarget(w,u,v){return mobileSpellTarget(w,u,v);},
+  selectTarget(w,u,range,id,angle,visible){
+    return selectAimedUnit(w,u,range,id,angle,v=>visible(v)&&this.canTarget(w,u,v));
+  },
+  begin(w,u,n,spell,cost){
+    if(u.abilityCast||n===0&&!u.ammo?.left)return;
+    if(n===3&&!spell.v){u.runtime.message='射程内没有可锁定的目标';return;}
+    u.runtime.message='';
+    if(u.cpu&&n===0&&w.skillAreas.some(z=>z.caster===u&&w.distance(z,spell.point)<450))return;
+    const target=n===3?spell.v:null,point=target||spell.point;
+    u.runtime.stop();
+    u.abilityCast={n,rank:u.levels[n],cost,target,point:{x:point.x,y:point.y},remaining:HeroRuntime.castPointFor(u,n)+(n===3?[1.7,1.65,1.5][u.levels[n]-1]:0)};
+    if(target){
+      const sight={kind:'reveal',team:u.team,x:target.x,y:target.y,radius:w.sightRange(target),end:Infinity};
+      u.snipeMark={target,start:w.time,end:w.time+4};
+      u.abilityCast.sight=sight;w.reveals.push(sight);w.sightCache.clear();w.fogAt=0;
+    }else if(u.compactMap){
+      u.abilityCast.remaining=0;
+      this.advanceCast(w,u,0);
+    }
+  },
+  advanceCast(w,u,dt){
+    const c=u.abilityCast,v=c.target;
+    if(v&&(!this.canTarget(w,u,v)||!w.units.includes(v))){u.runtime.stop();return false;}
+    const point=v||c.point;
+    if(c.sight){c.sight.x=point.x;c.sight.y=point.y;c.sight.radius=w.sightRange(v);}
+    if(!(u.compactMap&&c.n===0)&&!faceForCast(w,u,c,Math.atan2(point.y-u.y,point.x-u.x),dt))return true;
+    c.remaining-=dt;if(c.remaining>1e-8)return true;
+    u.runtime.stop();if(u.mana<c.cost)return false;
+    u.runtime.breakInvisibility();u.mana-=c.cost;u.runtime.onSpellCommitted?.(c.n,c.target);u.runtime.releasePose(c.n);
+    if(c.n===0){
+      if(u.ammo.left===3)u.ammo.next=w.time+40;
+      u.ammo.left--;
+      w.skillAreas.push({id:++w.serial,kind:'shrapnel',caster:u,rank:c.rank,x:point.x,y:point.y,salvoAt:w.time+.4,next:w.time+.8,pulses:0});
+      w.reveals.push({kind:'reveal',team:u.team,x:point.x,y:point.y,radius:360,flying:true,end:w.time+9.4});
+      w.sightCache.clear();w.fogAt=0;
+    }else{
+      u.ready[3]=w.time+this.cooldown(3,c.rank,u,w.rules);
+      const shot=launchHeroMissile(w,u,v,c.rank,'assassinate');
+      shot.amount=205+150*c.rank;shot.dodgeable=false;
+      w.spellSound('CannonTowerMissileLaunch'+(1+shot.id%3),u);
+    }
+    return false;
+  },
+  pulse(w,z){
+    if(z.salvoAt&&w.time+1e-8>=z.salvoAt){
+      const u=z.caster,start=z.salvoAt+.1;
+      for(let i=0;i<10;i++){
+        const radius=Math.random()*450,bearing=Math.random()*2*Math.PI;
+        const tx=z.x+radius*Math.cos(bearing),ty=z.y+radius*Math.sin(bearing);
+        const dx=tx-u.x,dy=ty-u.y,distance=Math.hypot(dx,dy);
+        w.shrapnelShells.push({id:++w.serial,caster:u,ox:u.x,oy:u.y,tx,ty,angle:Math.atan2(dy,dx),
+          distance,start,end:start+distance/1400,report:i===0});
+      }
+      z.salvoAt=0;
+    }
+    if(w.time+1e-8<z.next)return;
+    z.next++;z.pulses++;
+    if(z.pulses<10)for(const [dx,dy] of shrapnelOffsets){
+      w.effects.push({id:++w.serial,kind:'shrapnelBurst',x:z.x+dx,y:z.y+dy,height:0,end:w.time+.866});
+    }
+    for(const v of w.units){
+      if(v.team===z.caster.team||v.hp<=0||v.structure||v.ward||v.ancientCreep||v.roshan||v.cycloneEnd>w.time||v.healingWard||v.omni||w.spellImmune(v))continue;
+      if(w.distance(z,v)>475||v.shrapnelSource!==z.id&&v.shrapnelHit+1.1>=w.time)continue;
+      v.shrapnelSource=z.id;v.shrapnelHit=w.time;
+      w.hurt(z.caster,v,12*z.rank,true);
+      v.shrapnelSlow=.10+.05*z.rank;v.shrapnelUntil=w.time+2;
+    }
+  },
+  rollAttack(u,v,w){
+    const r=u.levels[1],rank=w.rules?.attackPassives?.Usyl?.A03S?.[r-1];
+    if(!r||v.structure||v.ward||w.hasUnitMarker(v,'A04R'))return 0;
+    return Math.random()<(rank?.chance??.4)?rank?.damage??25*r-10:0;
+  },
+  landed(w,v,u,bonus){
+    // S43 requires a positive hit. S33 is a separate physical damage event.
+    const rules=w.rules?.attackPassives?.Usyl;
+    w.hurt(u,v,bonus,false,0,'heroPhysical');
+    if(v.hp>0&&!v.roshan&&!rules?.slowExcluded?.includes(v.type))
+      v.headshotUntil=w.time+(rules?.A03S?.[u.levels[1]-1]?.duration??.5);
+  }
+};
+// T2I checks the owning player, independent of the unit's hero classification.
+function hasPlayerOwner(v){
+  return (v.summoner||v.master||v).slot!=null;
+}
+// 6.83d object records A05G/A047/A058/A00K/A0M1/A1AX and triggers VQ3, VH3, VX3.
+const juggernautKit={
+  names:['剑圣','剑刃风暴','治疗守卫','剑舞','无敌斩'],passive:[2],
+  descriptions:['旋转 5 秒，期间可以移动并获得魔法免疫。每秒造成 80 / 100 / 120 / 140 点魔法伤害。',
+    '拖动放置治疗守卫，持续 25 秒，每秒为附近友军回复 2% / 3% / 4% / 5% 最大生命。守卫存活时，拖动此键指挥移动，轻点召回跟随。',
+    '普通攻击有 20% / 25% / 30% / 35% 概率造成双倍伤害。',
+    '跃向敌人，每隔 0.4 秒在附近可见敌人间连续斩击，期间无敌。共 3 / 6 / 9 斩，每斩造成 200–225 物理伤害。神杖额外增加 3 斩，冷却降至 70 秒。'],
+  spinRadius:275,spinDuration:5,wardOrderRange:900,
+  rangeFor(n){return n===0?this.spinRadius:350;},
+  ...rankedCastResources(['A05G', 'A047', null, 'A0M1'],
+    (n,r)=>n===0?130-10*r:n===1?115+5*r:125+75*r,(n,r)=>n===0?34-4*r:n===1?60:140-10*r,70),
+  canSlash(w,u,v){return v.team!==u.team&&v.hp>0&&!v.structure&&!v.ward&&!v.healingWard&&!v.ancientCreep&&!v.roshan&&!v.omni&&!(v.cycloneEnd>w.time);},
+  selectTarget(w,u,range,id,angle,visible){
+    return selectAimedUnit(w,u,range,id,angle,v=>visible(v)&&this.canSlash(w,u,v)&&!v.siege);
+  },
+  spunTarget(w,v){return !v.structure&&!v.ward&&!v.healingWard&&!v.ancientCreep&&!v.roshan&&!w.spellImmune(v);},
+  spinPulse(w,u){
+    for(const v of w.units)if(v.team!==u.team&&v.hp>0&&this.spunTarget(w,v)&&w.distance(u,v)<=this.spinRadius)
+      w.hurt(u,v,(60+20*u.levels[0])*.25,true);
+  },
+  begin(w,u,n,spell,cost){
+    if(u.abilityCast||u.omni||u.spinEnd>w.time)return;
+    if(n===3&&!spell.v){u.runtime.message='350 范围内没有可斩击的目标';return;}
+    u.runtime.message='';
+    if(n===0){
+      u.runtime.stop();u.wind=0;u.victim=null;u.runtime.breakInvisibility();u.mana-=cost;u.runtime.onSpellCommitted?.(n);
+      u.ready[0]=w.time+this.cooldown(0,u.levels[0],u,w.rules);u.spinEnd=w.time+this.spinDuration;u.spinNext=w.time+.25;
+      w.spellSound('sweep',u);u.runtime.releasePose(n);u.runtime.clearMagicDebuffs();this.spinPulse(w,u);return;
+    }
+    u.runtime.stop();u.wind=0;u.victim=null;
+    u.abilityCast={n,cost,rank:u.levels[n],point:n===1&&!spell.aimed?{x:u.x,y:u.y}:spell.point,target:n===3?spell.v:null,remaining:HeroRuntime.castPointFor(u,n)};
+  },
+  advanceCast(w,u,dt){
+    const c=u.abilityCast,v=c.target,p=v||c.point;
+    if(v&&(!this.canSlash(w,u,v)||!w.visibleTo(u.team,v)||w.distance(u,v)>350)){u.runtime.stop();return false;}
+    if(w.distance(u,p)>1&&!faceForCast(w,u,c,Math.atan2(p.y-u.y,p.x-u.x),dt))return true;
+    c.remaining-=dt;if(c.remaining>1e-8)return true;
+    u.runtime.stop();if(u.mana<c.cost)return false;
+    u.runtime.breakInvisibility();u.mana-=c.cost;u.runtime.onSpellCommitted?.(c.n,c.target);u.runtime.releasePose(c.n);
+    if(c.n===1){
+      const pos=w.openGround(p.x,p.y),ward=w.spawn('o00C',u.team,pos.x,pos.y);
+      Object.assign(ward,{healingWard:true,summoner:u,rank:c.rank,expires:w.time+25});
+      w.spellSound('chime',u,ward,.75);u.activeHealingWard=ward;w.healingWards.push(ward);w.sightCache.clear();w.fogAt=0;u.ready[1]=w.time+this.cooldown(1,c.rank,u,w.rules);
+    }else{
+      const upgraded=u.bag.includes('aghanim');
+      u.ready[3]=w.time+this.cooldown(3,c.rank,u,w.rules);
+      u.omni={strike:0,left:3*c.rank+(upgraded?3:0),next:w.time+.4,target:v};this.slash(w,u,v);
+    }
+    return false;
+  },
+  slash(w,u,v){
+    const angle=Math.random()*2*Math.PI;
+    relocateUnit(u,w.openGround(v.x+50*Math.cos(angle),v.y+50*Math.sin(angle)));
+    u.angle=Math.atan2(v.y-u.y,v.x-u.x);u.omni.left--;u.omni.strike++;u.omni.target=v;
+    w.spellSound('BlinkBirth1',u,u,.8);
+    w.effects.push({id:++w.serial,x:u.x,y:u.y,kind:'slash',sourceId:u.id,team:u.team,end:w.time+.4});
+    w.sightCache.clear();w.fogAt=0;
+    // VH3 rolls even when the non-player, non-ancient override wins.
+    const roll=200+Math.random()*25;
+    const lethal=!hasPlayerOwner(v)&&!w.combatHero(v)&&!v.ancient&&!v.ancientCreep;
+    w.hurt(u,v,lethal?99999:roll,false,0,'heroPhysical');
+  },
+  orderWard(w,u,angle,strength){
+    const ward=u.activeHealingWard;if(!ward||ward.hp<=0||ward.expires<=w.time)return;
+    if(Number.isFinite(angle)&&Number.isFinite(strength)){
+      const d=this.wardOrderRange*Math.max(0,Math.min(1,strength));
+      ward.destination=w.openGround(u.x+d*Math.cos(angle),u.y+d*Math.sin(angle));
+    }else ward.destination=null;
+    ward.detour=null;
+  },
+  clock(w,u){
+    if(u.hp<=0){u.spinEnd=0;u.omni=null;return;}
+    if(u.spinNext&&u.spinNext<u.spinEnd-1e-8&&u.spinNext<=w.time+1e-8){
+      const pulse=Math.round((u.spinNext-u.spinEnd+this.spinDuration)*4);
+      u.spinNext+=.25;this.spinPulse(w,u);
+      if(pulse%2===0)w.spellSound('bladeWind',u,u,.4);
+    }
+    const o=u.omni;if(!o||o.next>w.time+1e-8)return;
+    const targets=o.left?w.units.filter(v=>this.canSlash(w,u,v)&&v.type!=='n0F5'&&w.mapRangeTarget(v)&&w.distance(u,v)<=450&&w.visibleTo(u.team,v)):[];
+    if(!targets.length){u.omni=null;u.wind=0;u.victim=null;return;}
+    o.next+=.4;this.slash(w,u,targets[Math.floor(Math.random()*targets.length)]);
+  },
+  attack(w,u,v,d,hit){
+    if(u.spinEnd>w.time&&v.team!==u.team&&this.spunTarget(w,v))return 0;
+    const swing=u.bladeRoll;
+    const prepared=swing&&!swing.resolved&&swing.target===v&&swing.swing===u.swing;
+    const crit=prepared?swing.crit&&criticalAttackTarget(u,v):this.rollBlade(u,v,w.rules);
+    if(prepared)swing.resolved=true;
+    if(crit&&hit)hit.critical=true;
+    return crit?(w.rules?.attackPassives?.Nbbc?.A00K?.[u.levels[2]-1]?.multiplier??2)*d:d;
+  },
+  rollBlade(u,v,rules){
+    return !!(u.levels[2]&&criticalAttackTarget(u,v)&&Math.random()<(rules?.attackPassives?.Nbbc?.A00K?.[u.levels[2]-1]?.chance??(.15+.05*u.levels[2])));
+  }
+};
+// 6.83d Hjai: A1E9/A01D, A04C, AHab and A03R/A0AV. Field damage and
+// quadrant order come from DO3/D33, rather than the unused nova dummy A03X.
+// Attachmentanimprops on the playable heroes and field units in the map's UnitFunc records.
+const mediumIce=new Set('e00V eaoe eaom eaow edob esen nbdk nbdo nbwm ncen ncnk nfpc nfpu njg1 njga nogm nomg u00D u00M u00N u00T usap usep utod uzig'.split(' '));
+const largeIce=new Set('NC00 Otch e026 ebal etol n00L n026 n0LC n0LD nggr ngst nsth u00R ubon umtw unpl'.split(' '));
+function iceSuffix(type){return largeIce.has(type)?' large':mediumIce.has(type)?' medium':'';}
+const maidenKit={
+  names:['水晶室女','冰霜新星','冰封禁制','辉煌光环','极寒领域'],passive:[2],targetSlot:1,
+  descriptions:['拖动选择落点，打击半径 400 内的敌人，造成 100 / 150 / 200 / 250 魔法伤害，降低移速 30%、攻速 20，持续 3.5 / 4 / 4.5 / 5 秒，并短暂开启视野。',
+    '冻结一个可见敌人，使其无法移动和普攻，每 0.5 秒造成 50 点魔法伤害。英雄持续 1.5 / 2 / 2.5 / 3 秒，普通小兵和野怪持续 10 秒。目标仍可施放技能。',
+    '为全图友方英雄每秒回复 1 / 1.5 / 2 / 2.5 点额外法力，冰女自身享受双倍回复。',
+    '原地持续施法最多 10 秒，周围每 0.1 秒产生一次冰爆，单次伤害 105 / 170 / 250。移动或停止可打断。A 杖将伤害升至 170 / 250 / 310，减速从 30% 提高到 50%。'],
+  rangeFor(n){return n===0?700:n===1?500:860;},
+  ...rankedCastResources(['A1E9', 'A04C', null, 'A03R'],
+    (n,r)=>n===0?80+20*r:n===1?[115,125,140,150][r-1]:200*r,(n,r)=>n===0?15:n===1?11-r:180-30*r),
+  valid(w,u,v){return v.team!==u.team&&v.hp>0&&!v.structure&&!v.ward&&!v.healingWard&&!v.ancientCreep&&!v.roshan&&!v.omni&&!(v.cycloneEnd>w.time)&&!w.spellImmune(v);},
+  selectTarget(w,u,range,id,angle,visible){
+    return selectAimedUnit(w,u,range,id,angle,v=>visible(v)&&this.valid(w,u,v)&&!v.siege);
+  },
+  clock(w,u){
+    const rank=u.levels[2],regen=u.hp>0&&rank>0 ? .5+.5*rank : 0;
+    if(u.auraStrength!==regen){
+      u.auraStrength=regen;
+      for(const ally of w.players)if(ally.team===u.team)ally.runtime.arcaneRegen=regen;
+    }
+    if(!regen){u.auraPulse=0;return;}
+    if(!u.auraPulse)u.auraPulse=w.time+.25;
+    if(w.time+1e-8>=u.auraPulse){u.auraPulse+=.25;u.mana=Math.min(u.maxMana,u.mana+.25*regen);}
+  },
+  begin(w,u,n,s,cost){
+    if(u.abilityCast&&!u.abilityCast.channel)return;
+    if(n===1&&!s.v){u.runtime.message='500 范围内没有可冰封的目标';return;}
+    if(u.cpu&&n===3&&!w.units.some(v=>this.valid(w,u,v)&&w.distance(u,v)<=860))return;
+    if(u.cpu&&n===1&&s.v.frozenUntil>w.time)return;
+    const point=n===3?u:s.point;
+    u.runtime.stop();u.runtime.message='';
+    u.abilityCast={n,cost,rank:u.levels[n],target:n===1?s.v:null,x:point.x,y:point.y,remaining:HeroRuntime.castPointFor(u,n)};
+  },
+  advanceCast(w,u,dt){
+    const c=u.abilityCast;
+    if(c.channel){
+      if(w.time+1e-8>=c.next&&c.pulses<100){this.explode(w,u,c);c.next+=.1;}
+      if(c.pulses===100){u.runtime.stop();u.runtime.releasePose(c.n);return false;}
+      return true;
+    }
+    const p=c.target||c;
+    if(c.target&&(!this.valid(w,u,p)||!w.visibleTo(u.team,p)||w.distance(u,p)>500)){u.runtime.stop();return false;}
+    if(c.n!==3&&w.distance(u,p)>1&&!faceForCast(w,u,c,Math.atan2(p.y-u.y,p.x-u.x),dt))return true;
+    c.remaining-=dt;if(c.remaining>1e-8)return true;
+    if(u.mana<c.cost){u.runtime.stop();return false;}
+    u.runtime.breakInvisibility();u.mana-=c.cost;u.runtime.onSpellCommitted?.(c.n,c.target);
+    u.ready[c.n]=w.time+this.cooldown(c.n,c.rank,u,w.rules);
+    if(c.n===3){
+      w.spellSound('ice',u);Object.assign(c,{channel:true,end:w.time+10,next:w.time+.1,pulses:0,scepter:u.bag.includes('aghanim')});
+      return true;
+    }
+    if(c.n===0){
+      for(const v of w.units)if(this.valid(w,u,v)&&!v.siege&&w.distance(c,v)<=400){
+        w.hurt(u,v,50+50*c.rank,true);if(!(v.novaUntil>w.time))v.novaStart=w.time;
+        v.novaUntil=w.time+3+.5*c.rank;
+      }
+      w.spellSound('FrostNova',u,c);w.effects.push({id:++w.serial,x:c.x,y:c.y,kind:'nova',team:u.team,end:w.time+2.6});
+      w.reveals.push({kind:'reveal',team:u.team,x:c.x,y:c.y,radius:w.isDaytime()?1000:750,end:w.time+2});
+      w.sightCache.clear();w.fogAt=0;
+    }else{
+      const v=c.target,hits=w.combatHero(v)?2+c.rank:20;
+      const rule=w.rules?.periodicDamage?.frostbite,rank=rule?.ranks[c.rank-1];
+      v.frozenUntil=w.time+(rank?(w.combatHero(v)?rank.hero:rank.unit):.5*hits);cancelAttackWindup(v);
+      if(v.runtime?.teleport||v.abilityCast?.channel)v.runtime.stop();
+      v.iceStart=w.time;v.iceEnd=v.frozenUntil;
+      const soundDelay=mediumIce.has(v.type)?.634:largeIce.has(v.type)?.666:.667;
+      v.frostbite={from:u,left:hits,next:w.time+.5,soundAt:w.time+soundDelay};
+      if(rule)(v.biteTimers??=[]).push({from:u,left:rule.limit,next:w.time+rule.interval});
+    }
+    u.runtime.stop();u.runtime.releasePose(c.n);return false;
+  },
+  explode(w,u,c){
+    const a=((++c.pulses%4)+Math.random())*Math.PI/2,d=140+720*Math.random();
+    const p={x:u.x+d*Math.cos(a),y:u.y+d*Math.sin(a)};
+    const damage=[105,170,250,310][c.rank-1+Number(c.scepter)];
+    for(const v of w.units)if(this.valid(w,u,v)){
+      if(w.distance(u,v)<=860){v.fieldUntil=w.time+1;v.fieldSlow=c.scepter?.5:.3;}
+      if(w.distance(p,v)<=325)w.hurt(u,v,damage,true);
+    }
+    if(c.pulses%5===0)w.spellSound('ice',u,p,.45);
+    w.effects.push({id:++w.serial,...p,kind:'iceBurst',team:u.team,end:w.time+.9});
+  }
+};
+// H004, A01F, A027, A18X and A01P/A09Z in the pinned 6.83d map.
+const dragonSlaveArea={slot:0,length:800,speed:1200,startWidth:275,endWidth:200};
+function dragonHalfWidth(along){
+  return dragonSlaveArea.startWidth+(dragonSlaveArea.endWidth-dragonSlaveArea.startWidth)*along/dragonSlaveArea.length;
+}
+function dragonWaveCrosses(s,v,last,next){
+  const prior=s.previous.get(v.id);
+  const x=v.x-s.originX,y=v.y-s.originY;
+  const along=x*s.dx+y*s.dy,side=x*s.dy-y*s.dx;
+  s.previous.set(v.id,{along,side,life:v.lifeVersion});
+  // Teleports and new lives have no continuous path through the wave.
+  if(!prior||prior.life!==v.lifeVersion||Math.hypot(along-prior.along,side-prior.side)>128)
+    return along>=last&&along<=next&&Math.abs(side)<=dragonHalfWidth(along);
+  const before=prior.along-last,after=along-next;
+  if(before*after>0)return false;
+  const t=before===after?0:before/(before-after);
+  return Math.abs(prior.side+(side-prior.side)*t)<=dragonHalfWidth(last+(next-last)*t);
+}
+const linaKit={
+  sweep:dragonSlaveArea,
+  names:['秀逗魔导士','龙破斩','光击阵','炽魂','神灭斩'],passive:[2],
+  descriptions:['朝指定方向释放火焰波，以每秒 1200 的速度前进 800，对沿途敌人造成 110 / 180 / 250 / 320 点魔法伤害。',
+    '选择 625 范围内的地点。0.5 秒后火柱升起，对半径 225 内的敌人造成 120 / 160 / 200 / 240 点魔法伤害，并眩晕 1.6 / 1.9 / 2.2 / 2.5 秒。',
+    '每次成功施放英雄技能获得一层炽魂，最多三层。每层提高 40 / 55 / 70 / 85 攻速和 5% / 6% / 7% / 8% 移速，再次施法刷新 10 秒持续时间。',
+    '对一个可见敌人造成 450 / 675 / 950 点魔法伤害。装备 A 杖后，射程从 600 提高至 900。通常造成穿透魔免的纯粹伤害，对处于虚无状态的目标改为魔法伤害。'],
+  rangeFor(n,rank,u,rules){
+    return this.castResources(n,u,rules)?.castRange?.[rank-1]??(n===0?dragonSlaveArea.length:n===1?625:u.bag.includes('aghanim')?900:600);
+  },
+  castResources(n,u,rules){
+    const id=n===0?'A01F':n===1?'A027':u.bag.includes('aghanim')?'A09Z':'A01P';
+    return rules?.castResources?.[id];
+  },
+  cooldown(n,rank,u,rules){
+    return this.castResources(n,u,rules)?.cooldown[rank-1]??(n===0?8.5:n===1?7:80-10*rank);
+  },
+  costFor(n,rank,u,rules){return this.castResources(n,u,rules)?.mana[rank-1]??(n===0?85+15*rank:n===1?90+10*rank:[280,420,u.bag.includes('aghanim')?640:680][rank-1]);},
+  valid(w,u,v,pierce=false){return v.team!==u.team&&v.hp>0&&!v.structure&&!v.ward&&!v.healingWard&&!v.siege&&!w.rules?.types?.[v.type]?.mechanical&&!v.ancientCreep&&!v.roshan&&!v.omni&&!(v.cycloneEnd>w.time)&&(pierce||!w.spellImmune(v));},
+  selectTarget(w,u,range,id,angle,visible){
+    const pierce=u.bag.includes('aghanim');
+    return selectAimedUnit(w,u,range,id,angle,v=>visible(v)&&this.valid(w,u,v,pierce));
+  },
+  begin(w,u,n,s){
+    if(u.abilityCast)return;
+    if(n===3&&!s.v){u.runtime.message='射程内没有可命中的目标';return;}
+    u.runtime.stop();u.runtime.message='';
+    u.abilityCast={n,rank:u.levels[n],x:s.point.x,y:s.point.y,angle:s.angle,target:n===3?s.v:null,remaining:HeroRuntime.castPointFor(u,n)};
+  },
+  statBonus(u){return u.fierySoul;},
+  setSoul(w,u,buff){
+    const oldPeriod=u.period;u.fierySoul=buff;u.runtime.refreshStats();
+    u.wait*=u.period/oldPeriod;u.wind*=u.period/oldPeriod;
+  },
+  clock(w,u){
+    if(u.fierySoul&&u.fierySoul.end<=w.time+1e-8)this.setSoul(w,u,null);
+  },
+  advanceCast(w,u,dt){
+    const c=u.abilityCast,v=c.target,p=v||c,upgraded=u.bag.includes('aghanim');
+    if(v&&(!this.valid(w,u,v,upgraded)||!w.visibleTo(u.team,v)||w.distance(u,v)>this.rangeFor(3,c.rank,u,w.rules))){u.runtime.stop();return false;}
+    const angle=w.distance(u,p)>1?Math.atan2(p.y-u.y,p.x-u.x):c.angle;
+    if(!faceForCast(w,u,c,angle,dt))return true;
+    c.remaining-=dt;if(c.remaining>1e-8)return true;
+    const cost=u.runtime.spellCost(this.costFor(c.n,c.rank,u,w.rules));
+    u.runtime.stop();if(u.mana<cost){u.runtime.message='法力不足';return false;}
+    u.runtime.releasePose(c.n);u.mana-=cost;u.runtime.onSpellCommitted?.(c.n,c.target);u.ready[c.n]=w.time+this.cooldown(c.n,c.rank,u,w.rules);
+    u.runtime.breakInvisibility();
+    const rank=u.levels[2];
+    if(rank){
+      const stacks=Math.min(3,1+(u.fierySoul?.rank===rank?u.fierySoul.stacks:0));
+      this.setSoul(w,u,{rank,stacks,end:w.time+10,haste:(25+15*rank)*stacks,speedPct:(4+rank)*stacks});
+    }
+    if(c.n===0){
+      w.spellSound('fire',u);w.releasedSpells.push({id:++w.serial,kind:'dragon',caster:u,rank:c.rank,x:u.x,y:u.y,originX:u.x,originY:u.y,angle,dx:Math.cos(angle),dy:Math.sin(angle),distance:0,hits:new Set()});
+    }else if(c.n===1){
+      w.releasedSpells.push({id:++w.serial,kind:'strike',caster:u,rank:c.rank,x:c.x,y:c.y,end:w.time+(w.rules?.castResources?.A027?.impactDelay?.[c.rank-1]??.5)});
+    }else{
+      w.spellSound('LightningBolt',u,v);w.effects.push({id:++w.serial,kind:'laguna',x:v.x,y:v.y,origin:{x:u.x,y:u.y},team:u.team,end:w.time+.42});
+      const damage=w.rules?.lagunaDamage?.[upgraded?'A09Z':'A01P']??[450,675,950];
+      if(!w.consumeSpellBlock(v))w.hurt(u,v,damage[c.rank-1],upgraded?conditionalDamageMode(w,v):true);
+    }
+    return false;
+  },
+  advanceReleased(w,s,dt){
+    if(s.kind==='strike'){
+      if(w.time+1e-8<s.end)return;
+      const strike=w.rules?.castResources?.A027,index=s.rank-1;
+      const radius=strike?.area?.[index]??225;
+      for(const v of w.units)if(!v.flying&&!w.rules?.airTargetCampTypes?.includes(v.type)&&this.valid(w,s.caster,v)&&w.distance(s,v)<=radius){
+        w.hurt(s.caster,v,strike?.damage?.[index]??(80+40*s.rank),true);
+        if(v.hp>0){
+          const duration=strike?.[w.combatHero(v)?'heroDuration':'duration']?.[index]??(1.3+.3*s.rank);
+          stunUnit(w,v,duration);
+        }
+      }
+      w.spellSound('FlameStrikeBirth1',s.caster,s);w.effects.push({id:++w.serial,kind:'pillar',x:s.x,y:s.y,team:s.caster.team,end:w.time+1.15});s.done=true;return;
+    }
+    s.previous??=new Map();
+    const last=s.distance,next=Math.min(dragonSlaveArea.length,last+dragonSlaveArea.speed*dt);
+    for(const v of w.units){
+      if(s.hits.has(v.id)||!this.valid(w,s.caster,v))continue;
+      if(!dragonWaveCrosses(s,v,last,next))continue;
+      s.hits.add(v.id);w.hitWithWave(s,v,w.rules?.castResources?.A01F?.damage?.[s.rank-1]??(40+70*s.rank),true);
+    }
+    s.distance=next;s.x=s.originX+next*s.dx;s.y=s.originY+next*s.dy;s.done=next===dragonSlaveArea.length;
+    if(s.done)s.fadeEnd=w.time+.20;
+  }
+};
+// 6.83d Hmbr, A020/A1FM, A2WQ (CK4), A0N5 (CY4), A29G/A29H (CF4).
+const zeusKit={
+  names:['众神之王','弧形闪电','雷击','静电场','雷神之怒'],passive:[2],
+  descriptions:['闪电从选中的敌人开始，在相距 500 以内的敌人之间跳跃。最多命中 5 / 7 / 9 / 15 个不同目标，每次造成 85 / 100 / 115 / 145 点魔法伤害。',
+    '轻点劈向敌人，拖动可指定地面并击中落点附近最近的敌方英雄。短暂打断目标，造成 100 / 175 / 275 / 350 点魔法伤害，提供 4.5 秒视野和真视。',
+    '每次施放英雄技能时，对自身周围 1225 范围内的敌人造成其当前生命值 5% / 7% / 9% / 11% 的魔法伤害。',
+    '雷击全地图敌方英雄，造成 225 / 350 / 475 点魔法伤害，并在各个落点提供 3 秒真视。尚未显形的隐身英雄只被揭示。A 杖将伤害提升至 440 / 540 / 640。'],
+  castIds:['A020','A2WQ',null,'A29G'],
+  rangeFor(n,rank,u,rules){
+    return rules?.castResources?.[this.castIds[n]]?.castRange?.[rank-1]??(n===0?850:n===1?700:0);
+  },
+  costFor(n,rank,u,rules){
+    return rules?.castResources?.[this.castIds[n]]?.mana?.[rank-1]??(n===0?60+5*rank:n===1?55+20*rank:[225,325,450][rank-1]);
+  },
+  cooldown(n,rank,u,rules){
+    return rules?.castResources?.[this.castIds[n]]?.cooldown?.[rank-1]??[1.75,6,0,90][n];
+  },
+  usesUnitTarget(n,aimed){return n===0||n===1&&!aimed;},
+  valid(w,u,v){return v.team!==u.team&&v.hp>0&&!v.structure&&!v.ward&&!v.healingWard&&!v.ancientCreep&&!v.siege&&!v.omni&&!(v.cycloneEnd>w.time)&&!w.spellImmune(v);},
+  selectTarget(w,u,range,id,angle,visible){
+    return selectAimedUnit(w,u,range,id,angle,v=>visible(v)&&this.valid(w,u,v));
+  },
+  begin(w,u,n,s){
+    if(u.abilityCast)return;
+    const target=this.usesUnitTarget(n,s.aimed)?s.v:null;
+    if(n===0&&!target){u.runtime.message='射程内没有可命中的目标';return;}
+    u.runtime.stop();u.runtime.message='';
+    u.abilityCast={n,rank:u.levels[n],target,x:s.point.x,y:s.point.y,remaining:HeroRuntime.castPointFor(u,n)};
+  },
+  reveal(w,u,p,radius,trueSight,duration){
+    w.reveals.push({kind:'reveal',team:u.team,x:p.x,y:p.y,radius,trueSight,flying:true,end:w.time+duration});
+    w.sightCache.clear();w.fogAt=0;
+  },
+  flash(w,u,p,origin,secondary=false){
+    w.spellSound('LightningBolt',u,p,origin?.55:1);
+    w.effects.push({id:++w.serial,kind:origin?'arc':'thunder',secondary,x:p.x,y:p.y,team:u.team,origin:origin&&{x:origin.x,y:origin.y},end:w.time+.32});
+  },
+  advanceCast(w,u,dt){
+    const c=u.abilityCast,p=c.target||c;
+    if(c.target&&(!this.valid(w,u,p)||!w.visibleTo(u.team,p)||w.distance(u,p)>this.rangeFor(c.n,c.rank,u,w.rules))){u.runtime.stop();return false;}
+    if(c.n!==3&&w.distance(u,p)>1&&!faceForCast(w,u,c,Math.atan2(p.y-u.y,p.x-u.x),dt))return true;
+    c.remaining-=dt;if(c.remaining>1e-8)return true;
+    u.runtime.stop();
+    const cost=u.runtime.spellCost(this.costFor(c.n,c.rank,u,w.rules));
+    if(u.mana<cost){u.runtime.message='法力不足';return false;}
+    u.runtime.releasePose(c.n);u.mana-=cost;u.runtime.onSpellCommitted?.(c.n,c.target);u.ready[c.n]=w.time+this.cooldown(c.n,c.rank,u,w.rules);u.runtime.breakInvisibility();
+    const field=u.levels[2];
+    if(field)for(const v of w.units)if(this.valid(w,u,v)&&w.distance(u,v)<=1225){
+      w.hurt(u,v,v.hp*(.03+.02*field),true);
+      w.effects.push({id:++w.serial,kind:'staticField',team:u.team,target:v,x:v.x,y:v.y,height:w.combatHero(v)?145:80,end:w.time+.4});
+    }
+    // Static Field is a separate cast trigger. A ground Bolt has no direct target.
+    if(guardedSpellBlocked(w,u,this,c))return false;
+    if(c.n===0){
+      const chain={kind:'chain',caster:u,rank:c.rank,hits:new Set(),remaining:[5,7,9,15][c.rank-1]};
+      this.jump(w,chain,u,c.target);w.releasedSpells.push(chain);
+    }else if(c.n===1){
+      const v=c.target||w.nearest(p,350,v=>w.combatHero(v)&&this.valid(w,u,v));
+      const point=v||p;this.reveal(w,u,point,750,750,4.5);this.flash(w,u,point);
+      if(v&&v.hp>0){
+        stunUnit(w,v,.01);
+        w.releasedSpells.push({kind:'boltDamage',caster:u,to:v,rank:c.rank,next:w.time+.25});
+      }
+    }else{
+      const damage=(u.bag.includes('aghanim')?[440,540,640]:[225,350,475])[c.rank-1];
+      // Decide every invisible target against the vision before any overlapping reveals.
+      const enemies=w.units.filter(v=>v.team!==u.team&&v.hp>0&&w.combatHero(v));
+      const targets=enemies.filter(v=>!v.invisible||w.visibleTo(u.team,v));
+      for(const v of enemies){this.reveal(w,u,v,1000,900,3);this.flash(w,u,v);}
+      for(const v of targets)w.hurt(u,v,damage,true);
+    }
+    return false;
+  },
+  jump(w,s,origin,v){
+    this.flash(w,s.caster,v,origin,s.hits.size>0);w.hurt(s.caster,v,[85,100,115,145][s.rank-1],true);
+    s.hits.add(v.id);s.last=v.hp>0?v:{x:v.x,y:v.y};s.remaining--;s.next=w.time+.25;
+  },
+  advanceReleased(w,s){
+    if(w.time+1e-8<s.next)return;
+    if(s.kind==='boltDamage'){
+      w.hurt(s.caster,s.to,[100,175,275,350][s.rank-1],true);s.done=true;return;
+    }
+    const v=s.remaining&&w.nearest(s.last,500,v=>!s.hits.has(v.id)&&this.valid(w,s.caster,v)&&w.visibleTo(s.caster.team,v));
+    if(v)this.jump(w,s,s.last,v);else s.done=true;
+  }
+};
+// H001, A190 (T03/SU3/SQ3), A01K, A2IS (SL3), A1WH (ST3/SS3).
+const svenKit={
+  names:['流浪剑客','风暴之锤','巨力挥舞','战吼','神之力量'],passive:[1],targetSlot:0,
+  descriptions:['向 600 范围内的敌人投出追踪飞锤。命中时造成 100 / 175 / 250 / 325 点魔法伤害，使目标及附近敌人眩晕 2 秒。',
+    '普攻命中时，向攻击方向挥砍，对前方半径 300 内的其他敌人造成攻击伤害的 20% / 35% / 50% / 65%。分裂伤害可命中魔免单位。',
+    '发出战吼，自身和附近友军获得 12% 移速和 4 / 8 / 12 / 16 点护甲，持续 8 秒。友方兵线也能获得加成。',
+    '在 25 秒内提高自身基础攻击力 100% / 150% / 200%。力量提供的攻击力计入加成。装备 A 杖施放时，900 范围内的其他友方英雄获得一半加成。'],
+  warcryRadius:925,
+  castIds:['A190',null,'A2IS','A1WH'],
+  rangeFor(n,rank,u,rules){return n===0?(rules?.castResources?.A190?.castRange?.[rank-1]??600):900;},
+  costFor(n,rank,u,rules){
+    return rules?.castResources?.[this.castIds[n]]?.mana?.[rank-1]??(n===0?140:n===2?25:50+50*rank);
+  },
+  cooldown(n,rank,u,rules){
+    return rules?.castResources?.[this.castIds[n]]?.cooldown?.[rank-1]??(n===0?13:n===2?38-6*rank:80);
+  },
+  valid(w,u,v){return v.team!==u.team&&v.hp>0&&!v.structure&&!v.ward&&!v.healingWard&&!v.siege&&!v.ancientCreep&&!v.roshan&&!v.omni&&!(v.cycloneEnd>w.time)&&!w.spellImmune(v);},
+  selectTarget(w,u,range,id,angle,visible){return selectAimedUnit(w,u,range,id,angle,v=>visible(v)&&this.valid(w,u,v));},
+  begin(w,u,n,s,cost){
+    if(u.abilityCast)return;
+    if(n===0&&!s.v){u.runtime.message='射程内没有可命中的目标';return;}
+    u.runtime.message='';
+    if(n===2){
+      u.runtime.releasePose(n);u.mana-=cost;u.runtime.onSpellCommitted?.(n);u.ready[n]=w.time+this.cooldown(n,u.levels[n],u,w.rules);u.runtime.breakInvisibility();
+      for(const v of w.units)if(v.team===u.team&&v.hp>0&&!v.structure&&!v.ward&&!v.healingWard&&!v.ancientCreep&&w.distance(u,v)<=this.warcryRadius){
+        v.warcryEnd=w.time+8;v.warcryArmor=4*u.levels[n];
+      }
+      w.spellSound('BattleRoar',u);w.effects.push({id:++w.serial,kind:'warcry',follow:u,mask:(w.visibleTo(0,u)?1:0)|(w.visibleTo(1,u)?2:0),x:u.x,y:u.y,end:w.time+1.5});return;
+    }
+    u.runtime.stop();u.abilityCast={n,cost,rank:u.levels[n],target:n===0?s.v:null,remaining:HeroRuntime.castPointFor(u,n)};
+  },
+  advanceCast(w,u,dt){
+    const c=u.abilityCast,v=c.target;
+    if(v){
+      if(!this.valid(w,u,v)||!w.visibleTo(u.team,v)||w.distance(u,v)>this.rangeFor(c.n,c.rank,u,w.rules)){u.runtime.stop();return false;}
+      if(!faceForCast(w,u,c,Math.atan2(v.y-u.y,v.x-u.x),dt))return true;
+    }
+    c.remaining-=dt;if(c.remaining>1e-8)return true;
+    u.runtime.stop();if(u.mana<c.cost){u.runtime.message='法力不足';return false;}
+    u.runtime.breakInvisibility();u.runtime.releasePose(c.n);u.mana-=c.cost;u.runtime.onSpellCommitted?.(c.n,c.target);u.ready[c.n]=w.time+this.cooldown(c.n,c.rank,u,w.rules);
+    if(v){
+      w.spellSound('StormBoltLaunch',u);
+      launchHomingSpell(w,u,v,c.rank,'stormBolt');
+    }else{
+      u.powerEnd=w.time+25;u.powerRank=c.rank;u.powerAura=u.bag.includes('aghanim');
+      w.spellSound('quake',u);w.effects.push({id:++w.serial,kind:'strength',follow:u,mask:(w.visibleTo(0,u)?1:0)|(w.visibleTo(1,u)?2:0),x:u.x,y:u.y,end:w.time+2});
+    }
+    return false;
+  },
+  impact(w,b){
+    const p=b.to;
+    w.spellSound('ThunderBoltMissileDeath',b.from,p);w.effects.push({id:++w.serial,kind:'stormImpact',team:b.from.team,x:p.x,y:p.y,end:w.time+.45});
+    for(const v of w.units)if(this.valid(w,b.from,v)&&(v===p||w.mapRangeTarget(v)&&w.distance(p,v)<=280)){
+      w.hurt(b.from,v,25+75*b.rank,true);
+      stunUnit(w,v,2);
+    }
+  }
+};
+// Targeted casts retain their unit through the windup. Directional spells retain the
+// player's aim, so moving the original target does not steer a fissure or wave.
+// P6I(7) selects the damage type at impact, independently of spell targeting.
+function conditionalDamageMode(w,v){
+  const markers=w.rules?.lagunaDamage?.magicAgainst??['Aetl','B01N'];
+  return markers.some(id=>(id==='Aetl'&&v.etherealEnd>w.time)||w.hasUnitMarker?.(v,id))?'heroMagic':'pure';
+}
+// C81 filters visibility at enumeration. Damage immunity is checked at impact.
+function starfallTargets(w,u,radius){
+  return w.units.filter(v=>v.team!==u.team&&w.mapRangeBase(v)&&w.distance(u,v)<=radius&&w.visibleTo(u.team,v));
+}
+function pickStarfall(w,u,exclude){
+  const pool=starfallTargets(w,u,200).filter(v=>v!==exclude);
+  return pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
+}
+function mapWaveTarget(w,u,v){
+  return u.team!==v.team&&w.mapRangeTarget(v);
+}
+function mobileSpellTarget(w,u,v){
+  const rules=globalThis.__arenaRules;
+  if(rules?.spellTargetable)return rules.spellTargetable(w,u,v);
+  return v.team!==u.team&&v.hp>0&&!v.ward&&!v.healingWard&&!v.structure&&!v.ancientCreep&&!v.roshan&&!v.siege&&!v.omni&&!(v.cycloneEnd>w.time)&&!w.spellImmune(v);
+}
+function faceForCast(world,hero,cast,angle,dt){
+  if(world.turn(hero,angle,dt))return true;
+  if(hero.compactMap&&cast.n<3)cast.remaining=Math.max(0,cast.remaining-dt);
+  return false;
+}
+function startHeroSpell(w,u,n,s,cost){
+  if(u.abilityCast)return;
+  const kit=heroKits[u.type],target=kit.unitSpell?.(n)?s.v:null;
+  if(kit.unitSpell?.(n)&&!target){u.runtime.message='射程内没有可选目标';return;}
+  u.runtime.stop();u.runtime.message='';
+  const instant=u.type==='Otch'&&n===3;
+  u.abilityCast={n,rank:s.rank??u.levels[n],target,angle:s.angle,cost,remaining:instant?0:HeroRuntime.castPointFor(u,n),turn:!!target||kit.lineSpell===n};
+  // FF5/FE5: SPELL_CAST starts the animation clock independently of SPELL_EFFECT.
+  if(kit.spells?.[n]?.id==='A226')u.anchorAnimationEnd=w.time+.3;
+  const edge=u.type==='H000'&&n===1;
+  if(edge||u.type==='NC00'&&n===0){
+    w.effects.push({id:++w.serial,kind:edge?'edgeWindup':'hellfireWindup',follow:u,end:w.time+(edge?.8:1.5),
+      mask:(1<<u.team)|(w.visibleTo(1-u.team,u)?1<<(1-u.team):0)});
+  }
+  if(instant)kit.advanceCast(w,u,0);
+}
+function guardedSpellBlocked(w,u,kit,c){
+  const v=c.target,code=kit.spells?.[c.n]?.id??kit.castIds?.[c.n];
+  const rules=w.rules,guards=rules?.targetSpellEffectGuards;
+  const upgraded=u.bag?.includes('aghanim')&&
+    (rules?.castResources?.[code]?.scepter?.ability||
+     (rules?.dismember?.ability===code&&rules?.dismember?.scepter));
+  // Prefer a reviewed upgrade, preserving the base guard for older packs.
+  const guard=(upgraded&&guards?.[upgraded])||guards?.[code];
+  if(!v||!guard||v.team===u.team||(guard.scope==='hero'&&!w.combatHero(v)))return false;
+  if(!w.consumeSpellBlock(v))return false;
+  u.runtime.onSpellShield?.(v);
+  return true;
+}
+function advanceHeroSpell(w,u,dt){
+  const kit=heroKits[u.type],c=u.abilityCast;
+  if(c.instant){u.abilityCast=null;return false;}
+  if(c.channel){if(w.time>=c.end){u.abilityCast=null;return false;}return true;}
+  const v=c.target;
+  // While the cast point is still running the target may drift out of reach
+  // (Dismember's 160 especially); only cancel on the release frame itself.
+  const range=kit.rangeFor(c.n,c.rank,u,w.rules),distance=v?w.distance(u,v):0;
+  if(kit.spells?.[c.n]?.requiresScepter&&!u.bag.includes('aghanim')){u.runtime.stop();return false;}
+  if(v&&(!kit.eligible(w,u,v,c.n)||!w.visibleTo(u.team,v)||distance>range+150)){
+    u.runtime.stop();return false;
+  }
+  if(v)c.angle=Math.atan2(v.y-u.y,v.x-u.x);
+  if(c.turn&&!faceForCast(w,u,c,c.angle,dt))return true;
+  c.remaining-=dt;if(c.remaining>1e-8)return true;
+  u.runtime.stop();
+  if(v&&distance>range)return false;
+  if(u.mana<c.cost){u.runtime.message='法力不足';return false;}
+  const spellId=kit.spells?.[c.n]?.id;
+  if(spellId==='AEbl'||spellId==='A0ME'){
+    // A tree or fissure may have blocked the destination during windup.
+    c.point=u.runtime.blinkLanding(c.point,kit.rangeFor(c.n,c.rank,u,w.rules));
+    if(!c.point){u.runtime.message='此处无法闪烁';return false;}
+  }
+  if(kit.prepare&&!kit.prepare(w,u,c))return false;
+  u.runtime.releasePose(c.n);u.mana-=c.cost;u.runtime.onSpellCommitted?.(c.n,c.target);u.ready[c.n]=w.time+kit.cooldown(c.n,c.rank,u,w.rules);u.runtime.breakInvisibility();
+  if(guardedSpellBlocked(w,u,kit,c))return false;
+  kit.release(w,u,c);
+  globalThis.__dotaMapCastCue?.(w,u,c,spellId);
+  return false;
+}
+function spellRing(w,u,p,kind,radius){
+  w.effects.push({id:++w.serial,kind,team:u.team,x:p.x,y:p.y,end:w.time+.55,radius});
+}
+const fissureArea={slot:0,first:60,step:60,length:1440,radius:250};
+function fissureReach(x,y,dx,dy,limit=fissureArea.length){
+  let last=0;
+  for(let d=fissureArea.first;d<=limit;d+=fissureArea.step){
+    if(Math.abs(x+d*dx)>=8176||Math.abs(y+d*dy)>=8176)break;
+    last=d;
+  }
+  return last;
+}
+const shakerKit={
+  sweep:fissureArea,
+  names:['撼地神牛','沟壑','强化图腾','余震','回音击'],passive:[2],lineSpell:0,
+  descriptions:['向前砸出持续 8 秒的岩脊，阻挡双方地面单位。造成 125 / 175 / 225 / 275 点魔法伤害，眩晕 1 / 1.25 / 1.5 / 1.75 秒。',
+    '强化下一次普攻，额外造成基础攻击力的 100% / 200% / 300% / 400%，最多保留 14 秒。',
+    '成功施放英雄技能时震击周围 300 范围，造成 50 / 75 / 100 / 125 点魔法伤害和 0.6 / 0.9 / 1.2 / 1.5 秒眩晕。',
+    '立即震击 600 范围内的敌人。每个敌人向周围 575 范围发出回音，以每秒 550 的速度追向目标，命中造成 40 / 55 / 70 点魔法伤害。A 杖使敌方英雄及其幻象产生双倍回音。'],
+  begin:startHeroSpell,advanceCast:advanceHeroSpell,
+  rangeFor(n,r,u){return n===0?1400:n===3?600:300;},
+  ...rankedCastResources(['A0SK', 'A0DL', null, 'A0DH'],
+    (n,r)=>n===0?110+15*r:n===1?10+10*r:85+60*r,(n,r)=>n===0?15:n===1?5:170-20*r),
+  release(w,u,c){
+    const r=c.rank,targets=w.units.filter(v=>mobileSpellTarget(w,u,v));
+    if(c.n===0){
+      const dx=Math.cos(c.angle),dy=Math.sin(c.angle),rocks=[];
+      const last=fissureReach(u.x,u.y,dx,dy,fissureArea.length);
+      for(let d=fissureArea.first;d<=last;d+=fissureArea.step){
+        const x=u.x+d*dx,y=u.y+d*dy;
+        rocks.push({x:Math.round(x),y:Math.round(y),id:++w.serial});
+      }
+      for(const v of targets)if(w.mapRangeTarget(v)&&rocks.some(p=>w.distance(v,p)<=fissureArea.radius)){
+        w.hurt(u,v,75+50*r,true);stunUnit(w,v,.75+.25*r);
+      }
+      w.spellSound('quake',u);w.placeFissure(rocks,u.team);
+    }else if(c.n===1){
+      w.spellSound('hammer',u,u,.75);u.totemRank=r;u.totemEnd=w.time+14;
+    }else{
+      const sources=w.units.filter(v=>w.mapRangeBase(v)&&v.team!==u.team&&!v.ward&&!v.healingWard&&!v.omni&&!(v.cycloneEnd>w.time)&&w.distance(u,v)<=600);
+      const upgraded=u.bag.includes('aghanim');
+      const echoDamage=p=>(25+15*r)*(upgraded&&w.combatHero(p)?2:1);
+      // F63 tests level 2 twice in the pinned map. At level 3 its BLI
+      // global retains the most recent level 1/2 base hit in this match.
+      if(r<3)w.echoBaseDamage=r===1?160:210;
+      // A0DM is cast from each source position. Lock recipients before the
+      // initial slam kills anything, then let each travelling echo land.
+      for(const p of sources){
+        const amount=echoDamage(p);
+        for(const v of targets){
+          if(p===v||w.distance(p,v)>575)continue;
+          w.bolts.push({id:++w.serial,from:u,to:v,x:p.x,y:p.y,amount,speed:550,spell:'echo',
+            born:w.time,heading:Math.atan2(v.y-p.y,v.x-p.x)});
+        }
+      }
+      for(const v of sources){
+        const selfEcho=mobileSpellTarget(w,u,v)?echoDamage(v):0;
+        w.hurt(u,v,w.echoBaseDamage+selfEcho,true);
+      }
+      w.spellSound('quake',u);spellRing(w,u,u,'echo',600);
+    }
+    const shock=u.levels[2];
+    if(shock){
+      for(const v of targets)if(v.hp>0&&w.distance(u,v)<=300){w.hurt(u,v,25+25*shock,true);stunUnit(w,v,.3+.3*shock);}
+      spellRing(w,u,u,'aftershock',300);
+    }
+  }
+};
+const terrorArea={slot:1,first:0,step:200,interval:.1,length:1800,radius:325};
+const vengeKit={
+  sweep:terrorArea,
+  names:['复仇之魂','魔法箭','恐怖波动','命令光环','移形换位'],passive:[2],lineSpell:1,
+  descriptions:['追踪一个敌人，造成 100 / 175 / 250 / 325 点魔法伤害，眩晕 1.45 / 1.55 / 1.65 / 1.75 秒。',
+    '恐怖波动沿施法方向前进，短暂打开沿途视野，造成 30 / 50 / 70 / 90 点伤害，并降低 3 / 4 / 5 / 6 点护甲，持续 15 秒。',
+    '900 范围内的友军获得 12% / 20% / 28% / 36% 基础攻击力。被敌方英雄击杀时，击杀者携带反向光环，直至复仇之魂复活或击杀者死亡。',
+    '与可见的敌方或友方英雄交换位置，升级延长射程。可选中队友后轻点换位救人。换位会清除两端周围的树木。A 杖使冷却降至 10 秒，并可与普通单位换位。'],
+  begin:startHeroSpell,advanceCast:advanceHeroSpell,
+  unitSpell(n){return n===0||n===3;},usesUnitTarget(n){return this.unitSpell(n);},
+  rangeFor(n,r,u){
+    return n===0?500:n===1?1700:450+250*r;
+  },
+  ...rankedCastResources(['A02A', 'A17O', null, 'A0IN'],
+    (n,r)=>n===0?100+10*r:n===1?40:50+50*r,(n,r)=>n===0?14-r:n===1?20:45,10),
+  eligible(w,u,v,n){
+    if(n===0)return mobileSpellTarget(w,u,v);
+    return u!==v&&v.hp>0&&!v.omni&&!(v.cycloneEnd>w.time)&&!v.structure&&!v.ward&&!v.healingWard&&!v.ancientCreep&&!v.roshan&&(w.combatHero(v)||u.bag.includes('aghanim'));
+  },
+  selectTarget(w,u,range,id,angle,visible,n){
+    const valid=v=>visible(v)&&this.eligible(w,u,v,n);
+    if(n!==3||id&&!Number.isFinite(angle))return selectAimedUnit(w,u,range,id,angle,valid);
+    // Quick cast prefers an enemy; an aimed swap can select an ally along the drag direction.
+    return selectAimedUnit(w,u,range,0,angle,v=>valid(v)&&(Number.isFinite(angle)||v.team!==u.team));
+  },
+  release(w,u,c){
+    if(c.n===0){
+      w.spellSound('FrostBoltLaunch',u);
+      launchHomingSpell(w,u,c.target,c.rank,'magicMissile');return;
+    }
+    if(c.n===1){w.spellSound('sweep',u);w.releasedSpells.push({id:++w.serial,caster:u,kind:'terror',rank:c.rank,x:u.x,y:u.y,angle:c.angle,hits:new Set(),next:w.time+terrorArea.interval,steps:0});return;}
+    const v=c.target;
+    // OS4 clears two 600-by-600 rectangles before ON4 places either unit.
+    for(const tree of w.trees){
+      if(!tree.cut&&((Math.abs(tree.x-u.x)<=300&&Math.abs(tree.y-u.y)<=300)||
+        (Math.abs(tree.x-v.x)<=300&&Math.abs(tree.y-v.y)<=300)))w.changeTree(tree,true);
+    }
+    const a=w.openGround(u.x,u.y),b=w.openGround(v.x,v.y);
+    w.effects.push({id:++w.serial,kind:'swapLink',team:u.team,x:b.x,y:b.y,origin:a,end:w.time+.3});
+    if(v.team!==u.team){v.runtime?.stop();v.wind=0;v.victim=null;}
+    relocateUnit(u,b);relocateUnit(v,a);w.applyLandingPathing(v);w.sightCache.clear();w.fogAt=0;
+    for(const unit of [u,v]){
+      const mask=(w.visibleTo(0,unit)?1:0)|(w.visibleTo(1,unit)?2:0);
+      w.spellSound('DeathPactTarget',u,unit,1,mask);
+      w.effects.push({id:++w.serial,kind:'swap',mask,follow:unit,end:w.time+.933});
+    }
+  },
+  advanceReleased(w,s){
+    if(w.time+1e-8<s.next)return;
+    if(s.steps){s.x+=terrorArea.step*Math.cos(s.angle);s.y+=terrorArea.step*Math.sin(s.angle);}
+    w.reveals.push({kind:'reveal',team:s.caster.team,x:s.x,y:s.y,radius:350,flying:true,end:w.time+3});w.sightCache.clear();w.fogAt=0;
+    w.effects.push({id:++w.serial,kind:'terrorPulse',team:s.caster.team,x:s.x,y:s.y,end:w.time+.867,radius:300});
+    for(const v of w.units){
+      const distance=w.distance(v,s);
+      if(distance<=terrorArea.radius&&!s.hits.has(v.id)&&mapWaveTarget(w,s.caster,v)){
+        s.hits.add(v.id);w.hitWithWave(s,v,10+20*s.rank,conditionalDamageMode(w,v));
+      }
+      // A0AP applies the native Howl debuff separately from the JASS damage group.
+      if(distance<=300&&mobileSpellTarget(w,s.caster,v)){
+        if(!(v.terrorEnd>w.time))v.terrorStart=w.time;
+        v.terrorEnd=w.time+15;v.terrorArmor=2+s.rank;
+      }
+    }
+    s.next+=terrorArea.interval;s.done=++s.steps*terrorArea.step>terrorArea.length;
+    if(s.done)s.fadeEnd=w.time+.20;
+  },
+  impact(w,b){
+    if(!mobileSpellTarget(w,b.from,b.to))return;
+    missileImpact(w,b);w.spellSound('FrostBoltHit',b.from,b.to,1,(w.seesPoint(0,b.to)?1:0)|(w.seesPoint(1,b.to)?2:0));
+    w.hurt(b.from,b.to,25+75*b.rank,true);stunUnit(w,b.to,1.35+.1*b.rank);
+  }
+};
+const kingKit={
+  names:['骷髅王','冥火暴击','吸血光环','致命一击','重生'],passive:[1,2,3],targetSlot:0,
+  descriptions:['投出冥火，命中造成 50 / 100 / 150 / 200 点魔法伤害并眩晕 2 秒。随后减速 20%，每秒灼烧 15 / 30 / 40 / 50 点，共两次。',
+    '900 范围内的友军普攻敌方非建筑单位时，按实际造成的伤害回复生命，吸血比例为 15% / 20% / 25% / 30%。',
+    '普攻有 15% 概率造成 1.5 / 2 / 2.5 / 3 倍伤害。',
+    '死亡时若有 160 点法力且技能就绪，3 秒后在原地满血满蓝重生，同时使周围敌人减速 5 秒。冷却 260 / 160 / 60 秒。'],
+  begin:startHeroSpell,advanceCast:advanceHeroSpell,unitSpell(n){return n===0;},eligible:mobileSpellTarget,
+  rangeFor(){return 525;},
+  ...rankedCastResources(['AHtb', null, null, 'A01Y'],
+    (n,r)=>n===3?160:140,(n,r)=>n===3?360-100*r:8),
+  selectTarget(w,u,range,id,angle,visible){return selectAimedUnit(w,u,range,id,angle,v=>visible(v)&&mobileSpellTarget(w,u,v));},
+  release(w,u,c){launchHomingSpell(w,u,c.target,c.rank,'hellfire');},
+  impact(w,b){
+    const v=b.to;if(!mobileSpellTarget(w,b.from,v))return;
+    const rule=w.rules?.periodicDamage?.hellfire,rank=rule?.ranks[b.rank-1];
+    missileImpact(w,b);w.spellSound('fire',b.from,v);w.hurt(b.from,v,rank?.initial??50*b.rank,true);
+    stunUnit(w,v,rank?.stun??2);
+    if(v.hp<=0)return;
+    if(!rule){
+      v.hellfire={caster:b.from,damage:[15,30,40,50][b.rank-1],next:w.time+3,ticks:2,slowAt:w.time+2,end:w.time+4};
+      return;
+    }
+    v.hellfire={slowAt:w.time+rank.stun,end:w.time+rule.last*rule.interval};
+    (v.hellfireTimers??=[]).push({caster:b.from,damage:rank.damage,
+      next:w.time+rule.first*rule.interval,left:rule.last-rule.first+1});
+  },
+  attack(w,u,v,damage,hit){
+    const rank=u.levels[2],crit=w.rules?.attackPassives?.NC00?.AOcr?.[rank-1];
+    if(!rank||!criticalAttackTarget(u,v)||Math.random()>=(crit?.chance??.15))return damage;
+    if(hit)hit.critical=true;
+    return damage*(crit?.multiplier??(1+.5*rank));
+  },
+  reviveMana:160,
+  revive(w,u){
+    const r=u.levels[3];
+    if(!r||u.illusion)return false;
+    const cost=u.runtime.spellCost(this.costFor(3,r,u,w.rules));
+    const rule=w.rules?.reincarnation,radius=rule?.radius??900;
+    const cooldown=this.cooldown(3,r,u,w.rules);
+    // K94 is a death trigger with its own timer, not the AOre mana payment.
+    if((u.rebirthPulseReady??u.ready[3])<=w.time&&u.mana>=(rule?.pulseMana??cost)){
+      u.rebirthPulseReady=w.time+(rule?.pulseCooldown?.[r-1]??cooldown);
+      for(const v of w.units)if(mobileSpellTarget(w,u,v)&&w.distance(u,v)<=radius)v.rebirthSlowEnd=w.time+(rule?.duration??5);
+      spellRing(w,u,u,'concussiveImpact',radius);
+    }
+    if(u.ready[3]>w.time||u.mana<cost)return false;
+    u.mana-=cost;u.ready[3]=w.time+cooldown;
+    u.rebornUntil=u.reviveAt=w.time+(rule?.delays?.[r-1]??3);u.reviveHere={x:u.x,y:u.y};
+    w.spellSound('requiem',u);spellRing(w,u,u,'rebirth',radius);return true;
+  }
+};
+// Hero skill order follows Researchbuttonpos in the pinned map. Cast ranges,
+// costs and cooldowns below are the corresponding AbilityData level records.
+function rankValue(value,rank){return Array.isArray(value)?value[rank-1]:value;}
+function expandedCastRange(n,rank,u,rules){
+  const spell=this.spells[n];
+  const base=rules?.heroBlink?.distance[spell.id]?.[rank-1]??rules?.castResources?.[spell.id]?.castRange?.[rank-1]??rankValue(spell.range,rank);
+  const range=n===3&&u?.bag?.includes('aghanim')&&spell.scepterRange?(rules?.castResources?.[spell.id]?.scepter?.castRange?.[rank-1]??spell.scepterRange):base;
+  return range;
+}
+function expandedKit(names,spells,implementation){
+  return {
+    names,spells,passive:spells.flatMap((s,i)=>s.mode==='passive'?[i]:[]),
+    descriptions:spells.map(s=>s.description),
+    unitSpell(n){return ['enemy','ally','creep','either'].includes(spells[n].mode);},
+    usesUnitTarget(n){return this.unitSpell(n);},
+    rangeFor: expandedCastRange,
+    costFor(n,r,u,rules){
+      const spell=spells[n];
+      if(u?.bag?.includes('aghanim')&&spell.scepterCost!=null)return rules?.castResources?.[spell.id]?.scepter?.mana?.[r-1]??rankValue(spell.scepterCost,r);
+      return rules?.castResources?.[spell.id]?.mana?.[r-1]??rankValue(spell.mana,r);
+    },
+    cooldown(n,r,u,rules){
+      const spell=spells[n];
+      if(u.bag.includes('aghanim')&&spell.scepterCool!=null)return rules?.castResources?.[spell.id]?.scepter?.cooldown?.[r-1]??rankValue(spell.scepterCool,r);
+      return rules?.castResources?.[spell.id]?.cooldown?.[r-1]??rankValue(spell.cool,r);
+    },
+    eligible(w,u,v,n){
+      const mode=spells[n].mode;
+      if(!v||v.hp<=0||(v.omni&&!spells[n].pierceImmune)||v.cycloneEnd>w.time||v.ward||v.healingWard)return false;
+      // AbilityData.slk: Duel requires an enemy hero. Bloodrage permits
+      // organic non-ancients, including its own caster (FQ4 / FU4).
+      if(spells[n].id==='A07Q')return u!==v&&w.combatHero(v);
+      if(spells[n].id==='A0QG')return !v.structure&&!v.ancientCreep&&!v.roshan&&!w.spellImmune(v);
+      if(spells[n].id==='A0BZ')return v!==u&&!v.structure&&!v.ancientCreep&&!v.roshan&&!v.flying&&!(v.master===u||v.summoner===u);
+      if(spells[n].id==='A2CI'&&!w.combatHero(v))return false;
+      if(spells[n].id==='A311'){
+        if(v.ancientCreep||v.roshan||!w.organicAttackTarget(v))return false;
+        if(v.team===u.team)return true;
+      }
+      if(spells[n].id==='A2KQ'&&!w.organicAttackTarget(v))return false;
+      if(spells[n].id==='A034'&&v.roshan)return v.team!==u.team;
+      if(mode==='creep')return v.team===u.team&&v.route&&!v.siege;
+      if(spells[n].id==='A08V'&&v.team!==u.team)return !v.structure&&!v.ancientCreep&&!v.roshan;
+      if(mode==='ally')return v.team===u.team&&(!v.structure||u.type==='Ulic'||spells[n].id==='A2ML');
+      if(mode==='either'&&v.team===u.team)return v!==u&&!v.structure;
+      if(spells[n].id==='A12P')return v.team!==u.team;
+      // Spells marked pierceImmune (6.83d Culling Blade) may target magic-
+      // immune and Guardian-Angel units; the release decides kill vs damage.
+      if(spells[n].pierceImmune)return v.team!==u.team&&!v.structure&&!v.ancientCreep&&!v.roshan&&!v.siege;
+      return mobileSpellTarget(w,u,v);
+    },
+    selectTarget(w,u,range,id,angle,visible,n){
+      const valid=v=>this.eligible(w,u,v,n)&&visible(v);
+      if(spells[n].id==='A311'&&!u.cpu&&!id&&!Number.isFinite(angle)&&valid(u))return u;
+      if(u.cpu&&!id&&spells[n].mode==='ally'){
+        const allies=w.units.filter(v=>v.team===u.team&&valid(v)&&w.distance(u,v)<=range);
+        return allies.sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
+      }
+      const selected=selectAimedUnit(w,u,range,id,angle,valid);
+      if(selected||id&&!u.cpu)return selected;
+      return selectAimedUnit(w,u,range,0,angle,valid)||(!Number.isFinite(angle)&&valid(u)?u:null);
+    },
+    begin(w,u,n,s,cost){
+      if(u.abilityCast)return;
+      startHeroSpell(w,u,n,s,cost);
+      if(u.abilityCast?.n===n){
+        if(s.point&&!u.abilityCast.point)u.abilityCast.point={x:s.point.x,y:s.point.y};
+        if(spells[n].mode==='point')u.abilityCast.turn=true;
+      }
+    },
+    advanceCast:advanceHeroSpell,...implementation
+  };
+}
+function nearbyEnemies(w,u,point,radius){return w.units.filter(v=>mobileSpellTarget(w,u,v)&&w.distance(v,point)<=radius);}
+// A death point keeps the previous unit's identity without following its respawn.
+function bounceCandidates(w,u,origin,spell){
+  const rules=w.rules?.bounceRules,rule=rules?.[spell];
+  const eligible=v=>v!==origin&&(origin.retiredId==null||v.id!==origin.retiredId);
+  if(!rule)return nearbyEnemies(w,u,origin,600).filter(v=>eligible(v)&&w.visibleTo(u.team,v));
+  // W05/SH4 select a destination independently of the native spell's hit checks.
+  return w.units.filter(v=>{
+    if(!eligible(v)||v.team===u.team||v.hp<=0||v.structure||w.distance(v,origin)>rule.radius)return false;
+    const type=w.rules.detection?.[v.type]?.unit??v.type;
+    if(w.hasUnitMarker(type===v.type?v:{type,unitMarkers:v.unitMarkers},'A04R'))return false;
+    if(!rule.markedOnly)return w.visibleTo(u.team,v);
+    return !w.hasInvisibilityMarker(v)||w.visibleTo(u.team,v);
+  });
+}
+// A07F and the A091 impact both use Bfro. Scripted slows keep their own values.
+function applyNativeFrost(w,v,key,seconds){
+  const rule=w.rules?.globalCombat;
+  slowHero(w,v,key,seconds,rule?.FrostMoveSpeedDecrease??.3,rule?.FrostAttackSpeedDecrease??.2);
+}
+function slowHero(w,v,key,seconds,move,attack=0){
+  if(v.hp<=0)return;
+  const slows=v.skillSlows||={},previous=slows[key];
+  slows[key]={start:previous?.end>w.time?previous.start:w.time,end:w.time+seconds,move,attack};
+}
+function blinkHero(w,u,p){
+  const mask=()=>(1<<u.team)|(w.seesPoint(1-u.team,u)?1<<(1-u.team):0);
+  const queen=u.type==='UC01';
+  const start={x:u.x,y:u.y,team:u.team,angle:u.angle,mask:mask()};
+  w.effects.push({...start,id:++w.serial,kind:queen?'swarmBlink':'blinkImage',end:w.time+(queen?.9:1.2)});
+  relocateUnit(u,p);w.sightCache.clear();
+  if(queen)w.effects.push({id:++w.serial,kind:'swarmBlink',x:u.x,y:u.y,mask:mask(),end:w.time+.9});
+  else u.blinkFadeStart=w.time;
+  disjointBolts(w,u);
+  w.sightCache.clear();w.fogAt=0;
+}
+// UYI records visibility at creation. Later fog changes must not expose hidden hits.
+function passiveText(w,target,kind,value,duration=3){
+  if(!w.effects)return;
+  const mask=(w.visibleTo(0,target)?1:0)|(w.visibleTo(1,target)?2:0);
+  if(mask)w.effects.push({id:++w.serial,kind,mask,x:target.x,y:target.y,tagAmount:value,end:w.time+duration});
+}
+function criticalDagger(w,u,damage,hit){
+  const rank=u.levels[3],crit=w.rules?.attackPassives?.Ewar?.A03Q?.[rank-1];
+  if(!rank||Math.random()>=(crit?.chance??.15))return damage;
+  if(hit)hit.critical=true;
+  return damage*(crit?.multiplier??(1.2+1.1*rank));
+}
+function launchHeroMissile(w,u,target,rank,spell,origin=u){
+  launchHomingSpell(w,u,target,rank,spell);
+  const b=w.bolts[w.bolts.length-1];
+  b.x=origin.x;b.y=origin.y;return b;
+}
+// Buff attachment points from the map's AbilityFunc records.
+const addedBuffs={
+  overpowerEnd:['overhead','Abilities/Spells/Orc/TrollBerserk/HeadhunterWEAPONSLeft.mdx'],
+  frostArmorEnd:['chest','Abilities/Spells/Undead/FrostArmor/FrostArmorTarget.mdx'],
+  repelEnd:['origin','Abilities/Spells/Human/DivineShield/DivineShieldTarget.mdx'],
+  guardianEnd:['origin','Abilities/Spells/Human/Resurrect/ResurrectCaster.mdx'],
+  sealEnd:['overhead','war3mapImported/ArcaneSealTarget.mdx'],
+  amplifyEnd:['overhead','Abilities/Spells/Other/BreathOfFire/BreathOfFireDamage.mdx'],
+  enrageEnd:['hand left','Abilities/Spells/Orc/Bloodlust/BloodlustTarget.mdx','hand right'],
+  sprintEnd:['hand left','Abilities/Spells/Undead/AbsorbMana/AbsorbManaBirthMissile.mdx','hand right'],
+  stampedeEnd:['foot left','war3mapImported/SandBreathDamageSmall.mdx','foot right'],
+  swipesEnd:['overhead','Abilities/Spells/NightElf/BattleRoar/RoarTarget.mdx']
+};
+const addedBuffKeys=Object.keys(addedBuffs);
+// Birth and Death lengths in seconds from the status models' SEQS tracks.
+const markPhases={gust:[.334,.333],stasisSlow:[.434,3.333],daggerSlow:[.134,.167],terrorEnd:[.666,.1],snipeMark:[0,.366],sealEnd:[1.333,.1],concussed:[.434,3.333],shadowStrike:[.334,.334],amplifyEnd:[.1,.1]};
+const shadowStrikeDuration=15.1;
+const legacyMaledict={radius:205,interval:1,ticks:12,pulses:[4,8,12],damagePerRank:5,burstBase:.08,burstPerRank:.08};
+const witchDoctorAbilities={
+  release(w,u,c){
+    if(c.n===0){this.throwCask(w,u,u,c.target,c.rank,0);return;}
+    if(c.n===3){
+      const ward={id:++w.serial,kind:'deathWard',caster:u,x:c.point.x,y:c.point.y,angle:u.angle,
+        level:c.rank+Number(u.bag.includes('aghanim')),end:w.time+(u.bag.includes('aghanim')?30:8),next:w.time+.22};
+      u.abilityCast={n:3,channel:true,ward,end:ward.end};
+      w.releasedSpells.push(ward);return;
+    }
+    if(c.n===1){
+      u.restorationNext=u.restorationNext==null?w.time+.33:null;
+      return;
+    }
+    if(c.n!==2)return;
+    const rule=w.rules?.maledict??legacyMaledict;
+    w.effects.push({id:++w.serial,kind:'terrorPulse',x:c.point.x,y:c.point.y,r:rule.radius,end:w.time+.55});
+    for(const v of w.units){
+      if(v.team===u.team||!w.combatHero(v)||!w.mapRangeTarget(v)||w.distance(c.point,v)>rule.radius)continue;
+      // WE5 immediately destroys one instance and retains the other until tick four.
+      this.effect(w,v,w.time,true);
+      this.effect(w,v,w.time,false);
+      (v.maledictions??=[]).push({caster:u,initialHp:v.hp,start:w.time,next:w.time+rule.interval,
+        left:rule.ticks,end:w.time+rule.interval*rule.ticks});
+    }
+  },
+  effect(w,v,start,burst){
+    w.effects.push({id:++w.serial,kind:burst?'maledictBurst':'maledictStand',follow:v,mask:3,end:start+(burst?5:4)});
+  },
+  throwCask(w,u,origin,target,rank,bounce){
+    const shot=launchHeroMissile(w,u,target,rank,bounce?'caskBounce':'cask',origin);
+    // VU5 schedules damage independently of the native stun missile's arrival.
+    // tv pins the target's lifeVersion so a death+revive between release
+    // and impact invalidates the binding (FIX-019).
+    w.releasedSpells.push({kind:'caskDamage',caster:u,target,rank,next:w.time+.4,tv:target.lifeVersion||0});
+    if(bounce<2*rank)w.releasedSpells.push({kind:'caskBounce',caster:u,target,rank,bounce,
+      next:w.time+(w.distance(origin,target)/shot.speed)**2+(bounce?.4:0)});
+  },
+  impact(w,b){
+    const {from:u,to:v}=b;
+    if(b.spell==='cask'||b.spell==='caskBounce'){
+      // VU5:75324-75330 spawns a hidden thunderbolt dummy on every victim
+      // (YW0A on the first hit, LN0A on each bounce). Ring on the same guard
+      // as the native-stun application so immune/expired targets stay silent.
+      if(mobileSpellTarget(w,u,v)){spellRing(w,u,v,'stormBoltHit',0);stunUnit(w,v,w.combatHero(v)?1:5);}
+      return;
+    }
+    if(v.hp>0&&!v.omni&&!(v.cycloneEnd>w.time))w.hurt(u,v,30+30*b.rank,false,0,true);
+    if(b.remaining>1){
+      const next=this.wardTarget(w,u,v,650,b.hit);
+      if(next)this.fireWard(w,u,v,next,b.rank,b.remaining-1,b.hit);
+    }
+  },
+  wardTarget(w,u,origin,range,hit){
+    let nearest=null,best=range;
+    for(const v of w.units){
+      if(v.team===u.team||v.hp<=0||!w.combatHero(v)||v.omni||v.cycloneEnd>w.time||hit?.has(v.id)||!w.visibleTo(u.team,v))continue;
+      const distance=w.distance(origin,v);
+      if(distance<=best){nearest=v;best=distance;}
+    }
+    return nearest;
+  },
+  fireWard(w,u,origin,target,level,remaining,hit=new Set()){
+    const b=launchHeroMissile(w,u,target,level,'deathWardShot',origin);
+    hit.add(target.id);b.hit=hit;b.remaining=remaining;
+  },
+  advanceReleased(w,s){
+    const u=s.caster;
+    if(s.kind==='deathWard'){
+      if(u.hp<=0||u.abilityCast?.ward!==s||w.time>=s.end){s.done=true;return;}
+      if(w.time<s.next)return;
+      const target=this.wardTarget(w,u,s,700);
+      if(target){s.angle=Math.atan2(target.y-s.y,target.x-s.x);this.fireWard(w,u,s,target,s.level,[1,1,2,5][s.level-1]);}
+      s.next=w.time+(target?.22:.1);return;
+    }
+    if(w.time+1e-8<s.next)return;
+    s.done=true;
+    if(s.kind==='caskDamage'){
+      if(mobileSpellTarget(w,u,s.target)&&(s.target.lifeVersion??0)===(s.tv??s.target.lifeVersion??0))w.hurt(u,s.target,w.combatHero(s.target)?50:50+25*s.rank,true);
+    }else{
+      const targets=bounceCandidates(w,u,s.target,'cask');
+      if(targets.length)this.throwCask(w,u,s.target,targets[Math.floor(Math.random()*targets.length)],s.rank,s.bounce+1);
+    }
+  },
+  advanceCast(w,u,dt){
+    const c=u.abilityCast;
+    if(!c.channel)return advanceHeroSpell(w,u,dt);
+    if(w.time>=c.end){u.runtime.stop();return false;}
+    return true;
+  },
+  tickRestoration(w,u){
+    const rank=u.levels[1],drain=4+4*rank;
+    if(u.hp<=0||!rank){u.restorationNext=null;return;}
+    // W65/W75 heal first, drain second and stop below one second of upkeep.
+    while(u.restorationNext!=null&&u.restorationNext<=w.time+1e-8){
+      for(const v of w.units){
+        if(v.team!==u.team||v.hp<=0||v.hp>=v.maxHp||v.structure||v.ward||v.healingWard||
+          v.ancientCreep||v.roshan||w.distance(u,v)>525)continue;
+        restoreHealth(v,(8+8*rank)/3);
+      }
+      u.mana=Math.max(0,u.mana-drain/3);
+      u.restorationNext=u.mana<drain&&!(u.abilityCast?.channel&&u.abilityCast.n===3)?null:u.restorationNext+.33;
+    }
+  },
+  tickCurse(w,v){
+    const timers=v.maledictions,rule=w.rules?.maledict??legacyMaledict;
+    if(!timers)return;
+    // Also accept timers restored from the previous tick-based representation.
+    for(const t of timers)if(t.left==null){
+      t.left=rule.ticks-t.tick+1;t.next=t.start+t.tick*rule.interval;
+    }
+    while(v.hp>0&&v.maledictions===timers){
+      const curse=earliestDamageTimer(timers);
+      if(!curse){v.maledictions=null;return;}
+      if(curse.next>w.time+1e-8)break;
+      const rank=curse.caster.levels[2],tick=rule.ticks-curse.left+1;
+      const pulse=rule.pulses.includes(tick);
+      if(pulse){
+        this.effect(w,v,curse.next,true);
+        if(curse.left>1)this.effect(w,v,curse.next,false);
+      }
+      const burst=pulse?Math.max(0,curse.initialHp-v.hp)*(rule.burstBase+rule.burstPerRank*rank):0;
+      curse.left--;curse.next+=rule.interval;
+      w.hurt(curse.caster,v,rule.damagePerRank*rank+burst,true);
+    }
+    if(v.maledictions===timers)while(timers.length&&!timers[0].left)timers.shift();
+  }
+};
+// DO1 and CB1 both enumerate living enemy heroes, including eligible illusions.
+function enemyHeroInRange(w,u,radius){
+  return w.units.some(v=>v.team!==u.team&&w.combatHero(v)&&w.mapRangeTarget(v)&&w.distance(u,v)<=radius);
+}
+const drowAbilities={
+    learned(w,u,n){
+      if(n===3)u.marksmanshipCheck??=w.time+.1;
+    },
+    clock(w,u){
+      const rank=u.levels[3];
+      if(!rank&&!u.marksmanshipAgi||u.marksmanshipCheck>w.time+1e-8)return;
+      u.marksmanshipCheck=w.time+.1;
+      const suppressed=enemyHeroInRange(w,u,425);
+      const bonus=rank&&u.hp>0&&!suppressed?20+20*rank:0;
+      if((u.marksmanshipAgi||0)!==bonus){
+        u.marksmanshipAgi=bonus;u.runtime.refreshStats();
+      }
+    },
+    statBonus(u){return {agi:u.marksmanshipAgi||0};},
+    precisionDamage(w,source,target){
+      const rank=source.levels[2];
+      if(!rank||source.hp<=0||target.hp<=0||target.team!==source.team||target.structure||
+        target.ward||target.healingWard||!(target.dragonRank||w.types[target.type].projectile))return 0;
+      if(!w.combatHero(target)&&!(source.precisionEnd>w.time))return 0;
+      // D46 selects a two-damage aura level using total agility, rounded to the nearest level.
+      const level=Math.round(source.runtime.attributes.agi*(12+6*rank)/200);
+      return 2*Math.min(46,Math.max(1,level));
+    },
+    release(w,u,c){
+      if(c.n===2){u.precisionEnd=w.time+30;return;}
+      if(c.n!==1)return;
+      w.releasedSpells.push({id:++w.serial,kind:'gust',caster:u,rank:c.rank,angle:c.angle,
+        ox:u.x,oy:u.y,x:u.x,y:u.y,distance:0,next:w.time+(w.rules.gustRules?.interval??.02),hits:new Set()});
+    },
+    advanceReleased(w,s){
+      const rule=w.rules.gustRules,reach=rule?.reach??900,interval=rule?.interval??.02;
+      while(!s.done&&s.next<=w.time+1e-8){
+        s.distance=reach-s.distance<(rule?.snap??100)?reach:s.distance+(rule?.stride??40);
+        s.x=s.ox+s.distance*Math.cos(s.angle);s.y=s.oy+s.distance*Math.sin(s.angle);
+        for(const v of w.units){
+          if(s.hits.has(v.id)||!mobileSpellTarget(w,s.caster,v)||w.distance(s,v)>(rule?.radius??275))continue;
+          s.hits.add(v.id);
+          const angle=Math.atan2(v.y-s.y,v.x-s.x);
+          const distance=Math.max(rule?.minimum??1,(rule?.knockback??350)*(1-Math.hypot(v.x-s.ox,v.y-s.oy)/reach));
+          const rank=rule?(s.caster.levels?.[1]||s.rank):s.rank,level=rule?.ranks[rank-1];
+          const steps=level?.steps??(25+5*rank);
+          (v.forceMove??=[]).push({x:v.x,y:v.y,dx:distance*Math.cos(angle)/steps,dy:distance*Math.sin(angle)/steps,
+            at:s.next+interval,n:0,steps,gust:true,source:s.caster});
+          if(!(v.gustEnd>s.next))v.gustStart=s.next;
+          const duration=level?(w.combatHero(v)?level.heroDuration:level.duration):2+s.rank;
+          if(!(v.gustEnd>s.next+duration))v.silenceIcon=null;
+          v.gustEnd=Math.max(v.gustEnd||0,s.next+duration);
+          interruptSilencedCast(v);
+        }
+        s.next+=interval;s.done=s.distance===reach;
+      }
+    }
+};
+const addedAbilities={
+  Edem:{
+    release(w,u,c){
+      if(c.n===1){blinkHero(w,u,c.point);return;}
+      const v=c.target,damage=(.35+.25*c.rank)*Math.max(0,(v.maxMana||0)-(v.mana||0));
+      w.spellSound('NightElfBuildingDeathSmall1',u,v);stunUnit(w,v,.1*c.rank);spellRing(w,u,v,'manaVoid',500);
+      w.effects.push({id:++w.serial,kind:'manaVoidHit',follow:v,end:w.time+1.5,
+        mask:(w.visibleTo(0,v)?1:0)|(w.visibleTo(1,v)?2:0)});
+      for(const enemy of nearbyEnemies(w,u,v,525))w.hurt(u,enemy,damage,true);
+    },
+    attack(w,u,v,damage){
+      return applyManaBreak(w,u,v,damage,u.levels[0]);
+    }
+  },
+  Huth:{
+    release(w,u,c){
+      if(c.n===1){u.overpowerEnd=w.time+15;u.overpowerHits=2+c.rank;return;}
+      if(c.n===3){u.enrageEnd=w.time+15;return;}
+      spellRing(w,u,u,'warStomp',385);
+      for(const v of nearbyEnemies(w,u,u,385)){w.hurt(u,v,40+50*c.rank,true);slowHero(w,v,'earthshock',4,.15+.1*c.rank);}
+    },
+    attack(w,u,v,d){
+      if(!u.levels[2]||v.team===u.team||v.structure||v.ward)return d;
+      v.swipes=(v.swipesEnd>w.time?v.swipes:0)+1;v.swipesEnd=w.time+15;
+      return d+Math.min(500,(10+5*u.levels[2])*v.swipes);
+    }
+  },
+  H000:{
+    release(w,u,c){
+      if(c.n===3){
+        w.spellSound('StampedeCaster1',u);
+        const rule=w.rules.centaur.stampede,end=w.time+rule.duration;
+        // CN1/T2I: player-controlled units, not the team's lane waves.
+        const allies=[];
+        for(const v of w.units){
+          if(!hasPlayerOwner(v)||v.team!==u.team||v.hp<=0||v.structure||w.hasUnitMarker(v,'A04R'))continue;
+          v.stampedeEnd=end;
+          if(u.bag.includes('aghanim'))v.stampedeAghsEnd=end;
+          allies.push({unit:v,life:v.lifeVersion??0});
+        }
+        w.releasedSpells.push({caster:u,rank:c.rank,allies,next:w.time+rule.interval,end});return;
+      }
+      if(c.n===1){
+        const edge=w.rules?.centaur?.edge;
+        const damage=edge?.damage[c.rank-1]??100+75*c.rank;
+        spellRing(w,u,c.target,'doubleEdge',190);
+        for(const v of nearbyEnemies(w,u,c.target,edge?.radius??215))w.hurt(u,v,damage,true);
+        if(edge){
+          // A73 reads current life after all enemy damage, including reflection.
+          const raw=u.hp<=damage*edge.threshold?u.hp/edge.threshold-edge.offset:damage;
+          if(raw>0)w.hurt(u,u,raw,true,0,false,'doubleEdge');
+        }else if(!w.spellImmune(u))spendHealthNonlethal(u,.75*damage*(1-u.runtime.gear.resist/100));
+        return;
+      }
+      spellRing(w,u,u,'warStomp',315);
+      for(const v of nearbyEnemies(w,u,u,315)){w.hurt(u,v,50+50*c.rank,true);stunUnit(w,v,1.75+.25*c.rank);}
+    },
+    advanceReleased(w,s){
+      const rule=w.rules.centaur.stampede;
+      // AC3's final callback only restores pathing. Death retires that runner.
+      if(w.time+1e-8>=s.end){s.done=true;return;}
+      if(w.time+1e-8<s.next)return;
+      do{s.next+=rule.interval;}while(s.next<=w.time+1e-8);
+      for(const {unit:ally,life} of s.allies){
+        if(ally.hp<=0||(ally.lifeVersion??0)!==life||!(ally.stampedeEnd>w.time))continue;
+        for(const v of w.units){
+          if(ally.hp<=0)break;
+          if(v.team===ally.team||v.stampedeHitUntil>w.time+1e-8||w.distance(ally,v)>rule.radius||
+              !w.mapRangeTarget(v)||v.omni||v.cycloneEnd>w.time||w.spellImmune(v)||rule.immune.includes(v.type))continue;
+          // AA3 stores 4332 on the victim, shared by all runners and recasts.
+          v.stampedeHitUntil=w.time+rule.lockout;
+          w.hurt(ally,v,s.rank*s.caster.runtime.attributes.str,true);
+          if(v.hp>0)slowHero(w,v,'stampede',rule.slowDuration,rule.slow);
+        }
+      }
+    }
+  },
+  Ewar:{
+    learned(w,u,n){
+      if(n===2)u.blurNext??=w.time+.1;
+    },
+    clock(w,u){
+      if(!u.levels[2]||u.hp<=0){u.blurred=false;u.blurSamples=0;u.blurNext=null;return;}
+      u.blurNext??=w.time+.1;
+      if(u.blurNext>w.time+1e-8)return;
+      // II5/UU4: sample every 100 ms and switch on the eighth consecutive sample.
+      u.blurNext+=.1*(1+Math.floor((w.time+1e-8-u.blurNext)/.1));
+      const near=enemyHeroInRange(w,u,1625);
+      if(near!==!!u.blurred){u.blurSamples=0;return;}
+      u.blurSamples=(u.blurSamples||0)+1;
+      if(u.blurSamples>=8){u.blurred=!near;u.blurSamples=0;}
+    },
+    release(w,u,c){
+      if(c.n===0){launchHeroMissile(w,u,c.target,c.rank,'stiflingDagger');return;}
+      spellRing(w,u,u,'phantomStrike',64);relocateUnit(u,w.openGround(c.target.x,c.target.y));w.sightCache.clear();
+      if(c.target.team!==u.team){u.phantomTarget=c.target;u.phantomEnd=w.time+3;u.phantomHits=4;u.aggro=c.target;u.order=true;}
+    },
+    impact(w,b){
+      const {from:u,to:v,rank:r}=b;if(!mobileSpellTarget(w,u,v))return;
+      const hit={},damage=criticalDagger(w,u,(20+40*r)/(w.combatHero(v)?2:1),hit);
+      if(hit.critical)passiveText(w,v,'daggerCrit',Math.trunc(damage));
+      slowHero(w,v,'dagger',r,.5);w.hurt(u,v,damage,'heroMagic');
+    },
+    attack(w,u,v,d,hit){return criticalAttackTarget(u,v)?criticalDagger(w,u,d,hit):d;}
+  },
+  UC91:{
+    release(w,u,c){
+      if(c.n===0){u.sprintEnd=w.time+16;return;}
+      if(c.n===3){const v=c.target;
+        if(u.runtime.blockedByRoshan(v))return;
+        if(v.markSight)v.markSight.end=w.time;
+        const end=w.time+(w.combatHero(v)?25:120);
+        v.markSight={kind:'reveal',team:u.team,x:v.x,y:v.y,radius:w.sightRange(v),end};w.reveals.push(v.markSight);
+        v.amplifyTeam=u.team;v.amplifyStart=w.time;v.amplifyEnd=end;v.amplifyArmor=5+5*c.rank;w.sightCache.clear();w.fogAt=0;return;}
+      w.spellSound('ThunderClapCaster',u);spellRing(w,u,u,'crush',350);
+      for(const v of nearbyEnemies(w,u,u,375)){
+        w.hurt(u,v,50*c.rank,false,0,'heroPhysical');
+        if(w.distance(u,v)<=350){stunUnit(w,v,1.3+.3*c.rank);slowHero(w,v,'crush',2.5+.5*c.rank,.2,.2);}
+      }
+    },
+    onAttackDamage(w,u,v){
+      const r=u.levels[2],rank=w.rules?.attackPassives?.UC91?.A0JJ?.[r-1];
+      if(!r||v.team===u.team||v.structure||v.ward||Math.random()>=(rank?.chance??.05+.05*r))return;
+      stunUnit(w,v,w.combatHero(v)?rank?.heroDuration??1:rank?.duration??2);
+      // CA5 filters the bonus damage independently of the native bash stun.
+      if(!w.hasUnitMarker(v,'A04R'))w.hurt(u,v,rank?.damage??40+20*r,false,0,'heroPhysical');
+    }
+  },
+  UC01:{
+    release(w,u,c){
+      if(c.n===0){launchHeroMissile(w,u,c.target,c.rank,'shadowStrike');return;}
+      if(c.n===1){blinkHero(w,u,c.point);return;}
+      if(c.n===2){w.spellSound('BansheeWarcry1',u);w.spellSound('BansheeDeath',u);spellRing(w,u,u,'scream',500);for(const v of nearbyEnemies(w,u,u,500))launchHeroMissile(w,u,v,c.rank,'painScream').dodgeable=false;return;}
+      w.releasedSpells.push({id:++w.serial,kind:'sonicWave',caster:u,rank:c.rank,damage:u.bag.includes('aghanim')?200+125*c.rank:190+100*c.rank,
+        angle:c.angle,x:u.x,y:u.y,distance:0,hits:new Set()});
+    },
+    impact(w,b){
+      const {from:u,to:v,rank:r}=b;
+      if(b.spell==='painScream'){
+        const art=homingArt.painScream,p=v.hp>0?v:b;
+        w.effects.push({id:++w.serial,kind:'painScreamHit',team:u.team,x:p.x,y:p.y,height:art.height,end:w.time+art.death});
+        if(mobileSpellTarget(w,u,v))w.hurt(u,v,[85,165,225,300][r-1],true);
+        return;
+      }
+      if(!mobileSpellTarget(w,u,v))return;
+      const rank=w.rules?.periodicDamage?.shadowStrike[r-1],interval=rank?.interval??3;
+      w.hurt(u,v,rank?.initial??25+25*r,true);
+      if(v.hp<=0)return;
+      slowHero(w,v,'shadowStrike',rank?.duration??shadowStrikeDuration,rank?.slow??.1+.1*r);
+      v.shadowStrike={from:u,next:w.time+interval,interval,left:Math.floor((rank?.duration??shadowStrikeDuration)/interval),damage:rank?.damage??20+10*r};
+    },
+    advanceReleased(w,s,dt){advanceHeroWave(w,s,dt,1100,900,d=>100+350*d/900,v=>w.hurt(s.caster,v,s.damage,conditionalDamageMode(w,v)),mapWaveTarget);}
+  },
+  Harf:{
+    release(w,u,c){
+      const v=c.target,r=c.rank;
+      if(c.n===0){restoreHealth(v,90*r);spellRing(w,u,v,'purification',260);
+        for(const enemy of w.units)if(enemy.hp>0&&enemy.team!==u.team&&!enemy.structure&&!enemy.ward&&!enemy.omni&&
+          !(enemy.cycloneEnd>w.time)&&w.distance(v,enemy)<=285)w.hurt(u,enemy,90*r,'heroMagic');return;}
+      if(c.n===1){clearUnitMagicDebuffs(v,w.time);v.repelEnd=w.time+(w.rules?.weaponProcs?.repel?.[r-1]??(4+2*r));return;}
+      const upgraded=u.bag.includes('aghanim');spellRing(w,u,u,'guardianAngel',600);
+      for(const ally of w.units)if(ally.hp>0&&ally.team===u.team&&!ally.ward&&(upgraded||!ally.structure&&w.distance(u,ally)<=600))
+        ally.guardianEnd=w.time+5+r+(upgraded?2:0);
+    },
+    clock(w,u){
+      const rank=u.levels[2];
+      if(!rank||u.degenNext>w.time+1e-8||!canEmitNativeAura(w,u))return;
+      // A06A supplies radius and both penalties. Scan and linger remain JS timings.
+      u.degenNext=w.time+.25;
+      const slow=.02+.08*rank;
+      const rule=w.rules.degenAura?.ranks[rank-1]??{radius:350,move:slow,attack:slow};
+      for(const v of nearbyEnemies(w,u,u,rule.radius))w.refreshAuraSlow(u,v,'degen',rank,rule,.5);
+    }
+  },
+  Ulic:{
+    release(w,u,c){
+      const v=c.target,r=c.rank;
+      if(c.n===0){spellRing(w,u,v,'frostNova',200);
+        for(const enemy of nearbyEnemies(w,u,v,200)){w.hurt(u,enemy,50+25*r+(enemy===v?50*r:0),true);applyNativeFrost(w,enemy,'frostNova',4);}return;}
+      if(c.n===1){v.frostArmorEnd=w.time+40;v.frostArmor=1+2*r;return;}
+      if(c.n===2){
+        spellRing(w,u,u,'darkRitual',64);spellRing(w,u,v,'sacrificeTarget',64);
+        const rule=w.rules.darkRitual,range=rule?.experienceRange??1325;
+        u.mana=Math.min(u.maxMana,u.mana+v.hp*((rule?.baseManaFraction??.1)+(rule?.manaPerRank??.15)*r));
+        const pool=w.killExperience(v);
+        for(const team of [0,1]){
+          const near=w.players.filter(p=>p.team===team&&w.rangeXpRecipient(p)&&w.distance(v,p)<=range);
+          const copies=w.units.filter(p=>p.illusion&&p.team===team&&w.rangeXpRecipient(p)&&w.distance(v,p)<=range);
+          for(const p of near)w.award(p,Math.floor(pool/(near.length+copies.length)));
+        }
+        v.hp=0;v.wind=0;v.victim=null;v.dead=.7;
+        return;
+      }
+      const b=launchHeroMissile(w,u,v,r,'chainFrost');b.left=u.bag.includes('aghanim')?Infinity:10;b.upgraded=u.bag.includes('aghanim');stunUnit(w,v,.01);
+    },
+    impact(w,b){
+      const {from:u,to:v,rank:r}=b;
+      if(mobileSpellTarget(w,u,v)){spellRing(w,u,v,'frostNova',100);w.hurt(u,v,190+90*(r+Number(b.upgraded)),true);applyNativeFrost(w,v,'chainFrost',4);}
+      if(!b.left)return;
+      const options=bounceCandidates(w,u,v,'chainFrost');
+      if(options.length)w.releasedSpells.push({caster:u,origin:{x:v.x,y:v.y},target:options[Math.floor(Math.random()*options.length)],rank:r,left:b.left-1,upgraded:b.upgraded,next:w.time+.2});
+    },
+    advanceReleased(w,s){
+      if(w.time<s.next)return;
+      const b=launchHeroMissile(w,s.caster,s.target,s.rank,'chainFrost',s.origin);b.left=s.left;b.upgraded=s.upgraded;s.done=true;
+    }
+  },
+  UC18:{
+    release(w,u,c){
+      const v=c.target,r=c.rank;
+      if(c.n===0){w.releasedSpells.push({id:++w.serial,kind:'impale',caster:u,rank:r,x:u.x,y:u.y,next:w.time+.0625,distance:0,angle:c.angle,hits:new Set()});return;}
+      if(c.n===1){
+        const rule=w.rules.lionHex,level=rule?.ranks[r-1];
+        const duration=(w.combatHero(v)?level?.heroDuration:level?.duration)??(2+.5*r);
+        u.runtime.applyHex(v,duration,rule?.speed??140);return;
+      }
+      if(c.n===2){
+        const rule=w.rules?.manaDrain?.levels[r-1];
+        u.destination=null;u.order=false;u.aggro=null;
+        u.abilityCast={n:2,rank:r,channel:true,target:v,next:w.time+(rule?.interval??.1),end:w.time+(rule?.duration??5)};
+        return;
+      }
+      u.runtime.onEnergyBurst(v);w.releasedSpells.push({kind:'fingerOfDeath',caster:u,target:v,rank:r,upgraded:u.bag.includes('aghanim'),next:w.time+.15});
+    },
+    advanceCast(w,u,dt){
+      const c=u.abilityCast;if(!c.channel)return advanceHeroSpell(w,u,dt);
+      const v=c.target,rule=w.rules?.manaDrain?.levels[c.rank-1];
+      if(!mobileSpellTarget(w,u,v)||!w.visibleTo(u.team,v)||w.distance(u,v)>(rule?.breakRange??1200)||!v.mana){u.runtime.stop();return false;}
+      while(c.next<=Math.min(w.time,c.end)+1e-8){
+        const amount=Math.min(v.mana,rule?.amount??[2,4,6,12][c.rank-1]);
+        v.mana-=amount;u.mana=Math.min(u.maxMana,u.mana+amount);c.next+=rule?.interval??.1;
+      }
+      if(w.time>=c.end){u.runtime.stop();return false;}return true;
+    },
+    advanceReleased(w,s,dt){
+      if(s.kind==='impale'){
+        // DW1 advances 100 units per trigger tick. Bury each spike at its own impact point.
+        while(s.distance<700&&s.next<=w.time+1e-8){
+          s.x+=100*Math.cos(s.angle);s.y+=100*Math.sin(s.angle);s.distance+=100;
+          if(s.distance%200===0)w.effects.push({id:++w.serial,kind:'impaleSpike',x:s.x,y:s.y,end:s.next+1.4});
+          for(const v of nearbyEnemies(w,s.caster,s,150)){
+            if(s.hits.has(v.id))continue;
+            s.hits.add(v.id);spellRing(w,s.caster,v,'impaleHit',64);
+            v.impaleStart=s.next;stunUnit(w,v,.52+.5*s.rank);
+            w.releasedSpells.push({caster:s.caster,target:v,impale:true,rank:s.rank,next:s.next+.52});
+          }
+          s.next+=.0625;
+        }
+        s.done=s.distance>=700;return;
+      }
+      if(w.time<s.next)return;s.done=true;
+      if(s.impale){w.hurt(s.caster,s.target,20+60*s.rank,true);return;}
+      const targets=s.upgraded?nearbyEnemies(w,s.caster,s.target,200):[s.target];
+      for(const v of targets)w.hurt(s.caster,v,s.upgraded?575+150*s.rank:475+125*s.rank,true);
+    }
+  },
+  H0DO:{
+    release(w,u,c){
+      if(c.n===0){
+        const b=launchHeroMissile(w,u,c.target,c.rank,'arcaneBolt');b.dodgeable=false;
+        b.speed=w.rules?.arcaneBolt?.speed??b.speed;
+        b.sight={kind:'reveal',team:u.team,radius:w.rules?.arcaneBolt?.sight??325,flying:true,x:u.x,y:u.y,end:Infinity};w.reveals.push(b.sight);return;
+      }
+      if(c.n===1){const v=w.nearest(u,this.rangeFor(1,c.rank,u,w.rules),v=>w.combatHero(v)&&mobileSpellTarget(w,u,v)&&w.visibleTo(u.team,v));
+        if(v)launchHeroMissile(w,u,v,c.rank,'concussiveShot').dodgeable=false;return;}
+      if(c.n===2){c.target.sealStart=w.time;c.target.sealEnd=w.time+2+c.rank;c.target.sealAmp=.25+.05*c.rank;interruptSilencedCast(c.target);return;}
+      w.effects.push({id:++w.serial,kind:'mysticFlare',team:u.team,x:c.point.x,y:c.point.y,radius:170,end:w.time+2.5});
+      w.releasedSpells.push({caster:u,point:c.point,rank:c.rank,next:w.time+.1,left:22});
+    },
+    impact(w,b){
+      const {from:u,to:v,rank:r}=b;
+      const art=homingArt[b.spell],landed=v.hp>0;
+      const point=landed?v:b;
+      w.effects.push({id:++w.serial,kind:b.spell+'Hit',team:u.team,x:point.x,y:point.y,height:art.height,end:w.time+art.death});
+      if(!landed)return;
+      if(b.spell==='arcaneBolt'){
+        const rank=u.levels?.[0]??r;
+        if(mobileSpellTarget(w,u,v))w.hurt(u,v,40+20*rank+1.6*u.runtime.attributes.int,true);
+        return;
+      }
+      spellRing(w,u,v,'concussiveImpact',200);
+      for(const enemy of nearbyEnemies(w,u,v,200)){w.hurt(u,enemy,60*r,true);slowHero(w,enemy,'concussion',4,.25+.05*r);}
+    },
+    advanceReleased(w,s){
+      while(s.left&&w.time+1e-8>=s.next){
+        const heroes=nearbyEnemies(w,s.caster,s.point,195).filter(v=>w.combatHero(v)&&!v.illusion);
+        for(const v of heroes)w.hurt(s.caster,v,(200+400*s.rank)/22/heroes.length,true);
+        s.next+=.1;s.left--;
+      }
+      s.done=!s.left;
+    }
+  }
+};
+function advanceHeroWave(w,s,dt,speed,length,width,hit,eligible=mobileSpellTarget){
+  const dx=Math.cos(s.angle),dy=Math.sin(s.angle),step=Math.min(length-s.distance,dt*speed);
+  for(const v of w.units){
+    if(s.hits.has(v.id)||!eligible(w,s.caster,v))continue;
+    const x=v.x-s.x,y=v.y-s.y,along=Math.min(step,Math.max(0,x*dx+y*dy));
+    if(Math.hypot(x-along*dx,y-along*dy)>width(s.distance+along))continue;
+    s.hits.add(v.id);hit(v);
+  }
+  s.distance+=step;s.x+=step*dx;s.y+=step*dy;s.done=s.distance>=length;
+}
+
+const heroKits={
+  Nfir:{names:['影魔','近压','中压','远压','魂之挽歌'],passive:[],descriptions:['在面前 200 距离释放近压。三段影压共用技能等级，各自计算冷却。','在面前 450 距离释放中压。可拖动技能调整朝向，点停止可取消前摇。','在面前 700 距离释放远压。按朝向确定爆点，无需锁定单位。','消耗法力，以收集的灵魂向四周放出魂线。通过技能面板学习支配死灵和魔王降临。']},
+  Nbbc:juggernautKit,
+  Hjai:maidenKit,
+  H004:linaKit,
+  Hmbr:zeusKit,
+  H001:svenKit,
+  Otch:shakerKit,
+  Hvwd:vengeKit,
+  Usyl:sniperKit,
+  NC00:kingKit,
+  Edem:expandedKit(["敌法师", "法力损毁", "闪烁", "法术护盾", "法力虚空"],[
+    {"id":"A022","mode":"passive","mana":0,"cool":0,"range":0,"description":"每次攻击燃烧目标法力，按实际燃烧量的 60% 增加物理伤害。"},
+    {"id":"AEbl","mode":"point","mana":60,"cool":[12,9,7,5],"range":[1000,1075,1150,1150],"description":"向指定方向和距离闪烁，躲避可闪避的投射物。"},
+    {"id":"A0KY","mode":"passive","mana":0,"cool":0,"range":0,"description":"降低所受魔法伤害 26% / 34% / 42% / 50%。"},
+    {"id":"A2WE","mode":"enemy","mana":[125,200,275],"cool":70,"range":600,"description":"按目标已损失法力造成范围伤害，并短暂眩晕主目标。"}
+  ],addedAbilities.Edem),
+  Huth:expandedKit(["熊战士", "震撼大地", "超强力量", "怒意狂击", "激怒"],[
+    {"id":"A03Y","mode":"self","mana":75,"cool":6,"range":385,"description":"震击周围 385 范围，造成魔法伤害并减速 4 秒。"},
+    {"id":"A1P9","mode":"self","mana":[45,55,65,75],"cool":10,"range":0,"description":"增加 400 攻速，持续 15 秒或攻击 3 / 4 / 5 / 6 次。"},
+    {"id":"A2X2","mode":"passive","mana":0,"cool":0,"range":0,"description":"连续攻击同一目标叠加伤害，印记持续 15 秒。"},
+    {"id":"A0LC","mode":"self","mana":0,"cool":25,"range":0,"description":"持续 15 秒，根据当前生命值增加攻击力。"}
+  ],addedAbilities.Huth),
+  H000:expandedKit(["半人马酋长", "马蹄践踏", "双刃剑", "反击", "奔袭冲撞"],[
+    {"id":"A00S","mode":"self","mana":130,"cool":13,"range":315,"description":"对周围 315 范围造成伤害和眩晕。"},
+    {"id":"A2ON","mode":"enemy","mana":0,"cool":8,"range":150,"description":"伤害目标及附近敌人，自身同时受到非致死伤害。"},
+    {"id":"A00V","mode":"passive","mana":0,"cool":0,"range":0,"description":"遭到攻击时按力量反击攻击者。"},
+    {"id":"A2O6","mode":"self","mana":100,"cool":[90,75,60],"range":0,"description":"全队获得极速并穿过单位，撞到敌人时造成力量伤害与减速。"}
+  ],addedAbilities.H000),
+  Ewar:expandedKit(["幻影刺客", "窒息之刃", "幻影突袭", "模糊", "恩赐解脱"],[
+    {"id":"A0YM","mode":"enemy","mana":[30,25,20,15],"cool":6,"range":1200,"description":"投出匕首造成纯粹伤害和减速，对英雄伤害减半，可触发恩赐解脱。"},
+    {"id":"A0PL","mode":"either","mana":50,"cool":[14,11,8,5],"range":1000,"description":"闪烁到单位身旁，攻击敌方目标时短暂获得 130 攻速。"},
+    {"id":"A03P","mode":"passive","mana":0,"cool":0,"range":0,"description":"提供 20% / 30% / 40% / 50% 闪避。"},
+    {"id":"A03Q","mode":"passive","mana":0,"cool":0,"range":0,"description":"普攻和窒息之刃有 15% 概率造成暴击。"}
+  ],addedAbilities.Ewar),
+  UC91:expandedKit(["鱼人守卫", "冲刺", "鱼人碎击", "重击", "伤害加深"],[
+    {"id":"A05C","mode":"self","mana":0,"cool":23,"range":0,"description":"提高移动速度 16 秒，期间承受的伤害增加 15%。"},
+    {"id":"A29K","mode":"self","mana":[80,95,105,115],"cool":8,"range":0,"description":"震击附近敌人，造成物理伤害、眩晕并减速。"},
+    {"id":"A0JJ","mode":"passive","mana":0,"cool":0,"range":0,"description":"普攻有概率造成额外物理伤害和眩晕。"},
+    {"id":"A034","mode":"enemy","mana":25,"cool":5,"range":700,"description":"降低目标护甲并取得其视野与真实视域。"}
+  ],addedAbilities.UC91),
+  UC01:expandedKit(["痛苦女王", "暗影突袭", "闪烁", "痛苦尖叫", "超声冲击波"],[
+    {"id":"A0Q7","mode":"enemy","mana":110,"cool":[16,12,8,4],"range":[450,475,500,525],"description":"向目标投出毒匕首，造成初始伤害和减速，每 3 秒造成一次持续伤害。"},
+    {"id":"A0ME","mode":"point","mana":60,"cool":[15,12,9,6],"range":1300,"description":"闪烁至指定落点。"},
+    {"id":"A04A","mode":"self","mana":[110,120,130,140],"cool":7,"range":500,"description":"向周围 500 范围内的敌人发出尖叫。"},
+    {"id":"A306","mode":"point","mana":[250,360,500],"cool":135,"range":700,"description":"释放逐渐变宽的音波，对穿过的敌人造成纯粹伤害。神杖提升伤害并缩短冷却。","scepterCool":40}
+  ],addedAbilities.UC01),
+  Harf:expandedKit(["全能骑士", "洗礼", "驱逐", "退化光环", "守护天使"],[
+    {"id":"A08N","mode":"ally","mana":[100,120,140,160],"cool":10,"range":700,"description":"治疗一个友方单位，对其周围敌人造成等量纯粹伤害。"},
+    {"id":"A08V","mode":"ally","mana":50,"cool":14,"range":500,"description":"使目标获得 6 / 8 / 10 / 12 秒魔法免疫。"},
+    {"id":"A06A","mode":"passive","mana":0,"cool":0,"range":0,"description":"降低附近敌人的移动和攻击速度。"},
+    {"id":"A0ER","mode":"self","mana":[125,175,250],"cool":150,"range":600,"description":"令周围友军免受物理伤害。神杖扩大至全图并保护建筑。"}
+  ],addedAbilities.Harf),
+  Ulic:expandedKit(["巫妖", "霜冻新星", "霜冻护甲", "黑暗仪式", "连环霜冻"],[
+    {"id":"A07F","mode":"enemy","mana":[125,150,170,190],"cool":8,"range":600,"description":"对主目标造成额外伤害，同时减速并伤害周围敌人。"},
+    {"id":"A08R","mode":"ally","mana":50,"cool":5,"range":800,"description":"为友军或建筑增加护甲，攻击它的英雄减速 2 秒，其他攻击者减速 3 秒。"},
+    {"id":"A053","mode":"creep","mana":25,"cool":[44,36,28,20],"range":400,"description":"牺牲己方小兵，将其当前生命转化为法力，两方附近英雄均可获得经验。"},
+    {"id":"A05T","mode":"enemy","mana":[200,325,500],"cool":[120,90,60],"range":750,"description":"投出霜冻之球，在不同敌人之间最多弹射 10 次。神杖解除弹射次数限制。","scepterRange":850}
+  ],addedAbilities.Ulic),
+  UC18:expandedKit(["恶魔巫师", "穿刺", "妖术", "法力汲取", "死亡一指"],[
+    {"id":"A0X5","mode":"point","mana":[100,120,145,170],"cool":12,"range":500,"description":"向指定方向发出地刺，击飞沿途的敌人并在落地时造成伤害。"},
+    {"id":"A0MN","mode":"enemy","mana":[125,150,175,200],"cool":[30,24,18,12],"range":500,"description":"将敌方单位变为小动物，使其无法攻击或施法。"},
+    {"id":"A02N","mode":"enemy","mana":10,"cool":[20,15,10,5],"range":850,"description":"持续 5 秒吸取目标法力。移动、目标离开范围或中断施法都会终止汲取。"},
+    {"id":"A095","mode":"enemy","mana":[200,420,650],"cool":[160,100,40],"range":900,"description":"以致命能量击中目标。神杖提高伤害、缩短冷却，并使目标附近敌人受伤。","scepterCool":[100,60,20]}
+  ],addedAbilities.UC18),
+  H0DO:expandedKit(["天怒法师", "奥法鹰隼", "震荡光弹", "上古封印", "神秘之耀"],[
+    {"id":"A2BE","mode":"enemy","mana":70,"cool":[5,4,3,2],"range":800,"description":"发射追踪弹，命中时按智力附加伤害。"},
+    {"id":"A2IT","mode":"self","mana":110,"cool":[20,18,16,14],"range":1600,"description":"自动追踪最近的可见敌方英雄，命中后造成范围伤害和减速。"},
+    {"id":"A2HN","mode":"enemy","mana":[80,90,100,110],"cool":11,"range":700,"description":"沉默目标并增加其受到的魔法伤害。"},
+    {"id":"A2BG","mode":"point","mana":[350,575,800],"cool":[60,40,20],"range":1200,"description":"在指定区域持续 2.2 秒，由范围内敌方英雄平分每次伤害。","scepterCool":[20,10,0]}
+  ],addedAbilities.H0DO),
+  Nbrn:expandedKit(['卓尔游侠','霜冻之箭','强风','精准光环','射手天赋'],[
+    {id:'A026',mode:'toggle',mana:12,cool:0,range:625,description:'点击切换自动冰箭。每发消耗 12 点法力，命中后降低目标移动速度。'},
+    {id:'A2WF',mode:'point',mana:90,cool:13,range:900,description:'向指定方向发出强风，击退并沉默沿途敌人。'},
+    {id:'A2O2',mode:'self',mana:0,cool:120,range:0,description:'为友方远程英雄增加攻击力。主动开启后，远程小兵也能获得加成，持续 30 秒。'},
+    {id:'A0VC',mode:'passive',mana:0,cool:0,range:0,description:'附近没有敌方英雄时，获得 40／60／80 点敏捷。'}
+  ],drowAbilities),
+  Hlgr:expandedKit(['龙骑士','火焰气息','神龙摆尾','龙族血统','真龙形态'],[
+    {id:'A03F',mode:'point',mana:[100,110,120,130],cool:12,range:500,description:'向前喷吐火焰，伤害锥形范围内的敌人。'},
+    {id:'A2AI',mode:'enemy',mana:100,cool:[12,11,10,9],range:150,description:'击晕并伤害目标。变龙后施法距离增加。'},
+    {id:'A0CL',mode:'passive',mana:0,cool:0,range:0,description:'每级提供 3 点护甲，并提高生命恢复速度。'},
+    {id:'A03G',mode:'self',mana:50,cool:115,range:0,description:'变身 60 秒，提高移动速度并获得远程攻击。'}
+  ],{
+    learned(w,u,n){if(n===2)u.runtime.refreshStats();},
+    statBonus(u){const rank=u.levels[2];return {armor:3*rank,regen:rank?1+rank:0};},
+    rangeFor(n,r,u){return [500,u.dragonRank?400:150,0,0][n];},
+    release(w,u,c){
+      if(c.n===0){
+        w.spellSound('fire',u);
+        w.releasedSpells.push({id:++w.serial,kind:'dragonBreath',caster:u,x:u.x,y:u.y,angle:c.angle,rank:c.rank,distance:0,hits:new Set()});
+      }else if(c.n===1){
+        stunUnit(w,c.target,2.25+.25*c.rank);w.hurt(u,c.target,25*c.rank,true);
+      }else{
+        u.dragonRank=c.rank;u.dragonEnd=w.time+60;u.reach=500;u.runtime.refreshStats();
+      }
+    },
+    advanceReleased(w,s,dt){
+      advanceHeroWave(w,s,dt,1050,500,d=>50+200*d/500,v=>w.hurt(s.caster,v,[90,170,240,300][s.rank-1],true));
+    },
+    clock(w,u){
+      if(u.dragonRank&&(u.dragonEnd<=w.time||u.hp<=0)){
+        u.dragonRank=0;u.reach=w.types[u.type].reach;u.runtime.refreshStats();
+      }
+    }
+  }),
+  E01A:expandedKit(['巫医','麻痹药剂','巫毒回复术','诅咒','死亡守卫'],[
+    {id:'A0NM',mode:'enemy',range:700,mana:[110,120,130,140],cool:[20,18,16,14],description:'向敌人投掷弹跳药剂，造成伤害并使其眩晕。'},
+    {id:'A0NE',mode:'self',range:525,mana:[10,20,30,40],cool:0,description:'持续消耗法力，治疗身边的友军。再次点击关闭。'},
+    {id:'A0NO',mode:'point',range:525,mana:120,cool:20,description:'诅咒区域内的敌方英雄，按损失生命每四秒造成额外伤害。'},
+    {id:'A0NT',mode:'point',range:600,mana:200,cool:80,scepterCost:150,scepterCool:120,scepterRange:700,description:'引导八秒，召唤守卫攻击敌方英雄。神杖提升守卫等级、延长引导。'}
+  ],witchDoctorAbilities),
+  Ofar:expandedKit(['潮汐猎人','巨浪','海妖外壳','锚击','毁灭'],[
+    {id:'A046',mode:'enemy',mana:120,cool:12,range:700,description:'巨浪命中后降低护甲与移动速度，持续 4 秒。'},
+    {id:'A04E',mode:'passive',mana:0,cool:0,range:0,description:'格挡普通攻击，累计承受玩家单位伤害后清除负面状态。'},
+    {id:'A226',mode:'self',mana:[30,40,50,60],cool:[7,6,5,4],range:400,description:'挥锚造成物理伤害，削弱周围敌人的基础攻击力 6 秒。'},
+    {id:'A29I',mode:'self',mana:[150,225,325],cool:150,range:1025,description:'由近及远震晕敌人并造成魔法伤害。'}
+  ],{
+    release(w,u,c){
+      if(c.n===0){
+        // FI5 applies the scripted cold damage on SPELL_EFFECT. The Acid Bomb
+        // missile delivers the native armor and movement debuff separately.
+        launchHeroMissile(w,u,c.target,c.rank,'gush');
+        w.effects.push({id:++w.serial,kind:'gushSplash',follow:c.target,end:w.time+.8});
+        w.hurt(u,c.target,60+50*c.rank,true);
+        return;
+      }
+      if(c.n===2){
+        for(const v of nearbyEnemies(w,u,u,400)){
+          w.effects.push({id:++w.serial,kind:'anchorSplash',follow:v,end:w.time+.8});
+          w.hurt(u,v,25+50*c.rank,false,0,'heroPhysical');
+          if(v.hp>0){v.anchorEnd=w.time+6;v.anchorPenalty=.4+.05*c.rank;}
+        }
+        return;
+      }
+      w.releasedSpells.push({kind:'ravage',caster:u,rank:c.rank,originX:u.x,originY:u.y,radius:0,lastSpike:0,next:w.time+.0625,hits:new Set()});
+    },
+    impact(w,b){
+      const v=b.to;
+      if(!mobileSpellTarget(w,b.from,v))return;
+      if(v.hp>0){slowHero(w,v,'gush',4,.4);v.skillSlows.gush.armor=1+b.rank;}
+    },
+    advanceReleased(w,s,dt){
+      if(s.kind==='ravageLanding'){
+        if(w.time>=s.next){s.done=true;w.hurt(s.caster,s.target,110+90*s.rank,true);}
+        return;
+      }
+      // F75 launches sixteen DW1 waves. Every ray shares the same hit group.
+      const sector=Math.PI/8;
+      while(s.radius<800&&s.next<=w.time+1e-8){
+        s.radius=Math.min(800,s.radius+775*.0625);
+        if(s.radius-s.lastSpike>=160){
+          for(let ray=0;ray<16;ray++){
+            w.effects.push({id:++w.serial,kind:'impaleSpike',x:s.originX+s.radius*Math.cos(ray*sector),
+              y:s.originY+s.radius*Math.sin(ray*sector),end:s.next+1.4});
+          }
+          s.lastSpike=s.radius;
+        }
+        for(const v of w.units){
+          if(s.hits.has(v.id)||!mobileSpellTarget(w,s.caster,v))continue;
+          const dx=v.x-s.originX,dy=v.y-s.originY;
+          const angle=Math.round(Math.atan2(dy,dx)/sector)*sector;
+          if(Math.hypot(dx-s.radius*Math.cos(angle),dy-s.radius*Math.sin(angle))>250)continue;
+          s.hits.add(v.id);v.impaleStart=s.next;
+          spellRing(w,s.caster,v,'impaleHit',64);
+          stunUnit(w,v,.52+[1.5,1.8,2.25][s.rank-1]);
+          w.releasedSpells.push({kind:'ravageLanding',caster:s.caster,target:v,rank:s.rank,next:s.next+.52});
+        }
+        s.next+=.0625;
+      }
+      s.done=s.radius>=800;
+    }
+  }),
+  Opgh:expandedKit(['斧王','狂战士的怒吼','战斗饥渴','反击螺旋','淘汰之刃'],[
+    {id:'A0I6',mode:'self',range:325,mana:[80,90,100,110],cool:[16,14,12,10],description:'嘲讽周围 325 范围内的所有敌人（无视魔免）强制攻击自己，并获得 40 点护甲。'},
+    {id:'A0S1',mode:'enemy',range:750,mana:75,cool:[20,15,10,5],description:'使目标持续 10 秒受到伤害并减速 12%，同时斧王获得 12% 移速加成；目标击杀单位后提前解除。'},
+    {id:'A0C6',mode:'passive',range:275,mana:0,cool:0,description:'受到攻击时有机会触发反击螺旋，对周围 300 范围内敌人造成物理伤害。连续未触发时概率提高。'},
+    {id:'A0E2',mode:'enemy',range:150,mana:[60,120,180],cool:[75,65,55],scepterCost:120,scepterCool:6,scepterRange:700,pierceImmune:true,description:'斩杀生命值低于阈值的目标（无视魔免），成功斩杀时，使 925 范围内友方英雄获得 6 秒 30% 移速与攻速加成；目标为英雄时刷新冷却。神杖降低冷却、提高斩杀线，并将加速延长至 10 秒。'}
+  ],{
+    release(w,u,c){
+      if(c.n===0){
+        const dur=1.6+.4*c.rank;
+        u.callArmorEnd=Math.max(u.callArmorEnd||0,w.time+dur);
+        w.modelLaunchSound?.('BattleRoar',u);
+        if(w.effects)w.effects.push({id:++w.serial,kind:'axeCall',team:u.team,x:u.x,y:u.y,radius:325,end:w.time+.65});
+        for(const v of w.units){
+          if(v.hp<=0||v.team===u.team||v.structure||v.ward||v.cycloneEnd>w.time||w.distance(u,v)>325)continue;
+          v.runtime?.stop?.();
+          v.tauntTarget=u;v.tauntEnd=w.time+dur;v.aggro=u;v.attackLock=u;v.order=true;v.destination=null;v.move=[0,0];
+          if(w.effects)w.effects.push({id:++w.serial,kind:'axeTauntHit',team:u.team,x:v.x,y:v.y,end:w.time+.6});
+          // DN4: LavaSpawnBirthMissile is attached to each taunted enemy's chest
+          // and lives for 8+2*level 0.2s ticks (DJ4; same dur as the taunt).
+          if(w.effects)w.effects.push({id:++w.serial,kind:'axeCallMark',x:v.x,y:v.y,follow:v,end:w.time+dur,
+            mask:(w.visibleTo(0,v)?1:0)|(w.visibleTo(1,v)?2:0)});
+        }
+        return;
+      }
+      if(c.n===1){
+        const v=c.target;if(!mobileSpellTarget(w,u,v)||w.consumeSpellBlock(v))return;
+        v.battleHunger={caster:u,dps:8+8*c.rank,end:w.time+10,next:w.time+1};
+        slowHero(w,v,'battleHunger',10,.12);
+        u.hungerBoostEnd=Math.max(u.hungerBoostEnd||0,w.time+10);
+        return;
+      }
+      if(c.n===3){
+        const v=c.target;if(!v||v.hp<=0||v.structure||v.ward||v.cycloneEnd>w.time||w.consumeSpellBlock(v))return;
+        const aghs=u.bag.includes('aghanim');
+        const rule=w.rules?.cullingBlade,variant=rule?.[aghs?'A1MR':'A0E2'];
+        const threshold=(variant?.threshold??(aghs?[300,425,550]:[250,325,400]))[c.rank-1];
+        if(w.effects)w.effects.push({id:++w.serial,kind:'axeCullHit',team:u.team,x:v.x,y:v.y,end:w.time+.75});
+        if(v.hp<=threshold){
+          if(w.combatHero(v))u.ready[3]=w.time;
+          // EI4: only a successful Cull (target HP <= threshold) attaches
+          // Phoenix_Missile.mdl at the victim's overhead attachment.
+          if(w.effects)w.effects.push({id:++w.serial,kind:'axeCullPhoenix',team:u.team,x:v.x,y:v.y,end:w.time+.75});
+          w.cullingBlade(u,v);
+          const radius=rule?.radius??925,end=w.time+(variant?.hasteSeconds??(aghs?10:6));
+          for(const ally of w.units)if(ally.team===u.team&&ally.hp>0&&w.combatHero(ally)&&!ally.structure&&!ally.ancient&&!ally.ancientCreep&&w.distance(u,ally)<=radius)ally.cullingHasteEnd=Math.max(ally.cullingHasteEnd||0,end);
+        }else if(mobileSpellTarget(w,u,v)){
+          w.hurt(u,v,(variant?.damage??[150,250,300])[c.rank-1],true);
+        }
+      }
+    }
+  }),
+  Hmkg:expandedKit(['食人魔魔法师','火焰爆轰','引燃','嗜血术','多重施法'],[
+    {id:'A04W',mode:'enemy',range:475,mana:[75,85,95,105],cool:12,description:'用火焰轰击敌人造成伤害并眩晕 1.5 秒。多重施法可触发 2~4 倍爆发。'},
+    {id:'A011',mode:'enemy',range:700,mana:[95,105,115,125],cool:15,description:'点燃目标使其持续受到魔法伤害并减速。多重施法会间隔引燃附近敌人。'},
+    {id:'A083',mode:'ally',range:600,mana:75,cool:20,description:'使友军在 30 秒内提升移速与攻速。'},
+    {id:'A088',mode:'passive',range:0,mana:0,cool:0,description:'被动：施法时有概率触发 2/3/4 倍多重施法，并降低火焰爆轰冷却时间。'},
+    {id:'A2KQ',mode:'enemy',range:475,mana:0,cool:6,requiresScepter:true,description:'消耗当前法力的 60%，造成 275 点伤害并眩晕 1.5 秒。'}
+  ],{
+    multicast(u,rules){
+      const r=u.levels?.[3]||0;if(!r)return 1;
+      const roll=Math.random();
+      const thresholds=rules?.ignite?.rolls[r-1];
+      if(thresholds)return thresholds.find(t=>roll<t.below)?.count??1;
+      if(r>=3&&roll<.125)return 4;
+      if(r>=2&&roll<.25)return 3;
+      if(roll<[.4,.5,.6][r-1])return 2;
+      return 1;
+    },
+    release(w,u,c){
+      const mult=this.multicast(u,w.rules);
+      if(c.n===0||c.n===4){
+        const v=c.target;if(!mobileSpellTarget(w,u,v))return;
+        if(c.n===4){
+          if(!w.organicAttackTarget(v))return;
+          u.mana*=.4;
+          if(w.consumeSpellBlock(v))return;
+        }
+        const dmg=c.n===4?275:55*c.rank;
+        for(let i=0;i<mult;i++){
+          w.releasedSpells.push({kind:'ogreBlast',caster:u,target:v,dmg,next:w.time+i*.4});
+        }
+        if(mult>1){
+          if(u.runtime)u.runtime.message='多重施法 ×'+mult+'！';
+          w.modelLaunchSound?.('GoldBottle',v);
+          passiveText(w,u,'multicastPop',mult,5);
+        }
+        return;
+      }
+      if(c.n===1){
+        const v=c.target;if(!mobileSpellTarget(w,u,v))return;
+        const rule=w.rules?.ignite;
+        if(rule){
+          if(!w.organicAttackTarget(v))return;
+          launchHeroMissile(w,u,v,c.rank,'ogreFire').ignite=rule.ranks[c.rank-1];
+          if(mult>1){
+            w.releasedSpells.push({kind:'igniteRepeat',caster:u,previous:v.id,rank:c.rank,
+              left:mult-1,next:w.time+rule.interval});
+            if(u.runtime)u.runtime.message='多重引燃 ×'+mult+'！';
+            w.modelLaunchSound?.('GoldBottle',v);
+            passiveText(w,u,'multicastPop',mult,5);
+          }
+          return;
+        }
+        const targets=[v];
+        if(mult>1){
+          for(const e of nearbyEnemies(w,u,v,450))if(e!==v&&targets.length<mult)targets.push(e);
+          if(u.runtime)u.runtime.message='多重施法 ×'+mult+'！';
+          w.modelLaunchSound?.('GoldBottle',v);
+          passiveText(w,u,'multicastPop',mult,5);
+        }
+        const dps=18+8*c.rank,dur=4+c.rank,slow=.18+.02*c.rank;
+        // Authentic 6.83d Ignite: BatTrollMissile projectile per target; burn applies on impact.
+        for(const t of targets)launchHeroMissile(w,u,t,c.rank,'ogreFire').ignite={dps,dur,slow};
+        if(mult>1&&u.runtime)u.runtime.message='多重引燃 ×'+targets.length+'！';
+        return;
+      }
+      if(c.n===2){
+        const v=c.target||u;
+        v.bloodlustEnd=Math.max(v.bloodlustEnd||0,w.time+30);
+        v.bloodlustRank=c.rank;
+        if(w.effects)w.effects.push({id:++w.serial,kind:'bloodlustCast',team:u.team,x:v.x,y:v.y,end:w.time+.7});
+      }
+    },
+    advanceReleased(w,s){
+      if(s.kind==='igniteRepeat'){
+        const rule=w.rules.ignite,u=s.caster;
+        while(s.left>0&&w.time+1e-8>=s.next){
+          s.next+=rule.interval;s.left--;
+          // KJ3 selects again around the caster, preferring KY3 over CF1.
+          const pool=w.units.filter(v=>mobileSpellTarget(w,u,v)&&w.organicAttackTarget(v)&&
+            !w.hasUnitMarker(v,rule.excludedMarker)&&w.distance(u,v)<=rule.radius&&w.visibleTo(u.team,v));
+          const fresh=pool.filter(v=>v.id!==s.previous&&!(v.ogreIgnite?.end>w.time));
+          const choices=fresh.length?fresh:pool;
+          const target=choices.length?choices[Math.floor(Math.random()*choices.length)]:null;
+          s.previous=target?.id;
+          if(target)launchHeroMissile(w,u,target,s.rank,'ogreFire').ignite=rule.ranks[s.rank-1];
+        }
+        s.done=!s.left;return;
+      }
+      if(s.kind==='ogreBlast'&&w.time>=s.next){
+        s.done=true;
+        if(mobileSpellTarget(w,s.caster,s.target)){
+          if(w.effects)w.effects.push({id:++w.serial,kind:'ogreBlastHit',team:s.caster.team,x:s.target.x,y:s.target.y,end:w.time+.7});
+          w.hurt(s.caster,s.target,s.dmg,true);
+          stunUnit(w,s.target,1.5);
+        }
+      }
+    },
+    impact(w,b){
+      if(b.spell!=='ogreFire'||!b.ignite||!mobileSpellTarget(w,b.from,b.to)||
+         (w.rules?.ignite&&!w.organicAttackTarget(b.to)))return;
+      const {from:u,to:v}=b,{dps,dur,slow}=b.ignite;
+      v.ogreIgnite={caster:u,dps,end:w.time+dur,next:w.time+1};
+      slowHero(w,v,'ignite',dur,slow);
+      if(w.effects)w.effects.push({id:++w.serial,kind:'ogreFireHit',team:u.team,x:v.x,y:v.y,end:w.time+.6});
+    }
+  }),
+  N0EG:expandedKit(['风行者','束缚击','强力击','风行','集中火力'],[
+    {id:'A12J',mode:'enemy',range:800,mana:[90,100,110,120],cool:12,description:'将目标束缚到后方敌人或树木上，眩晕 1.5/2.25/3.0/3.75 秒（未命中后方目标则眩晕 0.75 秒）。'},
+    {id:'A12K',mode:'point',range:2600,mana:[90,100,110,120],cool:9,description:'蓄力 1 秒后向前方射出强力穿透箭（射程 2475），对沿途敌人造成 120/200/280/360 魔法伤害并摧毁树木。'},
+    {id:'A14I',mode:'self',range:0,mana:100,cool:15,description:'3/4/5/6 秒内提升 50% 移速、获得 100% 物理闪避并减速周围 300 范围内敌人。'},
+    {id:'A12P',mode:'enemy',range:600,mana:[75,100,125],cool:60,scepterCool:15,description:'20 秒内对目标（含建筑）获得极限攻速，神杖大幅降低冷却时间。'}
+  ],{
+    release(w,u,c){
+      if(c.n===0){
+        const v=c.target;if(!mobileSpellTarget(w,u,v))return;
+        // Authentic 6.83d: a 1500-speed ColdArrowMissile flies to the target; stun resolves on impact.
+        w.releasedSpells.push({kind:'shackleShot',caster:u,target:v,x:u.x,y:u.y,ox:u.x,oy:u.y,angle:Math.atan2(v.y-u.y,v.x-u.x),speed:1500,rank:c.rank});
+        return;
+      }
+      if(c.n===1){
+        u.move=[0,0];u.destination=null;
+        w.releasedSpells.push({kind:'powershotCharge',caster:u,angle:c.angle,rank:c.rank,start:w.time,end:w.time+(w.rules?.powershot?.charge??1),sx:u.x,sy:u.y});
+        return;
+      }
+      if(c.n===2){
+        const dur=2+c.rank;
+        u.windrunEnd=Math.max(u.windrunEnd||0,w.time+dur);
+        for(const v of nearbyEnemies(w,u,u,300))slowHero(w,v,'windrun',dur,[.08,.16,.24,.3][c.rank-1]);
+        return;
+      }
+      if(c.n===3){
+        const v=c.target;if(!v||v.hp<=0||v.team===u.team)return;
+        u.focusFireTarget=v;u.focusFireEnd=w.time+20;u.aggro=v;u.attackLock=v;u.order=true;
+      }
+    },
+    advanceReleased(w,s,dt){
+      if(s.kind==='shackleShot'){
+        const v=s.target;
+        if(v.hp<=0){s.done=true;return;}
+        const dx=v.x-s.x,dy=v.y-s.y,d=Math.hypot(dx,dy),step=s.speed*dt;
+        if(d<=step+40){
+          s.done=true;
+          const ang=Math.atan2(v.y-s.oy,v.x-s.ox);
+          const behind=w.units.find(e=>e!==v&&e.hp>0&&e.team!==s.caster.team&&!e.structure&&!e.ward&&w.distance(v,e)<=575&&Math.cos(Math.atan2(e.y-v.y,e.x-v.x)-ang)>.898);
+          let treeHit=null;
+          if(!behind&&w.trees){
+            for(const t of w.trees)if(!t.cut){
+              const td=Math.hypot(t.x-v.x,t.y-v.y);
+              if(td>0&&td<=500&&Math.cos(Math.atan2(t.y-v.y,t.x-v.x)-ang)>.92){treeHit=t;break;}
+            }
+          }
+          const treeLatch=!behind&&(treeHit||!w.walkable(v.x+Math.cos(ang)*260,v.y+Math.sin(ang)*260));
+          const dur=(behind||treeLatch)?.75+s.rank*.75:.75;
+          stunUnit(w,v,dur);if(behind)stunUnit(w,behind,dur);
+          if(behind||treeLatch){
+            const tx=behind?behind.x:treeHit?treeHit.x:v.x+Math.cos(ang)*260;
+            const ty=behind?behind.y:treeHit?treeHit.y:v.y+Math.sin(ang)*260;
+            w.releasedSpells.push({kind:'shackleLink',caster:s.caster,target:v,behind,x:v.x,y:v.y,tx,ty,end:w.time+dur});
+          }
+        }else{
+          s.x+=dx/d*step;s.y+=dy/d*step;s.angle=Math.atan2(dy,dx);
+        }
+        return;
+      }
+      if(s.kind==='shackleLink'){
+        if(s.target?.hp>0){s.x=s.target.x;s.y=s.target.y;}
+        if(s.behind?.hp>0){s.tx=s.behind.x;s.ty=s.behind.y;}
+        if(w.time>=s.end)s.done=true;
+        return;
+      }
+      if(s.kind==='powershotCharge'){
+        const u=s.caster,moved=Math.hypot(u.x-s.sx,u.y-s.sy)>12||u.move?.[0]||u.move?.[1]||u.stunnedUntil>w.time||u.hp<=0;
+        const prog=Math.min(1,Math.max(0,(w.time-s.start)/(s.end-s.start)));
+        if(u.hp<=0){s.done=true;return;}
+        if(prog>=1||moved){
+          s.done=true;
+          const rule=w.rules?.powershot;
+          if(rule){
+            // C44: release once. Keep partial charge fractional and carry frame overshoot.
+            const dx=Math.cos(s.angle),dy=Math.sin(s.angle),reach=rule.step*rule.ticks;
+            const trees=(w.trees||[]).filter(t=>rule.treeTypes.includes(t.type)&&
+              Math.abs(t.x-u.x)<=Math.abs(dx)*reach+rule.treeRadius&&
+              Math.abs(t.y-u.y)<=Math.abs(dy)*reach+rule.treeRadius);
+            const shot={kind:'powershot',caster:u,x:u.x,y:u.y,ox:u.x,oy:u.y,angle:s.angle,dx,dy,
+              dmg:rule.damage[s.rank-1]*prog,hits:new Set(),trees,cut:0,ticks:0,nextTrail:0,
+              next:Math.min(w.time,s.end)+rule.interval};
+            w.releasedSpells.push(shot);
+          }else{
+            const mult=.3+.7*prog;
+            w.releasedSpells.push({kind:'powershot',caster:u,x:u.x,y:u.y,ox:u.x,oy:u.y,angle:s.angle,speed:3000,maxR:2475,dmg:Math.round((40+80*s.rank)*mult),hits:new Set(),nextTrail:w.time});
+          }
+        }
+        return;
+      }
+      if(s.kind==='powershot'&&s.ticks!=null){
+        const rule=w.rules.powershot;
+        const factor=()=>Math.pow(rule.unitFactor,s.hits.size)*Math.pow(rule.treeFactor,s.cut);
+        // CO4 moves with the previous counts. C14 sees trees cut this tick.
+        while(!s.done&&s.next<=w.time+1e-8){
+          const step=rule.step*factor();
+          s.x=Math.max(-8142,Math.min(8142,s.x+s.dx*step));
+          s.y=Math.max(-8142,Math.min(8142,s.y+s.dy*step));
+          s.next+=rule.interval;s.ticks++;
+          if(w.effects&&w.time>=s.nextTrail){
+            s.nextTrail=w.time+.04;
+            w.effects.push({kind:'tornadoTrail',team:s.caster.team,x:s.x,y:s.y,end:w.time+.85});
+          }
+          for(const t of s.trees)if(!t.cut&&Math.abs(t.x-s.x)<=rule.treeRadius&&Math.abs(t.y-s.y)<=rule.treeRadius){
+            w.changeTree(t,true);s.cut++;
+          }
+          const radius=s.ticks<=rule.narrowTicks?rule.narrowRadius:rule.radius;
+          for(const v of w.units){
+            if(s.hits.has(v.id)||!mobileSpellTarget(w,s.caster,v)||Math.hypot(v.x-s.x,v.y-s.y)>radius)continue;
+            w.hurt(s.caster,v,s.dmg*factor(),true);
+            s.hits.add(v.id);
+          }
+          if(s.ticks>=rule.ticks)s.done=true;
+        }
+        return;
+      }
+      if(s.kind==='powershot'){
+        const step=s.speed*dt;s.x+=Math.cos(s.angle)*step;s.y+=Math.sin(s.angle)*step;
+        if(w.effects&&w.time>=(s.nextTrail||0)){
+          s.nextTrail=w.time+.04;
+          w.effects.push({id:++w.serial,kind:'tornadoTrail',team:s.caster.team,x:s.x,y:s.y,end:w.time+.85});
+        }
+        if(w.trees)for(const t of w.trees)if(!t.cut&&Math.hypot(t.x-s.x,t.y-s.y)<=115)w.changeTree(t,true);
+        for(const v of w.units){
+          if(s.hits.has(v.id)||!mobileSpellTarget(w,s.caster,v)||Math.hypot(v.x-s.x,v.y-s.y)>125)continue;
+          s.hits.add(v.id);w.hurt(s.caster,v,s.dmg*Math.pow(.9,s.hits.size-1),true);
+        }
+        if(Math.hypot(s.x-s.ox,s.y-s.oy)>=s.maxR)s.done=true;
+      }
+    }
+  }),
+  U00F:expandedKit(['屠夫','肉钩','腐烂','腐肉堆积','肢解'],[
+    {id:'A06I',mode:'point',range:[1000,1100,1200,1300],mana:[110,120,130,140],cool:[14,13,12,11],description:'向指定方向掷出铁钩，将命中的第一个单位拉回身边，对敌方造成 90/180/270/360 纯粹伤害。'},
+    {id:'A06K',mode:'self',range:250,mana:0,cool:0,description:'开关技能：持续释放毒云，对自身和周围 250 范围内敌人每秒造成 35/60/85/110 魔法伤害并减速 20%。'},
+    {id:'A06D',mode:'passive',range:0,mana:0,cool:0,description:'被动：提升 6%/8%/10%/12% 魔法抗性，475 范围内敌方英雄阵亡或亲自击杀英雄时积累层数。每层增加 1/1.5/2/2.5 力量，总和向下取整。'},
+    {id:'A0FL',mode:'enemy',range:160,mana:[100,130,170],cool:30,description:'咬住英雄 3 秒，普通单位最多 6 秒。每秒造成 75/125/175 魔法伤害。神杖强化后每跳额外计入当前力量，并回复生命。'}
+  ],{
+    // A05/OU5 start a single 0.5 s clock on first learn. OT5 grants
+    // only the positive difference from the previously applied integer total.
+    learned(w,u,n){
+      if(n===2&&!u.illusion)u.heapNext??=w.time+.5;
+    },
+    clock(w,u){
+      const rank=u.levels?.[2];
+      if(!rank||u.illusion)return;
+      u.heapNext??=w.time+.5;
+      if(w.time+1e-8<u.heapNext)return;
+      u.heapNext+=.5*(1+Math.floor((w.time+1e-8-u.heapNext)/.5));
+      const total=Math.floor((u.fleshHeapStacks||0)*(.5+.5*rank));
+      const delta=total-(u.heapStrength||0);
+      if(delta<=0)return;
+      u.heapStrength=total;
+      u.runtime.refreshStats();
+      passiveText(w,u,'heapGain',delta);
+    },
+    statBonus(u){return {str:u.heapStrength||0};},
+    release(w,u,c){
+      if(c.n===0){
+        const rule=w.rules.meatHook;
+        w.releasedSpells.push({kind:'meatHook',caster:u,x:u.x,y:u.y,ox:u.x,oy:u.y,angle:c.angle,
+          next:w.time+rule.outward,segments:[],limit:rule.baseSteps+rule.rankSteps*c.rank,
+          dmg:rule.damagePerRank*c.rank,returning:false,caught:null});
+        return;
+      }
+      if(c.n===1){
+        u.rotActive=!u.rotActive;u.rotNext=u.rotActive?w.time+.2:0;
+        if(!u.cpu&&u.runtime)u.runtime.message=u.rotActive?'腐烂：已开启':'腐烂：已关闭';
+        return;
+      }
+      if(c.n===3){
+        const v=c.target;if(!v||v.hp<=0||v.team===u.team||v.structure||v.ward)return;
+        const rule=w.rules?.dismember,upgraded=u.bag.includes('aghanim'),hero=w.combatHero(v);
+        const duration=hero?(rule?.heroDuration??3):(rule?.duration??6);
+        const interval=upgraded?(rule?.interval??1):.5;
+        const cast={kind:'dismember',n:3,channel:true,target:v,rank:c.rank,upgraded,interval,
+          end:w.time+duration,next:w.time+(upgraded?0:interval),
+          remaining:upgraded?(hero?(rule?.heroTicks??3):(rule?.unitTicks??4)):Math.round(duration/interval)};
+        cancelAttackWindup(v);v.runtime?.stop();
+        u.abilityCast=cast;v.dismemberEnd=cast.end;
+        w.modelLaunchSound?.('Bloodlust',u);
+        if(w.effects)w.effects.push({id:++w.serial,kind:'dismemberBite',team:u.team,x:v.x,y:v.y,end:w.time+.55});
+        if(upgraded)this.advanceCast(w,u,0);
+      }
+    },
+    advanceCast(w,u,dt){
+      const c=u.abilityCast;
+      if(c.kind!=='dismember')return advanceHeroSpell(w,u,dt);
+      const v=c.target,rule=w.rules?.dismember;
+      if(u.hp<=0||v.hp<=0||w.distance(u,v)>320||v.dismemberEnd!==c.end||
+         incapacitated(u,w.time)||u.cycloneEnd>w.time||spellLocked(u,w.time)){
+        u.runtime.stop();return false;
+      }
+      // AA5 evaluates immediately. A95 reads current strength on every tick.
+      while(c.remaining>0&&c.next<=Math.min(c.end,w.time)+1e-8){
+        c.next+=c.interval;c.remaining--;
+        const base=rule?.damage?.[c.rank-1]??[75,125,175][c.rank-1];
+        const amount=c.upgraded?base+u.runtime.attributes.str:base*c.interval;
+        if(c.upgraded)restoreHealth(u,amount);
+        w.hurt(u,v,amount,true);
+        if(w.effects)w.effects.push({id:++w.serial,kind:'dismemberBite',team:u.team,x:v.x,y:v.y,end:w.time+.45});
+        if(u.abilityCast!==c)return false;
+      }
+      if(w.time+1e-8>=c.end||(c.upgraded&&w.time+1e-8>=c.next&&!c.remaining)){
+        u.runtime.stop();return false;
+      }
+      return true;
+    },
+    advanceReleased(w,s,dt){
+      if(s.kind==='meatHook'){
+        const rule=w.rules.meatHook;
+        while(!s.done&&s.next<=w.time+1e-8){
+          if(s.returning){
+            const point=s.segments.pop();
+            s.x=point.x;s.y=point.y;
+            if(s.caught&&s.caught.hp>0&&(s.caught.lifeVersion??0)===s.life){
+              s.caught.x=s.x;s.caught.y=s.y;syncBodyCell(s.caught);w.sightCache.clear();
+              if(!s.segments.length)w.applyLandingPathing(s.caught,s.next);
+            }
+            s.next+=rule.inward;
+            if(!s.segments.length)s.done=true;
+            continue;
+          }
+          // A55 switches to return on the callback after the last missed sample.
+          if(s.segments.length===s.limit){s.returning=true;s.next+=rule.inward;continue;}
+          const distance=(s.segments.length+1)*rule.segment;
+          s.x=s.caster.x+Math.cos(s.angle)*distance;
+          s.y=s.caster.y+Math.sin(s.angle)*distance;
+          s.segments.push({x:s.x,y:s.y});
+          const candidates=w.units.filter(v=>v!==s.caster&&Math.hypot(v.x-s.x,v.y-s.y)<=rule.radius&&
+            w.mapRangeTarget(v)&&!w.hasUnitMarker(v,'A1RB'));
+          if(!candidates.length){s.next+=rule.outward;continue;}
+          const hit=candidates.length===1?candidates[0]:candidates[Math.floor(Math.random()*candidates.length)];
+          s.caught=hit;s.life=hit.lifeVersion??0;s.returning=true;s.next+=rule.inward;
+          // A55 attaches blood to the enemy only. Preserve the shared event counter on ally pulls.
+          if(w.effects){
+            const id=++w.serial;
+            if(hit.team!==s.caster.team)w.effects.push({id,kind:'hookBlood',team:s.caster.team,
+              follow:hit,x:hit.x,y:hit.y,end:w.time+.55});
+          }
+          if(hit.team!==s.caster.team){stunUnit(w,hit,.6);w.hurt(s.caster,hit,s.dmg,'heroMagic');}
+        }
+        return;
+      }
+
+    }
+  }),
+  N01V:expandedKit(['月之女祭司','群星风暴','月神之箭','跳跃','月之暗面'],[
+    {id:'A0KV',mode:'self',range:650,mana:[100,120,140,160],cool:12,description:'召唤流星轰击周围 650 范围内的可见敌人，并随机对 200 范围内一名可见敌人追加 75% 伤害的二次打击。'},
+    {id:'A0L8',mode:'point',range:3000,mana:100,cool:17,description:'射出超远距离月神之箭，每飞行 150 距离提升眩晕与伤害（1500 距离达最高 5 秒眩晕与 +140 伤害）。'},
+    {id:'A0LN',mode:'point',range:[600,700,800,900],mana:[40,35,30,20],cool:[30,26,22,18],description:'向指定方向腾空跳跃 600~900 距离，使附近友军在 10 秒内提升移速与攻速。'},
+    {id:'A0KU',mode:'self',range:0,mana:75,cool:[140,120,100],description:'使全图所有友方英雄进入长达 15 秒的隐身状态。'}
+  ],{
+    release(w,u,c){
+      if(c.n===0){
+        const dmg=75*c.rank;
+        w.modelLaunchSound?.('Starfall',u);
+        if(w.effects)w.effects.push({id:++w.serial,kind:'starfallCaster',team:u.team,follow:u,x:u.x,y:u.y,end:w.time+1.0});
+        // XT3 enumerates 900 with C81, then XS3 keeps only distances <= 650.
+        const enemies=starfallTargets(w,u,650);
+        for(const v of enemies){
+          if(w.effects)w.effects.push({id:++w.serial,kind:'starfallHit',team:u.team,x:v.x,y:v.y,end:w.time+.95});
+        }
+        w.releasedSpells.push({kind:'starfallFirst',caster:u,targets:enemies,tvs:enemies.map(v=>v.lifeVersion||0),rank:c.rank,dmg,next:w.time+.5});
+        const candidate=pickStarfall(w,u);
+        // Candidate is provisional until XL3. Only a confirmed target binds a delayed hit.
+        w.releasedSpells.push({kind:'starfallSecond',caster:u,candidate,tv:candidate?.lifeVersion||0,rank:c.rank,selecting:true,next:w.time+1});
+        return;
+      }
+      if(c.n===1){
+        w.releasedSpells.push({kind:'sacredArrow',caster:u,x:u.x,y:u.y,ox:u.x,oy:u.y,angle:c.angle,speed:857,maxR:3000,base:[50,140,230,320][c.rank-1]});
+        return;
+      }
+      if(c.n===2){
+        const rule=w.rules.leap,dist=rule.base+rule.perRank*c.rank;
+        // Mobile aim sets the facing sampled by YF3. Y43 fires even at the map edge.
+        const angle=Number.isFinite(c.angle)?c.angle:u.angle;
+        u.angle=angle;
+        for(const ally of w.units)if(ally.team===u.team&&ally.hp>0&&w.combatHero(ally)&&w.distance(u,ally)<=rule.radius){
+          ally.leapBuffEnd=Math.max(ally.leapBuffEnd||0,w.time+rule.duration);ally.leapRank=c.rank;
+        }
+        const dx=Math.cos(angle),dy=Math.sin(angle),bound=n=>Math.max(-8142,Math.min(8142,n));
+        const travel=Math.hypot(bound(u.x+dx*dist)-u.x,bound(u.y+dy*dist)-u.y);
+        if(travel>rule.minimum)(u.forceMove??=[]).push({leap:true,relative:true,angle,travel,
+          dx:dx*rule.stride,dy:dy*rule.stride,at:w.time+rule.interval,n:0});
+        return;
+      }
+      if(c.n===3){
+        for(const ally of w.players)if(ally.team===u.team&&ally.hp>0){
+          ally.moonlightFade=w.rules.moonlightFade?.[c.rank-1]??0;
+          ally.moonlightFadeAt=w.time+ally.moonlightFade;
+          ally.moonlightEnd=Math.max(ally.moonlightEnd||0,w.time+(w.rules.detection?.invisibility?.moonlightDuration??15));
+          if(w.effects)w.effects.push({id:++w.serial,kind:'moonlightInvis',team:u.team,follow:ally,x:ally.x,y:ally.y,end:w.time+1.35});
+        }
+      }
+    },
+    advanceReleased(w,s,dt){
+      if(s.kind==='starfallFirst'){
+        if(w.time+1e-8>=s.next){
+          s.done=true;
+          if(s.rank)s.dmg=75*(s.caster.levels[0]||s.rank);
+          s.targets.forEach((v,i)=>{if(v&&v.hp>0&&(v.lifeVersion??0)===(s.tvs?.[i]??v.lifeVersion??0))w.hurt(s.caster,v,s.dmg,true);});
+        }
+        return;
+      }
+      if(s.kind==='starfallSecond'){
+        if(w.time+1e-8<s.next)return;
+        if(s.selecting){
+          const v=s.candidate;
+          s.target=v&&v.hp>0&&(v.lifeVersion||0)===s.tv?v:pickStarfall(w,s.caster,v);
+          s.candidate=null;s.selecting=false;
+          if(!s.target){s.done=true;return;}
+          s.tv=s.target.lifeVersion||0;
+          if(w.effects)w.effects.push({id:++w.serial,kind:'starfallHit',team:s.caster.team,x:s.target.x,y:s.target.y,end:w.time+.95});
+          s.next+=.5;
+          if(w.time+1e-8<s.next)return;
+        }
+        s.done=true;
+        if(s.target&&s.target.hp>0&&(s.target.lifeVersion??0)===(s.tv??s.target.lifeVersion??0)){
+          if(s.rank)s.dmg=.75*75*(s.caster.levels[0]||s.rank);
+          w.hurt(s.caster,s.target,s.dmg,true);
+        }
+        return;
+      }
+      if(s.kind==='sacredArrow'){
+        const step=s.speed*dt;s.x+=Math.cos(s.angle)*step;s.y+=Math.sin(s.angle)*step;
+        const d=Math.hypot(s.x-s.ox,s.y-s.oy);
+        const hit=w.units.find(v=>mobileSpellTarget(w,s.caster,v)&&Math.hypot(v.x-s.x,v.y-s.y)<=115);
+        if(hit){
+          // YM3:49045-49048: the arrow's dummy casts thunderbolt on the first
+          // unit within 140. Only the hit branch rings; max-range expiry does not.
+          spellRing(w,s.caster,hit,'stormBoltHit',0);
+          // Authentic 6.83d YL3: tier = min(floor(dist / 150) + 1, 11) -> caps at 1500 distance (5.0s stun, +140 bonus dmg).
+          const tier=Math.min(11,Math.floor(d/150)+1);
+          const stun=tier===1?.01:tier===11?5:.5*tier+.01;
+          stunUnit(w,hit,stun);w.hurt(s.caster,hit,s.base+(tier-1)*14,true);
+          s.done=true;
+        }else if(d>=s.maxR){s.done=true;}
+      }
+    }
+  })
+};
+heroKits.U00A=expandedKit(['混沌骑士','混乱之箭','实相裂隙','致命一击','幻象'],[
+  {id:'A055',mode:'enemy',range:500,mana:140,cool:10,description:'随机眩晕并造成魔法伤害。眩晕越久，伤害的取值区间越低。'},
+  {id:'A0RW',mode:'enemy',range:[550,600,650,700],mana:50,cool:[24,18,12,6],description:'将自己、目标及附近己方混沌骑士幻象拉到双方之间，短暂增加攻击力。'},
+  {id:'A03N',mode:'passive',range:0,mana:0,cool:0,description:'普通攻击有 10% 概率造成 1.5 / 2 / 2.5 / 3 倍伤害。'},
+  {id:'A03O',mode:'self',range:0,mana:[125,200,275],cool:140,description:'制造持续 42 秒的幻象，有一半概率额外制造一个。'}
+],{
+  release(w,u,c){
+    const rules=w.rules.chaosKnight,v=c.target;
+    if(c.n===0){
+      const rolls=rules.bolt[c.rank-1],row=rolls[Math.floor(Math.random()*rolls.length)];
+      const damage=row[1]+Math.random()*(row[2]-row[1]);
+      launchHomingSpell(w,u,v,c.rank,'chaosBolt');
+      Object.assign(w.bolts[w.bolts.length-1],{stunSeconds:row[0],damage});
+    }else if(c.n===1){
+      const x=u.x,y=u.y,angle=Math.atan2(v.y-y,v.x-x),dx=Math.cos(angle),dy=Math.sin(angle);
+      const d=w.distance(u,v)*(.3+.5*Math.random());
+      relocateUnit(u,{x:x+d*dx,y:y+d*dy});u.angle=-angle;
+      if(v.roshan)return;
+      relocateUnit(v,{x:x+(d-25)*dx,y:y+(d-25)*dy});v.angle=angle;
+      u.riftDamage=40+20*c.rank;u.riftDamageEnd=w.time+1.2;u.aggro=v;u.order=true;
+      for(const copy of w.units){
+        if(copy.hp<=0||!copy.illusion||copy.type!==u.type||copy.summoner!==u||Math.hypot(copy.x-x,copy.y-y)>1400)continue;
+        relocateUnit(copy,v);copy.commandedTarget=v;copy.aggro=v;
+      }
+      w.sightCache.clear();
+    }else if(c.n===3){
+      const image=rules.images[c.rank-1];
+      u.runtime.clearMagicDebuffs();
+      u.phantasmSplitEnd=w.time+image.delay;
+      u.stunnedUntil=Math.max(u.stunnedUntil||0,u.phantasmSplitEnd);
+      disjointBolts(w,u);
+      w.releasedSpells.push({caster:u,image,count:image.count,end:w.time+image.delay});
+      const bonus=rules.bonusImage;
+      if(Math.random()<(bonus?.chance??.5)){
+        w.releasedSpells.push({caster:u,image:bonus??image,count:1,end:w.time+(bonus?.delay??.65)});
+      }
+    }
+  },
+  advanceReleased(w,s){
+    if(w.time<s.end)return;
+    s.done=true;
+    if(s.caster.hp>0)s.caster.runtime.spawnIllusions(s.caster,s.count,s.image.duration,s.image);
+  },
+  impact(w,b){
+    if(!mobileSpellTarget(w,b.from,b.to))return;
+    stunUnit(w,b.to,b.stunSeconds);w.hurt(b.from,b.to,b.damage,true);
+  },
+  attack(w,u,v,damage,hit){
+    const rank=w.rules.attackPassives.U00A.A03N[u.levels[2]-1];
+    if(!rank||v.structure||Math.random()>=rank.chance)return damage;
+    if(hit)hit.critical=true;
+    return damage*rank.multiplier;
+  }
+});
+const mobileKits = {
+  H008: ["刚背兽",
+    ["A0FW", "粘稠鼻液", "enemy", 30.0, 1.5, 600.0],
+    ["A0GP", "刺针扫射", "self", 35.0, 3.0, 650],
+    ["A0M3", "刚毛后背", "passive", 0, 0, 0],
+    ["A0FV", "战意", "passive", 0, 0, 0],
+  ],
+  E005: ["月之骑士",
+    ["A042", "月光", "enemy", [90.0, 100.0, 110.0, 120.0], 6.0, 800.0],
+    ["A041", "月刃", "passive", 0, 0, 0],
+    ["A062", "月之祝福", "passive", 0, 0, 900.0],
+    ["A054", "月蚀", "self", [150.0, 200.0, 250.0], [160.0, 150.0, 140.0], 500.0],
+  ],
+  EC77: ["冥界亚龙",
+    ["A09V", "毒性攻击", "enemy", 20.0, 0, 600.0],
+    ["A1A3", "幽冥剧毒", "passive", 0, 0, 0],
+    ["A0MM", "腐蚀皮肤", "passive", 0, 0, 0],
+    ["A080", "蝮蛇突袭", "enemy", [125.0, 175.0, 250.0], [80.0, 50.0, 30.0], 500.0],
+  ],
+  Udre: ["暗夜魔王",
+    ["A02H", "虚空", "enemy", [80.0, 90.0, 100.0, 110.0], 8.0, 525.0],
+    ["A08E", "伤残恐惧", "enemy", 50, 12, 500.0],
+    ["A086", "夜晚猎手", "passive", 0, 0, 500.0],
+    ["A03K", "黑暗时间", "self", 0, [160.0, 120.0, 80.0], 0],
+  ],
+  U00C: ["噬魂鬼",
+    ["A2TT", "狂暴", "self", 75.0, 19.0, 0],
+    ["A0SS", "盛宴", "passive", 0, 0, 0],
+    ["A194", "撕裂伤口", "enemy", 110.0, [24.0, 20.0, 16.0, 12.0], [200.0, 300.0, 400.0, 500.0]],
+    ["A0SW", "感染", "either", 50.0, 100.0, 150.0],
+  ],
+  U00E: ["死灵法师",
+    ["A05V", "死亡脉冲", "self", [125.0, 145.0, 165.0, 185.0], [8.0, 7.0, 6.0, 5.0], 500],
+    ["A01N", "竭心光环", "passive", 0, 0, 1200.0],
+    ["A060", "施虐之心", "passive", 0, 0, 900.0],
+    ["A067", "死神镰刀", "enemy", [175.0, 340.0, 500.0], [100.0, 85.0, 70.0], 600.0],
+  ],
+  E004: ["骷髅射手",
+    ["A030", "扫射", "self", 90.0, [45.0, 40.0, 35.0, 30.0], 0],
+    ["A2UO", "灼热之箭", "enemy", 10, 0, 500.0],
+    ["A025", "疾风步", "self", 75.0, 20.0, 0],
+    ["A04Q", "死亡契约", "enemy", 100.0, [45.0, 40.0, 35.0], 400.0],
+  ],
+  Naka: ["赏金猎人",
+    ["A004", "投掷飞镖", "enemy", [90.0, 115.0, 135.0, 155.0], 10.0, 650.0],
+    ["A1IQ", "忍术", "passive", 0, 0, 0],
+    ["A07A", "疾风步", "self", 50.0, 15.0, 0],
+    ["A0B4", "追踪术", "enemy", 50.0, 4.0, 1200.0],
+  ],
+  E002: ["闪电幽魂",
+    ["A1E7", "等离子场", "self", 125.0, 14.0, 0],
+    ["A1DP", "静电连接", "enemy", 50.0, 25.0, 600.0],
+    ["A1E6", "不稳定电流", "passive", 0, 0, 900.0],
+    ["A1AO", "风暴之眼", "self", [100.0, 150.0, 200.0], [80.0, 70.0, 60.0], 600.0],
+  ],
+  Udea: ["地狱领主",
+    ["A0I3", "死亡缠绕", "either", [50.0, 60.0, 70.0, 80.0], 5.0, 800.0],
+    ["A0MF", "无光之盾", "ally", [100.0, 105.0, 110.0, 115.0], [12.0, 10.0, 8.0, 6.0], 500.0],
+    ["A0MG", "霜之哀伤", "passive", 0, 0, 0],
+    ["A0NS", "回光返照", "self", 0, [60.0, 50.0, 40.0], 0],
+  ],
+  H00Q: ["神灵武士",
+    ["A0QP", "活血术", "ally", 170.0, [25.0, 22.0, 19.0, 16.0], 550.0],
+    ["A0QN", "沸血之矛", "enemy", 0, 0, 450.0],
+    ["A0QQ", "狂战士之血", "passive", 0, 0, 0],
+    ["A0QR", "牺牲", "enemy", 0, 12.0, 550.0],
+  ],
+  E02K: ["军团指挥官",
+    ["A2JB", "压倒性优势", "point", 100.0, 18.0, 1000.0],
+    ["A2J2", "强攻", "ally", 110.0, [16.0, 15.0, 14.0, 13.0], 800.0],
+    ["A2EY", "勇气之霎", "passive", 0, 0, 0],
+    ["A2CI", "决斗", "enemy", 75.0, 50.0, 150.0],
+  ],
+  H00V: ["蛇发女妖",
+    ["A1C0", "分裂箭", "self", 0, 0, 0],
+    ["A0G2", "秘术异蛇", "enemy", [140.0, 150.0, 160.0, 170.0], 11.0, 800.0],
+    ["A0MP", "魔法护盾", "self", 0, 0, 128.0],
+    ["A1AT", "石化凝视", "self", 200.0, 90.0, 500.0],
+  ],
+  O00J: ["裂魂人",
+    ["A1P8", "暗影冲刺", "enemy", 100.0, 12, 99999.0],
+    ["A30F", "神行太保", "self", 0, 16.0, 0],
+    ["A0G5", "巨力重击", "passive", 0, 0, 0],
+    ["A0G4", "幽冥一击", "enemy", [125.0, 150.0, 175.0], [80.0, 70.0, 60.0], 700.0],
+  ],
+  Hvsh: ["血魔",
+    ["A311", "血之狂暴", "either", 0, [12.0, 10.0, 8.0, 6.0], 800.0],
+    ["A2X9", "血祭", "point", 100.0, [29.0, 26.0, 23.0, 20.0], 1500.0],
+    ["A0I8", "嗜血", "passive", 0, 0, 0],
+    ["A0LH", "割裂", "enemy", [150.0, 200.0, 250.0], 60.0, 1000.0],
+  ],
+  UC76: ["死亡先知",
+    ["A02M", "蝗虫群", "point", [105.0, 120.0, 140.0, 165.0], 8.0, 600.0],
+    ["A0P6", "沉默魔法", "point", 80.0, 15.0, 900.0],
+    ["A02C", "巫术", "passive", 0, 0, 0],
+    ["A073", "驱使恶灵", "self", [200.0, 300.0, 400.0], 135.0, 700.0],
+  ],
+  Hamg: ["树精卫士",
+    ["A01Z", "大自然的掩护", "ally", [90.0, 80.0, 70.0, 60.0], [10.0, 8.0, 6.0, 4.0], 600.0],
+    ["A26N", "寄生种子", "enemy", 140.0, [16.0, 14.0, 12.0, 10.0], 350.0],
+    ["A2ML", "活体护甲", "ally", 50.0, [32.0, 26.0, 20.0, 14.0], 99999.0],
+    ["A07Z", "疯狂生长", "self", [150.0, 175.0, 200.0], 70.0, 500.0],
+  ],
+  N01A: ["沉默术士",
+    ["A14L", "静默诅咒", "point", [75.0, 95.0, 115.0, 135.0], [20.0, 16.0, 12.0, 8.0], 800.0],
+    ["A0LZ", "智慧之刃", "enemy", 15.0, 0, 600.0],
+    ["A2NT", "最后遗言", "enemy", 115.0, [30.0, 24.0, 18.0, 12.0], 900.0],
+    ["A0L3", "全领域静默", "self", [250.0, 375.0, 500.0], 130.0, 500.0],
+  ],
+  U00K: ["沙王",
+    ["A06O", "掘地穿刺", "point", [110.0, 120.0, 130.0, 140.0], 11.0, [350.0, 450.0, 550.0, 650.0]],
+    ["A0H0", "沙尘暴", "self", [60.0, 50.0, 40.0, 30.0], [40.0, 30.0, 20.0, 10.0], 500.0],
+    ["A0FA", "腐尸毒", "passive", 0, 0, 0],
+    ["A06R", "地震", "self", [175.0, 250.0, 325.0], [140.0, 120.0, 100.0], 500.0],
+  ],
+  UC60: ["死灵飞龙",
+    ["A08X", "黄泉颤抖", "enemy", 100.0, [16.0, 14.0, 12.0, 10.0], 700.0],
+    ["A1NA", "灵魂超度", "enemy", [170.0, 160.0, 150.0, 140.0], 4.0, 1000.0],
+    ["A0VX", "守墓人的斗篷", "passive", 0, 0, 0],
+    ["A1NE", "召唤佣兽", "self", 150.0, [180.0, 160.0, 140.0], 0],
+  ],
+};
+function batchSilence(w,v,duration,icon){
+  if(!(v.gustEnd>w.time+duration))v.silenceIcon=icon;
+  if(!(v.gustEnd>w.time))v.gustStart=w.time;
+  v.gustEnd=Math.max(v.gustEnd||0,w.time+duration);
+  interruptSilencedCast(v);
+}
+function batchPulse(w,u,interval,count,action,delay=interval){
+  w.releasedSpells.push({caster:u,interval,count,action,next:w.time+delay});
+}
+function batchBuff(w,u,key,duration,bonus){
+  (u.mobileBuffs??={})[key]={...bonus,end:w.time+duration};
+}
+function batchBonus(u,time,field){
+  let value=0;
+  if(u.mobileBuffs)for(const b of Object.values(u.mobileBuffs))if(b.end>time)value+=b[field]||0;
+  return value;
+}
+// The visual event carries endpoints only. Damage, procs and costs remain authoritative.
+function batchFlight(w,u,target,kind,speed){
+  const distance=w.distance(u,target);
+  if(distance<1)return;
+  w.effects.push({id:++w.serial,kind,team:u.team,x:target.x,y:target.y,
+    origin:{x:u.x,y:u.y},end:w.time+Math.max(.18,distance/speed)});
+}
+// Resolve travelling spells on arrival. Bounces originate at the previous victim.
+function batchMissile(w,u,source,target,kind,speed,resolve){
+  const delay=w.distance(source,target)/speed;
+  if(!delay){resolve();return;}
+  w.effects.push({id:++w.serial,kind,team:u.team,x:target.x,y:target.y,
+    origin:{x:source.x,y:source.y},end:w.time+delay});
+  batchPulse(w,u,delay,1,resolve);
+  Object.assign(w.releasedSpells.at(-1),{target,survivesCaster:true});
+}
+function batchQuills(w,u,r){
+  if(!r)return;
+  w.effects.push({id:++w.serial,kind:'quillCaster',team:u.team,x:u.x,y:u.y,end:w.time+1.6});
+  for(const v of w.units){
+    if(v.team===u.team||v.hp<=0||v.structure||w.distance(u,v)>650||w.hasUnitMarker(v,'A04R'))continue;
+    batchFlight(w,u,v,'quillFlight',1000);
+    const history=v.quillSources??=new Map();
+    const hits=(history.get(u.id)||[]).filter(end=>end>w.time);
+    history.set(u.id,[...hits,w.time+14]);
+    w.hurt(u,v,Math.min(400,20*r+(28+2*r)*hits.length),false,0,'heroPhysical');
+  }
+}
+const attackOrbs={
+  EC77:[0,'venomShot'],E004:[1,'fireArrowFlight'],H00Q:[1,'burningShot'],N01A:[1,'wisdomFlight']
+};
+function launchOrb(w,u,v,manualRank){
+  const spec=attackOrbs[u.type];
+  if(!spec||!u.runtime||u.illusion||(!manualRank&&!u.autoOrb)||v.team===u.team||v.ward||v.healingWard)return;
+  const [n,flight]=spec,rank=manualRank||u.levels[n];
+  if(!rank||u.type!=='E004'&&(v.structure||v.siege||w.spellImmune(v)))return;
+  const cost=manualRank?0:u.runtime.spellCost(heroKits[u.type].costFor(n,rank,u,w.rules));
+  if(u.mana<cost||u.type==='H00Q'&&u.hp<=15)return;
+  u.mana-=cost;
+  if(u.type==='H00Q')spendHealthNonlethal(u,15);
+  return {flight,rank,bonus:u.type==='E004'?20+10*rank:0,
+    wisdom:u.type==='N01A'?u.runtime.attributes.int*(.1+.2*rank):0};
+}
+function impactOrb(w,u,v,orb){
+  if(w.spellImmune(v))return;
+  const r=orb.rank;
+  if(orb.wisdom)w.hurt(u,v,orb.wisdom,'heroMagic');
+  if(orb.flight==='venomShot'){
+    const previous=v.skillSlows?.A09V&&w.releasedSpells.find(s=>s.poison&&!s.done&&s.caster===u&&s.target===v);
+    slowHero(w,v,'A09V',2,.1*r,.1*r);
+    if(previous){previous.count=2;previous.rank=r;return;}
+    const debuffs=v.skillSlows;
+    const poison={caster:u,target:v,poison:true,survivesCaster:true,rank:r,count:2,interval:1,next:w.time+1,
+      action:()=>{if(v.skillSlows===debuffs&&debuffs.A09V&&!w.spellImmune(v))w.hurt(u,v,4+6*poison.rank,true);}};
+    w.releasedSpells.push(poison);
+  }
+  if(orb.flight==='burningShot'){
+    v.spearBurnEnd=w.time+8;
+    batchPulse(w,u,1,8,()=>{if(!w.spellImmune(v))w.hurt(u,v,5*r,true);});
+    Object.assign(w.releasedSpells.at(-1),{target:v,survivesCaster:true});
+  }
+}
+function clearStormArmor(u){
+  if(!u.stormArmor)return;
+  for(const [target,mark] of u.stormArmor)if(target.mobileBuffs?.A1AO===mark)delete target.mobileBuffs.A1AO;
+  u.stormArmor=null;
+}
+function startBorrowedTime(w,u,rank){
+  u.borrowedEnd=w.time+3+rank+(u.bag.includes('aghanim')?1:0);
+  u.runtime.clearMagicDebuffs(true);
+}
+function applySilentCurse(w,u,a,rank){
+  if(!rank)return;
+  const serial=a.spellSerial||0,curse=a.silentCurse={end:w.time+6,serial};
+  batchPulse(w,u,1,6,()=>{
+    if(a.silentCurse!==curse||(a.spellSerial||0)!==serial)return;
+    if(a.mana)a.mana=Math.max(0,a.mana-8*rank);
+    w.hurt(u,a,5+15*rank,true);
+  });
+  Object.assign(w.releasedSpells.at(-1),{target:a,survivesCaster:true});
+}
+function staticCurrent(w,u,v,slot){
+  if(v?.type!=='E002'||!v.levels?.[2]||v.hp<=0||u.team===v.team||w.spellImmune(u))return;
+  const id=heroKits[u.type]?.spells?.[slot]?.id;
+  if(['A09V','A026','A0LZ','A0QN','A0OI','A0DY','A1WB','AHfa'].includes(id))return;
+  const rank=v.levels[2];
+  purgePositiveBuffs(u);
+  slowHero(w,u,'current',.5*rank,1);
+  spellRing(w,v,u,'purgeCast',0);
+  w.effects.push({id:++w.serial,kind:'arc',team:v.team,x:u.x,y:u.y,origin:{x:v.x,y:v.y},end:w.time+.35});
+  w.hurt(v,u,10+30*rank,true);
+}
+function netherBash(w,u,v){
+  const rank=u.levels[2];
+  if(!rank||!mobileSpellTarget(w,u,v)||!w.organicAttackTarget(v))return;
+  const angle=Math.atan2(v.y-u.y,v.x-u.x);
+  spellRing(w,u,v,'bashHit',0);
+  stunUnit(w,v,.8+.2*rank);
+  (v.forceMove??=[]).push({bash:true,relative:true,n:0,steps:80+20*rank,at:w.time+.01,
+    dx:2*Math.cos(angle),dy:2*Math.sin(angle)});
+  w.hurt(u,v,w.movementSpeed(u,false)*(.16+.06*rank),true);
+  batchBuff(w,u,'bashSpeed',3,{move:.15});
+}
+// JASS MC3 samples a square of destructibles and a circular h0BT group every .1s.
+function guiseCover(w,u){
+  return w.trees?.some(tree=>!tree.cut&&Math.abs(tree.x-u.x)<=375&&Math.abs(tree.y-u.y)<=375)||
+    w.units.some(v=>v.type==='h0BT'&&v.hp>0&&w.distance(v,u)<=375);
+}
+function endGuise(u){
+  u.guise=null;u.guiseCastEnd=0;
+  if(u.mobileBuffs)delete u.mobileBuffs.A01Z;
+  u.runtime?.updateInvisibility();
+}
+function checkGuise(w,u){
+  const g=u.guise;
+  if(!g)return;
+  if(u.hp<=0||w.time>=g.end){endGuise(u);return;}
+  if(w.time<g.next)return;
+  g.next=w.time+.1;
+  if(guiseCover(w,u))g.grace=w.time+1;
+  else if(w.time>=g.grace){endGuise(u);return;}
+}
+function burrowStrike(w,u,point,angle,rank){
+  w.effects.push({id:++w.serial,kind:'burrowDust',team:u.team,x:u.x,y:u.y,end:w.time+3});
+  const x=u.x,y=u.y,dist=w.distance(u,point),length=Math.max(150,dist);
+  const dx=Math.cos(angle),dy=Math.sin(angle),targets=new Set();
+  const start=w.time,steps=Math.ceil(length/150),spacing=length/steps;
+  const destination={x:point.x,y:point.y};
+  batchPulse(w,u,dist/2000,1,()=>{
+    relocateUnit(u,w.openGround(destination.x,destination.y));w.sightCache.clear();
+  });
+  // DS1 travels independently of the caster's arrival. Apply damage on landing.
+  const wave={caster:u,next:start+.0625,interval:.0625,travel:0,spikes:0};
+  wave.advance=()=>{
+    wave.travel=Math.min(length,wave.travel+100);
+    const pos={x:x+dx*wave.travel,y:y+dy*wave.travel};
+    if(wave.travel+1e-6>=(wave.spikes+1)*spacing){
+      wave.spikes++;
+      w.effects.push({id:++w.serial,kind:'impaleSpike',team:u.team,...pos,end:wave.next+1.4});
+    }
+    for(const a of nearbyEnemies(w,u,pos,175)){
+      if(targets.has(a))continue;
+      targets.add(a);a.impaleStart=wave.next;
+      stunUnit(w,a,.52+1.65);
+      w.effects.push({id:++w.serial,kind:'impaleHit',team:u.team,x:a.x,y:a.y,end:wave.next+.55});
+      batchPulse(w,u,.52,1,()=>w.hurt(u,a,40+60*rank,true),wave.next+.52-w.time);
+      Object.assign(w.releasedSpells.at(-1),{target:a,survivesCaster:true});
+    }
+    wave.done=wave.travel>=length;
+  };
+  w.releasedSpells.push(wave);
+}
+// A073/A03J/A04J/A04M/A04N and u00G. Each spirit flies out, attacks and
+// returns independently. The field receives positions, never hidden target ids.
+function exorcism(w,u,rank){
+  const count=[4,12,21][rank-1]+[0,3,4,5,6][u.levels[2]||0];
+  const start=w.time,end=start+30;
+  u.exorcismEnd=end;
+  const ghosts=Array.from({length:count},(_,i)=>({
+    x:u.x,y:u.y,phase:i*2.399963,ready:start+i*.1,damage:0,returning:false
+  }));
+  const fx={id:++w.serial,team:u.team,kind:'exorcism',follow:u,x:u.x,y:u.y,end:end+3,spirits:count,ghosts};
+  w.effects.push(fx);
+  const spell={caster:u,next:start+.05,interval:.05};
+  const valid=v=>v.hp>0&&v.team!==u.team&&!v.ward&&!v.healingWard&&!v.omni&&
+    !(v.cycloneEnd>w.time)&&w.distance(u,v)<=700&&w.visibleTo(u.team,v);
+  spell.advance=()=>{
+    const now=spell.next;
+    if(u.hp<=0){spell.done=true;fx.end=w.time;return;}
+    let active=0,pool;
+    for(let i=0;i<ghosts.length;i++){
+      const g=ghosts[i];
+      if(g.home)continue;
+      const recall=now>=end-1e-7;
+      if(recall){g.target=null;g.returning=true;}
+      if(g.target&&!valid(g.target))g.target=null;
+      if(!g.target&&!g.returning&&now>=g.ready){
+        pool??=w.units.filter(valid);
+        if(pool.length)g.target=pool[(i+Math.floor(now-start))%pool.length];
+      }
+      const theta=g.phase+(now-start)*1.3;
+      const goal=g.target||(g.returning?u:{x:u.x+140*Math.cos(theta),y:u.y+140*Math.sin(theta)});
+      const dx=goal.x-g.x,dy=goal.y-g.y,d=Math.hypot(dx,dy),stride=recall?50:25;
+      const step=Math.min(1,stride/(d||1));
+      g.x+=dx*step;g.y+=dy*step;
+      if(d<=stride+10){
+        if(recall){
+          restoreHealth(u,g.damage*.25);g.home=true;continue;
+        }
+        if(g.returning)g.returning=false;
+        else if(g.target){
+          const v=g.target,hp=v.hp;
+          if(hp>0)w.hurt(u,v,53+Math.floor(Math.random()*6),false,0,'heroPhysical');
+          g.damage+=Math.max(0,hp-v.hp);
+          g.target=null;g.returning=true;g.ready=now+1;
+        }
+      }
+      active++;
+    }
+    if(!active){spell.done=true;fx.end=w.time;}
+    else if(now>=end)fx.end=now+.2;
+  };
+  w.releasedSpells.push(spell);
+}
+function mobileRelease(w,u,c){
+  const r=c.rank,v=c.target,p=c.point||u,t=w.time,id=this.spells[c.n].id;
+  if(attackOrbs[u.type]?.[0]===c.n&&w.release){
+    u.victim=v;w.release(u,r);return;
+  }
+  const foes=(center,radius)=>nearbyEnemies(w,u,center,radius);
+  const hit=(target,damage,kind=true)=>w.hurt(u,target,damage,kind);
+  const physical=(target,damage)=>w.hurt(u,target,damage,false,0,'heroPhysical');
+  const pulse=(interval,count,fn,delay)=>{
+    batchPulse(w,u,interval,count,fn,delay);
+    if(v&&id!=='A0SW')w.releasedSpells.at(-1).target=v;
+  };
+  const impact=(kind,target,duration)=>w.effects.push({id:++w.serial,kind,team:u.team,x:target.x,y:target.y,end:w.time+duration});
+  const aura=(kind,duration)=>w.effects.push({id:++w.serial,kind,team:u.team,follow:u,x:u.x,y:u.y,end:t+duration});
+  const buff=(target,duration,bonus)=>batchBuff(w,target,id,duration,bonus);
+  const move=point=>{relocateUnit(u,w.openGround(point.x,point.y));w.sightCache.clear();};
+  if(u.type==='H008'&&u.levels[3]){
+    const rank=u.levels[3];
+    u.warpath=[...(u.warpath||[]).filter(end=>end>t),t+14];
+    const stacks=Math.min(4+rank,u.warpath.length);
+    batchBuff(w,u,'warpath',14,{damage:stacks*(15+5*rank),move:stacks*(.02+.01*rank)});
+  }
+  switch(id){
+    case 'A0FW': {
+      batchFlight(w,u,v,'gooFlight',1000);
+      const stacks=Math.min(4,(v.gooEnd>t?v.gooStacks:0)+1);
+      v.gooStacks=stacks;v.gooEnd=t+5;
+      buff(v,5,{armor:-Math.ceil(r/2)*stacks});
+      slowHero(w,v,id,5,.2+.03*r*stacks);break;
+    }
+    case 'A0GP':batchQuills(w,u,r);break;
+    case 'A042':impact('lucentBeam',v,3);stunUnit(w,v,.6);hit(v,75*r);break;
+    case 'A054': {
+      const counts=new Map(),upgraded=u.bag?.includes('aghanim'),beams=2+(upgraded?4:3)*r;
+      aura('lunarOwl',.6*beams);
+      pulse(.6,beams,()=>{
+        const candidates=foes(u,700).filter(a=>(counts.get(a)||0)<(upgraded?60:4)&&w.visibleTo(u.team,a));
+        const a=candidates[Math.floor(Math.random()*candidates.length)];
+        if(!a){
+          const phase=counts.size+w.time*5;
+          impact('lucentBeam',{x:u.x+330*Math.cos(phase),y:u.y+330*Math.sin(phase)},3);
+        }else{impact('lucentBeam',a,3);counts.set(a,(counts.get(a)||0)+1);hit(a,75*u.levels[0]);}
+      },0);break;
+    }
+    case 'A09V':case 'A080': {
+      batchFlight(w,u,v,id==='A080'?'strikeShot':'venomShot',1000);
+      const ult=id==='A080',duration=ult?5:2,slow=ult?.2+.2*r:.1*r;
+      slowHero(w,v,id,duration,slow,slow);
+      pulse(1,duration,()=>hit(v,ult?[60,100,145][r-1]:4+6*r));break;
+    }
+    case 'A02H':impact('pactHit',v,1);stunUnit(w,v,.01);slowHero(w,v,id,w.isDaytime()?2:4,.5,.35);hit(v,[90,160,255,335][r-1]);break;
+    case 'A08E':batchSilence(w,v,w.isDaytime()?3:4+r,'A08E');
+      v.fearEnd=t+(w.isDaytime()?3:4+r);v.fearMiss=w.isDaytime()?.1:.5;break;
+    case 'A03K':
+      w.darkUntil=t+50;
+      (w.darkSightUntil??=[0,0])[1-u.team]=w.darkUntil;
+      w.syncSightDay();
+      break;
+    case 'A2TT':u.runtime.clearMagicDebuffs();u.rageMagicEnd=t+2+r;buff(u,2+r,{attack:[.3,.45,.6,.8][r-1]});break;
+    case 'A194':slowHero(w,v,id,8,.7);
+      if(v.skillSlows?.A194)Object.assign(v.skillSlows.A194,{start:t,curve:[.7,.7,.6,.5,.3,.1,0,0]});
+      v.woundsEnd=t+8;v.woundsHeal=.1+.05*r;break;
+    case 'A0SW':
+      u.runtime.clearMagicDebuffs(true);
+      u.infestHost=v;u.infestEntryEnd=t+.5;u.consumePoseEnd=0;u.infestRank=r;u.infestEnd=Infinity;
+      u.dir=[0,0];u.order=false;u.aggro=null;
+      if(!v.runtime&&!v.illusion){
+        v.master=u;v.team=u.team;v.aggro=null;v.returning=false;
+        if(v.maxMana)v.mana=v.maxMana;
+      }
+      relocateUnit(u,v);w.sightCache.clear();break;
+    case 'A05V':
+      impact('pulseCast',u,1);
+      for(const a of w.units){
+        if(a.hp<=0||a.structure||a.ward||a.healingWard||w.distance(u,a)>500)continue;
+        if(a.team!==u.team&&!mobileSpellTarget(w,u,a))continue;
+        batchMissile(w,u,u,a,'pulseFlight',400,()=>{
+          if(a.team===u.team)restoreHealth(a,50+20*r);
+          else if(mobileSpellTarget(w,u,a))hit(a,[75,125,200,275][r-1]);
+        });
+      }break;
+    case 'A067':{
+      const factor=(u.bag?.includes('aghanim')?[.6,.9,1.2]:[.4,.6,.9])[r-1];
+      v.scytheEnd=t+1.5;if(u.bag?.includes('aghanim'))v.scytheScepterEnd=t+1.51;
+      w.scytheCaster=u;
+      stunUnit(w,v,1.5);pulse(1.5,1,()=>{impact('scytheHit',v,1);hit(v,(v.maxHp-v.hp)*factor);});
+      w.releasedSpells.at(-1).survivesCaster=true;break;
+    }
+    case 'A030':buff(u,2+2*r,{attack:1.3});break;
+    case 'A2UO':batchFlight(w,u,v,'fireArrowFlight',1000);physical(v,w.attackAmount(u)+20+10*r);break;
+    case 'A025':case 'A07A':
+      buff(u,15+5*r,{move:id==='A025'?.11*r:0});
+      u.skillFadeAt=t+(id==='A025'?.6:1.25-.25*r);break;
+    case 'A04Q': {
+      impact('pactCast',u,1);impact('pactHit',v,1);
+      // 6.83d H64: truncate both bonuses independently from the victim's current life.
+      const life=v.hp,hp=Math.floor(life*(35+15*r)/100),damage=Math.floor(life*(35+15*r)/1000);
+      hit(v,Math.max(1,life*10),'pure');
+      if(u.hp<=0)break;
+      const before=u.hp;
+      buff(u,35,{hp,damage});
+      u.runtime.refreshStats();
+      u.hp=Math.min(u.maxHp,before+hp);
+      break;
+    }
+    case 'A004':{
+      const visited=new Set();
+      const toss=(source,target)=>{
+        visited.add(target);
+        batchMissile(w,u,source,target,'shurikenFlight',1000,()=>{
+          if(mobileSpellTarget(w,u,target)){
+            stunUnit(w,target,.01);hit(target,[100,200,250,325][r-1]);
+          }
+          const candidates=foes(target,900).filter(a=>!visited.has(a)&&a.trackEnd>w.time);
+          if(candidates.length)toss(target,candidates[Math.floor(Math.random()*candidates.length)]);
+        });
+      };
+      toss(u,v);break;
+    }
+    case 'A0B4':v.trackSightEnd=t+30;v.trackOwner=u;v.trackRank=r;v.trackEnd=t+30;break;
+    case 'A1E7':{
+      // war3map.j AS5 / AK5. Reset the hit group at the turnaround.
+      aura('plasmaField',2.4);u.plasmaEnd=t+2.4;
+      const visited=new Set();
+      batchPulse(w,u,.06,40,left=>{
+        const step=41-left,radius=36*Math.min(step,41-step);
+        for(const a of foes(u,radius+100)){
+          if(visited.has(a))continue;
+          const d=w.distance(u,a);
+          if(Math.abs(d-radius)>100)continue;
+          const angle=Math.atan2(a.y-u.y,a.x-u.x),sector=Math.PI/18;
+          if(d*d+radius*radius-2*d*radius*Math.cos(angle-Math.round(angle/sector)*sector)>10000)continue;
+          visited.add(a);impact('plasmaHit',a,.45);
+          hit(a,(10+20*r+(80+50*r)*radius/700)*.5);
+        }
+        if(step===20)visited.clear();
+      });break;
+    }
+    case 'A1DP': {
+      let stolen=0;
+      const link={caster:u,target:v,staticLink:true,next:t+.05,interval:.05,advance(){
+        // B45 starts the 18-second retention timer when the tether breaks.
+        if(u.hp<=0||v.hp<=0||w.distance(u,v)>700||link.next>t+8+1e-8){
+          link.done=true;
+          for(const unit of [u,v]){
+            const mark=unit.mobileBuffs?.[id];
+            if(mark?.source===u.id)mark.end=unit.hp>0?link.next+18:w.time;
+          }
+          return;
+        }
+        if(link.next+1e-8>=t+1+stolen/(7*r)){
+          stolen+=7*r;
+          buff(u,26,{damage:stolen,source:u.id});buff(v,26,{damage:-stolen,source:u.id});
+        }
+      }};
+      w.releasedSpells.push(link);break;
+    }
+    case 'A1AO':{
+      // BV5 fires on tick 1 and every interval thereafter. All armor stacks
+      // end together when the storm expires or its caster dies (BA5).
+      const upgraded=u.bag.includes('aghanim'),interval=(upgraded?[.55,.45,.35]:[.7,.6,.5])[r-1];
+      clearStormArmor(u);
+      const end=t+30,armor=new Map();
+      aura('stormEye',30);
+      const strike=()=>{
+        if(u.stormArmor!==armor)return;
+        let a;
+        for(const enemy of w.units){
+          if(enemy.team===u.team||enemy.hp<=0||enemy.ward||enemy.healingWard||enemy.omni||
+             enemy.cycloneEnd>w.time||enemy.type==='n00L'||enemy.type==='emow'||enemy.type==='uzig'||
+             (enemy.structure&&!upgraded)||w.distance(u,enemy)>525||!w.visibleTo(u.team,enemy))continue;
+          if(!a||enemy.hp<a.hp)a=enemy;
+        }
+        if(!a)return;
+        impact('thunder',a,.32);
+        if(!a.structure){
+          const old=a.mobileBuffs?.A1AO;
+          batchBuff(w,a,id,end-w.time,{armor:(old?.end>w.time?old.armor:0)-1});
+          armor.set(a,a.mobileBuffs.A1AO);
+        }
+        batchPulse(w,u,.3,1,()=>physical(a,25+12.5*r));
+        Object.assign(w.releasedSpells.at(-1),{target:a,survivesCaster:true});
+      };
+      batchPulse(w,u,.05,1,strike);
+      batchPulse(w,u,interval,Math.floor(30/interval),strike);
+      u.stormArmor=armor;u.stormEnd=end;
+      break;
+    }
+    case 'A0I3':
+      // CP4/CR4: resolve the target before the separate, potentially lethal self hit.
+      impact('coilHit',v,1);
+      if(v.team===u.team)restoreHealth(v,50+50*r);else hit(v,50+50*r);
+      if(u.hp>0)w.hurt(u,u,50+25*r,'heroMagic',0,false,'selfDamage');
+      break;
+    case 'A0MF':{
+      v.runtime?.clearMagicDebuffs(true);
+      if(v.aphotic)burstAphotic(w,v);
+      const shield=v.aphotic={end:t+15,hp:80+30*r,owner:u,damage:80+30*r};
+      pulse(15,1,()=>{if(v.aphotic===shield)burstAphotic(w,v);});
+      w.releasedSpells.at(-1).survivesCaster=true;break;
+    }
+    case 'A0NS':startBorrowedTime(w,u,r);break;
+    case 'A0QP':{
+      v.vitalityEnd=t+16;
+      pulse(.125,128,()=>{
+        const attribute=v.runtime?.attributes[v.stats.primary.toLowerCase()]||0;
+        restoreHealth(v,(10+(v.hp>v.maxHp*.4?.05:.2)*r*attribute)/8);
+      });
+      w.releasedSpells.at(-1).survivesCaster=true;
+      break;
+    }
+    case 'A0QN':batchFlight(w,u,v,'burningShot',1000);v.spearBurnEnd=t+8;spendHealthNonlethal(u,15);physical(v,w.attackAmount(u));pulse(1,8,()=>hit(v,5*r));break;
+    case 'A0QR':
+      u.lifeBreak={target:v,rank:r,x:v.x,y:v.y,next:t+.015,scepter:u.bag.includes('aghanim')};
+      u.dir=[0,0];u.attackLock=u.aggro=u.destination=null;u.order=false;
+      break;
+    case 'A2JB': {
+      impact('oddsHit',p,1.2);
+      const enemies=foes(p,355),heroes=enemies.filter(a=>w.combatHero(a)).length;
+      const damage=40*r+(enemies.length-heroes)*(12+2*r)+heroes*(5+15*r);
+      for(const a of enemies){
+        if(a.illusion||a.summoner||a.summoned)hit(a,a.maxHp*.25);
+        if(a.hp>0)hit(a,damage);
+      }
+      buff(u,7,{move:.03*enemies.length+.06*heroes});break;
+    }
+    case 'A2J2':v.runtime?.clearMagicDebuffs(true);buff(v,5,{attack:.3+.3*r});pulse(1,5,()=>{restoreHealth(v,20+10*r);v.pressHealEnd=w.time+1.9;});w.releasedSpells.at(-1).survivesCaster=true;break;
+    case 'A2CI':
+      if(!w.combatHero(v)||v.team===u.team)return;
+      interruptSilencedCast(v);
+      for(const [a,b] of [[u,v],[v,u]]){a.tauntEnd=t+3.25+.75*r;a.tauntTarget=b;a.duel={opponent:b,end:a.tauntEnd,reward:6+4*r};}
+      break;
+    case 'A1C0':u.splitShot=!u.splitShot;break;
+    case 'A0MP':u.manaShield=!u.manaShield;break;
+    case 'A1AT':{
+      impact('gazeCast',u,1);
+      u.gazeEnd=t+6;
+      const exposure=new Map();
+      const scan=()=>{
+        for(const target of w.units){
+          if(target.team===u.team||target.hp<=0||target.structure||target.ancientCreep||w.hasUnitMarker(target,'A04R')||w.distance(u,target)>1025)continue;
+          const facing=Math.atan2(u.y-target.y,u.x-target.x);
+          if(Math.cos(target.angle-facing)<=Math.cos(85*Math.PI/180))continue;
+          const ticks=(exposure.get(target)||0)+1;
+          exposure.set(target,ticks);
+          slowHero(w,target,id,Math.max(0,t+6-w.time),.5,.5);
+          if(ticks===100){
+            if(target.illusion){w.hurt(u,target,target.maxHp*100,'pure');continue;}
+            target.stoneGazeEnd=w.time+3;target.stoneGazeBonus=.2+.1*r;
+            stunUnit(w,target,3);
+          }
+        }
+      };
+      scan();batchPulse(w,u,.02,300,scan);
+      w.releasedSpells.at(-1).survivesCaster=true;
+      break;
+    }
+    case 'A0G2':{
+      const visited=new Set([v]);
+      const flight={id:++w.serial,kind:"mysticSnake",angle:u.angle,caster:u,x:u.x,y:u.y,next:t+.03,interval:.03,snakeTarget:v,stolen:0,hits:0,manaHits:0};
+      flight.advance=()=>{
+        const target=flight.snakeTarget;
+        const angle=Math.atan2(target.y-flight.y,target.x-flight.x);
+        flight.angle=angle;
+        flight.x+=24*Math.cos(angle);flight.y+=24*Math.sin(angle);
+        if(w.distance(flight,target)>=60)return;
+        flight.x=target.x;flight.y=target.y;
+        if(target===u){u.mana=Math.min(u.maxMana,u.mana+flight.stolen);flight.done=true;return;}
+        if(target.hp>0&&(!w.hasInvisibilityMarker(target)||w.visibleTo(u.team,target))){
+          const damage=(40+40*r)*(1+.25*flight.hits++);
+          if(target.stoneGazeEnd>w.time)hit(target,damage/(1.2+.1*u.levels[3]),'heroMagic');
+          else hit(target,damage);
+          if(target.mana>0){
+            const drained=Math.min(target.mana,5+15*r+.25*flight.manaHits++*(10+10*r));
+            target.mana-=drained;flight.stolen+=drained;
+          }
+        }
+        let next=u,nearest=Infinity;
+        if(flight.hits<2+r)for(const other of w.units){
+          if(other.team!==target.team||other.hp<=0||other.structure||visited.has(other)||w.hasUnitMarker(other,'A04R'))continue;
+          if(w.hasInvisibilityMarker(other)&&!w.visibleTo(u.team,other))continue;
+          const distance=w.distance(target,other);
+          if(distance<=500&&distance<nearest){next=other;nearest=distance;}
+        }
+        flight.snakeTarget=next;visited.add(next);
+      };
+      w.releasedSpells.push(flight);
+      break;
+    }
+    case 'A1P8':
+      u.dir=[0,0];u.order=false;u.attackLock=u.aggro=u.destination=null;
+      u.angle=Math.atan2(v.y-u.y,v.x-u.x);
+      u.charge={target:v,rank:r,end:t+50,next:t+.02,hit:new Set()};
+      syncChargeSight(w,u);
+      break;
+    case 'A0G4':{
+      const angle=Math.atan2(v.y-u.y,v.x-u.x);
+      move({x:v.x+80*Math.cos(angle),y:v.y+80*Math.sin(angle)});
+      u.aggro=v;u.attackLock=v;u.order=true;u.angle=angle+Math.PI;
+      if(u.bag.includes('aghanim')){
+        for(const enemy of nearbyEnemies(w,u,u,275))netherBash(w,u,enemy);
+      }else netherBash(w,u,v);
+      hit(v,50+100*r);break;
+    }
+    case 'A30F':buff(u,6,{});u.hasteAuraStart=t;u.nextMobileAura=t;break;
+    case 'A311':buff(v,8+r,{amplify:.2+.05*r});break;
+    case 'A2X9':{
+      const center={x:p.x,y:p.y};
+      impact('bloodRite',center,3);
+      batchPulse(w,u,3,1,()=>{
+        impact('silenceField',center,.6);
+        for(const a of foes(center,625)){
+          if(w.distance(center,a)<=600)batchSilence(w,a,2+r,'A2X9');
+          hit(a,80+40*r,true);
+        }
+      });
+      w.releasedSpells.at(-1).survivesCaster=true;break;
+    }
+    case 'A0LH': {
+      v.ruptureEnd=t+12;
+      let last={x:v.x,y:v.y};
+      pulse(.25,48,()=>{const d=w.distance(last,v);last={x:v.x,y:v.y};if(d>0&&d<=1300){impact('ruptureHit',v,.25);hit(v,d*.2*r,'pure');}});break;
+    }
+    case 'A06O':burrowStrike(w,u,p,c.angle??Math.atan2(p.y-u.y,p.x-u.x),r);break;
+    case 'A02M':{
+      // A02M and its witchcraft variants have the same expanding wave.
+      const x=u.x,y=u.y,dx=Math.cos(c.angle),dy=Math.sin(c.angle),length=700,speed=1100;
+      batchFlight(w,u,{x:x+length*dx,y:y+length*dy},'carrionFlight',speed);
+      const seen=new Set(),steps=Math.ceil(length/(speed*.02));
+      const sweep=distance=>{
+        const center={x:x+distance*dx,y:y+distance*dy};
+        for(const a of foes(center,110+190*distance/length)){
+          if(seen.has(a))continue;
+          seen.add(a);impact('carrionHit',a,.9);hit(a,[100,175,250,300][r-1]);
+        }
+      };
+      sweep(0);
+      batchPulse(w,u,length/speed/steps,steps,left=>sweep(length*(steps-left+1)/steps));
+      w.releasedSpells.at(-1).survivesCaster=true;
+      break;
+    }
+    case 'A0P6':impact('silenceField',p,.6);for(const a of foes(p,425))batchSilence(w,a,2+r,'A0P6');break;
+    case 'A073':exorcism(w,u,r);break;
+    case 'A01Z':{
+      v.guiseCastEnd=t+1;
+      if(!guiseCover(w,v)){endGuise(v);break;}
+      v.guise={end:t+15*r,grace:t+1,next:t+.1,self:v===u};
+      buff(v,15*r,{move:.1});
+      v.runtime?.updateInvisibility();
+      break;
+    }
+    case 'A26N':{
+      slowHero(w,v,id,4.5,.28);
+      const drain=()=>{
+        impact('seedHeal',v,.7);
+        for(const a of w.units)if(a.team===u.team&&a.hp>0&&!a.structure&&!a.ward&&w.distance(a,v)<=525)
+          batchMissile(w,u,v,a,'seedFlight',400,()=>restoreHealth(a,15*r));
+        hit(v,15*r);
+      };
+      // MQ3 fires once immediately, each second, and at 4.5 seconds.
+      drain();
+      for(const [interval,count] of [[1,4],[4.5,1]]){
+        pulse(interval,count,drain);w.releasedSpells.at(-1).survivesCaster=true;
+      }
+      break;
+    }
+    case 'A2ML':{
+      v.livingHits=3+r;buff(v,15,{block:20*r});
+      const armor=v.mobileBuffs[id];
+      pulse(1,15,()=>{
+        if(v.livingHits>0&&v.mobileBuffs?.[id]===armor)restoreHealth(v,1+3*r);
+      });
+      w.releasedSpells.at(-1).survivesCaster=true;
+      break;
+    }
+    case 'A07Z':for(const a of w.units){
+      if(a.team===u.team||a.hp<=0||a.structure||a.ward||a.healingWard||a.siege||a.omni||a.cycloneEnd>t||w.distance(u,a)>700)continue;
+      // MG3:50888-50892 creates dummy e022 at each victim's feet, adds A316
+      // (= AEer, Dur 3/3.75/4.5s) and orders "entanglingroots" on it. Root and
+      // field share one end. The literal EntanglingRoots target model is
+      // absent from local wc3/ + the 6.83d W3X, so this is an explicit
+      // stand-in: reuse W3X effects/EntanglingBonesTarget.mdx, already wired
+      // as groundEffectArt.pitOfMalice, on a released ground zone.
+      const end=Math.max(a.overgrowthEnd||0,t+2.25+.75*r);
+      a.overgrowthEnd=end;
+      const field=w.releasedSpells?.find?.(s=>s.overgrowthRoot===a&&!s.done);
+      if(field){field.end=end;field.x=a.x;field.y=a.y;}
+      else w.releasedSpells?.push({id:++w.serial,caster:u,kind:'pitOfMalice',x:a.x,y:a.y,angle:0,end,
+        target:a,overgrowthRoot:a,
+        _tick(world,s){
+          if(s.target&&s.target.hp>0){s.x=s.target.x;s.y=s.target.y;}
+          if(world.time>=s.end-1e-8)s.done=true;
+        }});
+    }break;
+    case 'A14L':impact('curseHit',p,1);for(const a of foes(p,350))applySilentCurse(w,u,a,r);break;
+    case 'A0LZ':batchFlight(w,u,v,'wisdomFlight',1000);physical(v,w.attackAmount(u));hit(v,u.runtime.attributes.int*(.1+.2*r),'heroMagic');break;
+    case 'A2NT':v.lastWord={end:t+5,owner:u,rank:r};break;
+    case 'A0L3':{
+      impact('silenceField',u,.6);
+      const curseRank=u.bag.includes('aghanim')?u.levels[0]:0;
+      for(const a of w.units)if(a.team!==u.team&&a.hp>0&&!a.structure&&!a.ward){
+        if(curseRank&&w.combatHero(a)&&mobileSpellTarget(w,u,a)&&w.distance(a,{x:0,y:0})<=9999)
+          applySilentCurse(w,u,a,curseRank);
+        batchSilence(w,a,3+r,'A0L3');
+      }
+      break;
+    }
+    case 'A0H0':case 'A06R':{
+      const sand=id==='A0H0',end=t+(sand?20*r:2);
+      const effect={id:++w.serial,kind:sand?'sandStorm':'epicenterCharge',team:u.team,x:u.x,y:u.y,end};
+      // The snapshot derives this effect from the live channel, never a detached timer.
+      u.abilityCast={kind:effect.kind,channel:true,n:c.n,rank:r,end,next:t+.5,effect};
+      if(sand)u.runtime.updateInvisibility();
+      break;
+    }
+    case 'A08X':slowHero(w,v,id,2+r,.32,.64);buff(u,2+r,{move:.32,attack:.64});break;
+    case 'A1NA':{
+      updateSoulCharges(u,t);
+      const damage=20+65*Math.min(2+r,u.soulCharges||0);
+      u.soulCharges=0;u.soulEvents=null;u.soulCastEnd=t+.55;
+      batchMissile(w,u,u,v,'soulAssumption',1000,()=>{
+        w.soulAssumptionHit=true;
+        try{hit(v,damage);}finally{w.soulAssumptionHit=false;}
+      });
+      break;
+    }
+    case 'A1NE':{
+      for(const old of w.units)if(old.familiarRank&&old.master===u)old.hp=0;
+      const types=[['u014','u015','u016'],['u01D','u01E','u01F'],['u01R','u01S','u01T']];
+      const offsets=[[75,75],[-75,75],[75,0]];
+      const count=u.bag.includes('aghanim')?3:2;
+      for(let i=0;i<count;i++){
+        const [dx,dy]=offsets[i];
+        const pet=w.spawn(types[i][r-1],u.team,u.x+dx,u.y+dy);
+        impact('chillSummon',pet,1);
+        Object.assign(pet,{master:u,summoner:u,flying:true,familiarRank:r,familiarCharges:7,
+          familiarRecharge:t+15});
+      }
+      break;
+    }
+    default:throw Error('Unhandled mobile skill '+id);
+  }
+}
+function mobileAttack(w,u,v,damage){
+  if(u.type==='H00V'&&u.splitShot&&u.levels[0])damage*=.8;
+  if(v.structure||v.ward)return damage;
+  const [,b,r]=u.levels,t=w.time;
+  if(u.type==='EC77'&&b)damage+=2.5*b*2**Math.min(4,Math.floor(5*(1-v.hp/v.maxHp)));
+  if(u.type==='U00C'&&b){
+    spellRing(w,u,u,'feastHit',0);
+    const extra=v.hp*(.03+.01*b);restoreHealth(u,extra);damage+=extra;
+  }
+  if(u.type==='Naka'&&b&&!(u.ready[1]>t)){
+    spellRing(w,u,v,'jinadaHit',0);
+    u.ready[1]=t+14-2*b;slowHero(w,v,'jinada',3,.25,.25);damage*=1.25+.25*b;
+  }
+  if(u.type==='Udea'&&r&&u.team!==v.team){
+    slowHero(w,v,'frostmourne',2.5,.05*r,.05*r);
+    v.skillSlows.frostmourne.rank=r;
+  }
+  if(u.type==='U00K'&&r)v.caustic={owner:u,end:t+8,rank:r};
+  return damage;
+}
+function mobileLanded(w,u,v){
+  const moon=u.type==='E005'&&u.levels[1],split=u.type==='H00V'&&u.splitShot;
+  if(!moon&&(!split||!u.levels[0]))return;
+  const visited=new Set([v]);
+  let center=moon?v:u;
+  for(let i=0;i<(moon?[1,2,3,6][moon-1]:u.levels[0]);i++){
+    const a=nearbyEnemies(w,u,center,moon?500:700).find(a=>!visited.has(a));
+    if(!a)break;
+    visited.add(a);
+    w.effects.push({id:++w.serial,kind:moon?'moonBounce':'splitArrow',team:u.team,
+      origin:{x:center.x,y:center.y},x:a.x,y:a.y,end:w.time+.32});
+    w.hurt(u,a,w.attackAmount(u)*(moon?.65**(i+1):.8),false,0,'heroPhysical');
+    if(moon)center=a;
+  }
+}
+// HZ3 / HG3 (war3map.j 46590–46689). Only movement grants magic immunity.
+function advanceLifeBreak(w,u){
+  const leap=u.lifeBreak,v=leap.target;
+  while(leap.next<=w.time+1e-8){
+    if(u.hp<=0||v.hp<=0||w.distance(leap,v)>1400||incapacitated(u,w.time)||u.hexEnd>w.time){
+      u.lifeBreak=null;return;
+    }
+    if(w.distance(u,v)<125){
+      u.lifeBreak=null;u.aggro=v;u.attackLock=v;u.order=true;
+      spellRing(w,u,u,'ruptureHit',0);spellRing(w,u,v,'lifeBreakHit',0);
+      if(!w.spellImmune(v))slowHero(w,v,'A0QR',3+leap.rank,.3+.1*leap.rank);
+      w.hurt(u,u,u.hp*.35,true,0,false,'selfDamage');
+      w.hurt(u,v,v.hp*(leap.scepter?.65:.35),true);
+      return;
+    }
+    leap.next+=.015;leap.x=v.x;leap.y=v.y;
+    u.angle=Math.atan2(v.y-u.y,v.x-u.x);
+    advanceDisplacement(u,u.x+15*Math.cos(u.angle),u.y+15*Math.sin(u.angle));
+  }
+}
+// EI5 / E05: allied o00Q follows the victim, 400 flying sight day and night.
+function syncChargeSight(w,u){
+  const c=u.charge,v=c.target;
+  if(!c.sight){
+    c.sight={kind:'reveal',team:u.team,radius:400,flying:true};
+    w.reveals.push(c.sight);
+  }
+  const s=c.sight;
+  if(s.x===v.x&&s.y===v.y&&s.end===c.end)return;
+  s.x=v.x;s.y=v.y;s.end=c.end;
+  w.sightCache.clear();w.fogAt=0;
+}
+function endSpiritCharge(w,u,clearRadius=200){
+  const sight=u.charge?.sight;
+  if(sight){
+    w.reveals=w.reveals.filter(r=>r!==sight);
+    w.sightCache.clear();w.fogAt=0;
+  }
+  u.charge=null;
+  // E05 restores pathing and calls UPI on a square at the end of the charge.
+  w.cutForceTrees(u,false,clearRadius);
+  w.restoreHeroGround(u,true);
+  u.ready[0]=u.hp>0?w.time+12:w.time;
+}
+function advanceSpiritCharge(w,u){
+  const charge=u.charge;
+  if(!charge)return;
+  if(u.hp<=0||incapacitated(u,w.time)||u.ensnareEnd>w.time||u.overgrowthEnd>w.time||w.time>=charge.end){
+    endSpiritCharge(w,u);return;
+  }
+  u.ready[0]=w.time+12;
+  if(charge.target.hp<=0){
+    charge.target=w.nearest(charge.target,4000,v=>mobileSpellTarget(w,u,v)&&w.visibleTo(u.team,v));
+    if(!charge.target){endSpiritCharge(w,u,500);return;}
+    charge.end=w.time+50;
+  }
+  syncChargeSight(w,u);
+  const v=charge.target,step=(550+50*charge.rank)*.02;
+  while(charge.next<=w.time+1e-8){
+    charge.next+=.02;
+    const distance=w.distance(u,v);
+    if(distance<100){
+      endSpiritCharge(w,u);u.aggro=v;u.attackLock=v;u.order=true;
+      spellRing(w,u,v,'bashHit',0);stunUnit(w,v,.8+.4*charge.rank);
+      if(u.levels[2])netherBash(w,u,v);
+      return;
+    }
+    u.angle=Math.atan2(v.y-u.y,v.x-u.x);
+    advanceDisplacement(u,u.x+Math.cos(u.angle)*step,u.y+Math.sin(u.angle)*step);
+    for(const enemy of nearbyEnemies(w,u,u,325)){
+      if(enemy===v||charge.hit.has(enemy))continue;
+      charge.hit.add(enemy);
+      netherBash(w,u,enemy);
+    }
+  }
+}
+function leaveInfest(w,u,consume){
+  const host=u.infestHost;
+  if(!host)return;
+  u.infestHost=null;u.infestEnd=0;
+  if(consume)u.consumePoseEnd=w.time+1.5;
+  spellRing(w,u,host,'infestExit',0);
+  relocateUnit(u,w.openGround(host.x,host.y));w.sightCache.clear();
+  if(consume&&!host.runtime&&!host.illusion&&host.hp>0){
+    restoreHealth(u,host.hp);
+    host.master=null;host.team=1-u.team;
+    w.hurt(u,host,1e5,'pure',0,false,null,0,true);
+  }
+  for(const target of nearbyEnemies(w,u,u,725)){
+    const damage=25+125*u.infestRank;
+    batchMissile(w,u,u,target,'infestFlight',600,()=>w.hurt(u,target,damage,true));
+  }
+}
+// Z23: truncate life percent before dividing the missing percentage into 7% bands.
+function berserkerLayers(u){
+  return Math.max(1,Math.min(14,Math.floor((100-Math.trunc(100*u.hp/u.maxHp))/7)));
+}
+// DD4/DE4 and I06 both trigger on attack start, including attacks that later miss.
+function mobileAttackStart(w,u,v){
+  if(u.team===v.team||v.structure||v.ward)return;
+  const mark=v.skillSlows?.frostmourne;
+  const rank=(u.type==='Udea'&&u.levels?.[2])||(mark?.end>w.time&&mark.rank);
+  if(rank)batchBuff(w,u,'frostmourne',4.5,{move:.15,attack:.1*rank});
+  const r=v.type==='E02K'&&v.levels?.[2];
+  if(!r||v.illusion||v.courageReady>w.time||v.hp<=0)return;
+  const attempts=(v.courageMisses||0)+1;
+  if(Math.random()*100>=attempts*[3.646,4.562,5.570,6.668][r-1]){
+    v.courageMisses=attempts;return;
+  }
+  v.courageMisses=0;v.courageReady=w.time+.9;
+  batchBuff(w,v,'courage',1,{attack:10,leech:.2*r,attackerId:u.id});
+}
+// Z35, ZB5: each damage event expires separately. Thresholds are strictly greater.
+function updateSoulCharges(u,t){
+  const events=u.soulEvents;
+  if(!events)return;
+  while(events.length&&events[0].end<=t)events.shift();
+  const total=events.reduce((sum,e)=>sum+e.damage,0);
+  u.soulCharges=Math.min(2+u.levels[1],Math.max(0,Math.ceil(total/110)-1));
+  if(!events.length)u.soulEvents=null;
+}
+function collectSoulDamage(w,from,target,damage){
+  if(!target.runtime||damage<=2||from===target||w.soulAssumptionHit||
+     !(from.runtime||from.summoner||from.master?.runtime||from.illusion||from.type==='n00L'))return;
+  for(const hero of w.players){
+    if(hero.type!=='UC60'||!hero.levels?.[1]||hero.hp<=0||w.distance(hero,target)>=1400)continue;
+    (hero.soulEvents??=[]).push({end:w.time+6,damage});
+    updateSoulCharges(hero,w.time);
+  }
+}
+function mobileClock(w,u){
+  const t=w.time,[a,b,r]=u.levels;
+  if(u.duel?.end<=t)u.duel=null;
+  if(u.stormArmor&&(u.hp<=0||u.stormEnd<=t))clearStormArmor(u);
+  if(u.lifeBreak)advanceLifeBreak(w,u);
+  if(u.charge)advanceSpiritCharge(w,u);
+  if(u.hp<=0){u.mobileBuffs=null;u.warpath=[];u.splitShot=u.manaShield=false;return;}
+  if(u.mobileBuffs?.A04Q?.end<=t){
+    // H44 restores absolute life after removing the capacity bonus.
+    const before=u.hp;
+    delete u.mobileBuffs.A04Q;
+    u.runtime.refreshStats();
+    u.hp=Math.min(before,u.maxHp);
+  }
+  if(u.warpath?.length){
+    u.warpath=u.warpath.filter(end=>end>t);
+    const rank=u.levels[3],stacks=Math.min(4+rank,u.warpath.length);
+    batchBuff(w,u,'warpath',.1,{damage:stacks*(15+5*rank),move:stacks*(.02+.01*rank)});
+  }
+  if(u.infestHost){
+    const host=u.infestHost;
+    if(host.hp<=0||host.runtime&&host.team!==u.team)leaveInfest(w,u,false);
+    else if(host.x!==u.x||host.y!==u.y)relocateUnit(u,host);
+  }
+  if(u.type==='UC60')updateSoulCharges(u,t);
+  if(u.type==='UC60'&&r){
+    u.cloak??=4;
+    while(u.cloakTimers?.[0]<=t+1e-8){u.cloakTimers.shift();u.cloak=Math.min(4,u.cloak+1);}
+  }
+  if(u.nextMobileAura>t)return;
+  u.nextMobileAura=t+.25;
+  if(u.type==='Naka'){
+    for(const v of w.players)if(v.trackOwner===u&&v.trackEnd>t&&v.hp>0){
+      for(const ally of w.units)if(ally.hp>0&&ally.team===u.team&&!ally.structure&&!ally.ward&&w.distance(v,ally)<=900)
+        batchBuff(w,ally,'trackSpeed',.35,{move:.2});
+    }
+  }
+  if(u.type==='E005'&&r||u.type==='O00J'&&b){
+    const moon=u.type==='E005',elapsed=t-(u.hasteAuraStart??-Infinity);
+    const power=elapsed<6?1.5:elapsed<16?.5:1;
+    for(const ally of moon?w.players:w.units){
+      if(ally.team!==u.team||ally.hp<=0||ally.structure||ally.ward||w.distance(u,ally)>900)continue;
+      batchBuff(w,ally,u.type,.35,moon?{damage:6+8*r}:{move:(.02+.04*b)*power});
+    }
+  }
+  if(u.type==='U00E'&&b&&!(u.heartPulse>t)){
+    u.heartPulse=t+1;
+    for(const v of nearbyEnemies(w,u,u,1200)){
+      v.heartstopperEnd=t+1;
+      w.hurt(u,v,v.maxHp*(.003+.003*b),'pure');
+    }
+  }
+  if(u.type==='Udre'&&r&&!w.isDaytime())batchBuff(w,u,'hunter',.35,{move:.1+.05*r,attack:.15+.15*r});
+  if(u.type==='H00Q'&&r)batchBuff(w,u,'berserker',.35,{attack:berserkerLayers(u)*(.12+.02*r)});
+  if(u.type==='Hvsh'&&r){
+    let missing=0;
+    for(const v of w.players){
+      if(v.team===u.team||v.hp<=0||v.illusion||w.distance(u,v)>25025)continue;
+      missing+=1-v.hp/v.maxHp;
+      const ratio=v.hp/v.maxHp;
+      if(ratio<.3&&(!w.hasInvisibilityMarker(v)||ratio<=.15)){v.thirstTeam=u.team;v.thirstEnd=t+.25;}
+    }
+    const bonus=5*Math.min(20,Math.floor(missing*r*2+1e-9));
+    batchBuff(w,u,'thirst',.35,{damage:bonus,move:bonus/100});
+  }
+  if(u.type==='UC76'&&r)batchBuff(w,u,'speed',.35,{move:.05*r});
+  if(u.type==='E002'&&r)batchBuff(w,u,'speed',.35,{move:.04*r});
+
+}
+function burstAphotic(w,u,shield=u.aphotic){
+  if(u.aphotic===shield)u.aphotic=null;
+  for(const a of nearbyEnemies(w,shield.owner,u,675)){
+    spellRing(w,shield.owner,a,'shieldHit',0);
+    w.hurt(shield.owner,a,shield.damage,true);
+  }
+}
+function mobileDamage(w,from,u,amount,magic){
+  if(amount<=0||!from||from.team===u.team)return amount;
+  const t=w.time,r=u.levels?.[2];
+  amount*=1+batchBonus(from,t,'amplify')+batchBonus(u,t,'amplify');
+  if(u.type==='H008'&&r&&!from.structure&&amount>5&&u.hp>1&&!(u.hexEnd>t)){
+    const cosine=Math.cos(u.angle-Math.atan2(u.y-from.y,u.x-from.x));
+    const rear=cosine>=Math.cos(70*Math.PI/180);
+    if(rear||cosine>=Math.cos(110*Math.PI/180))amount*=1-(r+1)*(rear?.08:.04);
+    if(rear){
+      u.backDamage=(u.backDamage||0)+amount;
+      if(u.backDamage>250){u.backDamage=0;batchPulse(w,u,0,1,()=>batchQuills(w,u,u.levels[1]));}
+    }
+  }
+  if(u.type==='UC60'&&r){
+    const layers=u.cloak??4;
+    if(magic&&magic!=='pure'&&magic!=='heroMagic')amount*=1-[.03,.06,.12,.16][r-1]*layers;
+    if(amount>2&&(from.runtime||from.summoner||from.illusion||from.master?.runtime)){
+      u.cloak=Math.max(0,layers-1);
+      (u.cloakTimers??=[]).push(t+6);
+    }
+  }
+  if(u.type==='H00Q'&&r&&magic===true)amount*=1-Math.min(.98,berserkerLayers(u)*(.03+.01*r));
+  if(u.type==='H00V'&&u.manaShield&&r){
+    const efficiency=[1.6,1.9,2.2,2.5][r-1],absorbed=Math.min(.6*amount,u.mana*efficiency);
+    u.mana-=absorbed/efficiency;amount-=absorbed;
+  }
+  if(u.type==='Udea'&&u.levels?.[3]&&u.hp-amount<400&&u.hp>amount&&!(u.ready[3]>t)){
+    u.ready[3]=t+heroKits.Udea.cooldown(3,u.levels[3],u,w.rules);
+    startBorrowedTime(w,u,u.levels[3]);
+  }
+  if(u.type==='Udea'&&u.borrowedEnd>t){restoreHealth(u,amount);return 0;}
+  if(u.aphotic?.end>t){
+    const shield=u.aphotic,blocked=Math.min(amount,shield.hp);
+    amount-=blocked;shield.hp-=blocked;
+    if(shield.hp<=0){
+      u.aphotic=null;
+      batchPulse(w,shield.owner,0,1,()=>burstAphotic(w,u,shield));
+      w.releasedSpells.at(-1).survivesCaster=true;
+    }
+  }
+  const livingBlock=batchBonus(u,t,'block');
+  if(livingBlock&&u.livingHits>0&&amount>5){u.livingHits--;amount=Math.max(0,amount-livingBlock);}
+  // D94 refunds 35% of post-mitigation damage to the ally and heals the owner.
+  if(amount>0&&u.runtime&&!u.illusion){
+    const owner=w.players.find(p=>p!==u&&p.team===u.team&&p.type==='Udea'&&p.hp>0&&
+      p.borrowedEnd>t&&p.bag.includes('aghanim')&&w.distance(p,u)<900);
+    if(owner){restoreHealth(owner,amount*.35);amount*=.65;}
+  }
+  if(u.woundsEnd>t&&amount>0&&!from.structure){
+    restoreHealth(from,amount*u.woundsHeal);spellRing(w,from,from,'woundHit',0);
+  }
+  if(u.type==='EC77'&&r&&w.distance(from,u)<=1400){
+    slowHero(w,from,'skin',4,.05+.05*r,.05+.05*r);
+    if(magic===true)amount*=1-(.05+.05*r);
+  }
+  return amount;
+}
+function mobileKill(w,from,u,saved=false){
+  if(u.charge)endSpiritCharge(w,u);
+  if(u.type==='UC60'){u.cloak=4;u.cloakTimers=null;u.soulCharges=0;u.soulEvents=null;}
+  if(u.stormArmor)clearStormArmor(u);
+  const duel=u.duel;
+  if(duel){
+    const winner=duel.opponent;
+    if(duel.end>=w.time&&winner.duel?.opponent===u){
+      if(!saved&&w.combatHero(u))winner.duelDamage=(winner.duelDamage||0)+duel.reward;
+      if(winner.tauntTarget===u){winner.tauntEnd=0;winner.tauntTarget=null;}
+      winner.duel=null;
+    }
+    u.duel=null;
+  }
+  if(saved)return;
+  // FR4 registers one death callback per bloodraged unit.
+  if(from!==u&&from.hp>0){
+    for(const carrier of [from,u])if(carrier.mobileBuffs?.A311?.end>w.time){
+      restoreHealth(from,u.maxHp*.25);
+      w.effects.push({id:++w.serial,kind:'vampiricHit',team:from.team,x:from.x,y:from.y,follow:from,end:w.time+1.833});
+    }
+  }
+  const sadist=from.type==='U00E'&&from.levels?.[2]?from:u.scytheEnd!=null&&u.scytheEnd>=w.time?w.scytheCaster:null;
+  if(sadist?.levels?.[2]){
+    const factor=w.combatHero(u)?10:1;
+    sadist.sadistEnd=w.time+6;
+    spellRing(w,sadist,sadist,'sadistHit',0);
+    batchPulse(w,sadist,1,6,()=>{
+      const rank=sadist.levels[2];
+      restoreHealth(sadist,rank*factor);
+      sadist.mana=Math.min(sadist.maxMana,sadist.mana+(rank===4?10:2*rank)*factor);
+    });
+  }
+  if(u.trackEnd>w.time&&u.trackOwner&&w.combatHero(u)){
+    const owner=u.trackOwner,rank=u.trackRank;
+    owner.runtime.addGold(125+75*rank);
+    for(const ally of w.players){
+      if(ally!==owner&&ally.team===owner.team&&w.distance(ally,u)<950)
+        ally.runtime.addGold(50*rank);
+    }
+  }
+  if(u.caustic?.end>w.time){
+    const {owner,rank}=u.caustic;u.caustic=null;
+    w.effects.push({id:++w.serial,kind:'causticBurst',team:owner.team,x:u.x,y:u.y,end:w.time+.7});
+    batchPulse(w,owner,0,1,()=>{for(const a of nearbyEnemies(w,owner,u,400))w.hurt(owner,a,[90,130,170,220][rank-1],true);});
+  }
+}
+function mobileWord(w,u,cast){
+  const word=u.lastWord;
+  if(!word||!cast&&word.end>w.time)return;
+  spellRing(w,word.owner,u,cast?'wordCast':'wordTimeout',0);
+  u.lastWord=null;
+  batchSilence(w,u,2+word.rank,'A2NT');
+  if(!cast)u.disarmEnd=w.time+2+word.rank;
+  w.hurt(word.owner,u,100+50*word.rank,true);
+}
+for(const [id,[name,...rows]] of Object.entries(mobileKits)){
+  const spells=rows.map(([id,name,mode,mana,cool,range])=>({id,mode,mana,cool,range,description:name+' · '+({enemy:'选择敌人',ally:'选择友军',either:'选择目标',self:'点击施放',point:'拖动选择落点',passive:'学习后自动生效'})[mode]}));
+  if(id==='E004')spells[3].description='吞噬小兵或野怪，按目标当前生命的 50% / 65% / 80% 增加生命上限和当前生命，按 5% / 6.5% / 8% 增加攻击力，持续 35 秒。';
+  if(id==='H00V'){
+    spells[0].description='开启后同时攻击最多 2/3/4/5 个目标，主箭和副箭均造成 80% 攻击伤害。再次点击关闭。';
+    spells[2].description='消耗法力吸收 60% 伤害，每点法力可吸收 1.6/1.9/2.2/2.5 点伤害。再次点击关闭。';
+  }
+  if(id==='E02K')spells[3].description='决斗 · 只能对敌方英雄施放。';
+  if(id==='Hvsh'){
+    spells[0].description='血之狂暴 · 点按对自己施放，拖动选择友军或敌人。';
+    spells[1].description='3 秒后造成 120/160/200/240 点伤害，并沉默 3/4/5/6 秒。';
+    spells[3].description='持续 12 秒，目标移动时受到移动距离 20%/40%/60% 的伤害。';
+  }
+  if(id==='UC76')spells[3].description='释放 4/12/21 只恶灵，随巫术等级额外增加 3/4/5/6 只。持续 30 秒，恶灵返回后将造成伤害的 25% 转为治疗。';
+  if(id==='U00C')spells[2].description='持续 8 秒，初始减速 70%，随后逐渐恢复。攻击受伤目标可按伤害的 15%/20%/25%/30% 恢复生命。';
+  if(id==='Hamg')spells[0].description='使树木附近的友军隐身并提升 10% 移速，持续 15/30/45/60 秒。离开树木 1 秒后失效。';
+  if(id==='UC60')spells[1].description='1400 范围内英雄所受的合规伤害分别保留 6 秒，每超过 110 点积累一层，最多 3/4/5/6 层。造成 20 点基础伤害，每层额外 65 点。';
+  if(id==='H00Q')spells[2].description='满血时至少一层，每损失 7% 生命提高攻速和魔抗，最多 14 层。每层增加 14/16/18/20 攻速和 4/5/6/7% 魔抗。';
+  if(id==='Udea'){
+    spells[0].description='治疗友方或伤害敌方 100/150/200/250 点，自身受到 75/100/125/150 点伤害。';
+    spells[2].description='目标移速与攻速降低 5/10/15/20%，持续 2.5 秒。攻击该目标的单位获得 15% 移速和 10/20/30/40 攻速，持续 4.5 秒。';
+  }
+  if(id==='Hamg')spells[3].description='缠绕 700 范围内的敌人，禁止移动和攻击，持续 3/3.75/4.5 秒。';
+  if(id==='N01A')spells[2].description='敌人施法或 5 秒后造成 150/200/250/300 点伤害并沉默 3/4/5/6 秒。未施法还会被缴械。';
+  if(id==='E002')spells[1].description='每秒偷取 7/14/21/28 点攻击力，最多持续 8 秒。距离超过 700 时断开，攻击力变化在断开后保留 18 秒。';
+  if(id==='Naka'){
+    spells[2].description='隐身 20/25/30/35 秒，破隐攻击额外造成 30/60/90/120 点伤害。';
+    spells[3].description='追踪目标 30 秒。目标附近 900 范围内的友军获得 20% 移速加成。';
+  }
+  if(id==='UC60')spells[2].description='最多 4 层，每层提供 1/2/4/5 点护甲和 3%/6%/12%/16% 魔法抗性。每个损失的层数在 6 秒后独立恢复。';
+  if(id==='O00J'){
+    spells[1].description='周围友军移速提高 6%/10%/14%/18%。开启后效果增强 50%，持续 6 秒，随后 10 秒效果减半。';
+    spells[2].description='普攻有 17% 几率击退敌人，造成移动速度 22%/28%/34%/40% 的伤害，自身移速提高 15%，持续 3 秒。';
+  }
+  if(id==='E002')spells[2].description='提高 4%/8%/12%/16% 移速。受到指向性技能时净化施法者并造成 40/70/100/130 伤害。';
+  if(id==='E005')spells[2].description='提高 900 范围内友方英雄 14/22/30/38 点攻击力。';
+  if(id==='H008')spells[1].description='造成 20/40/60/80 点物理伤害，14 秒内每次命中追加 30/32/34/36 点伤害，最高 400 点。';
+  if(id==='U00K'){
+    spells[0].description='掘地突进，击飞沿途敌人并造成 100/160/220/280 点伤害。';
+    spells[2].description='攻击给目标施毒 8 秒，目标死亡时在 400 范围内造成 90/130/170/220 点伤害。';
+  }
+  if(id==='E02K')spells[0].description='造成 40/80/120/160 基础伤害，范围内每个敌方英雄增加 20/35/50/65 点，每个普通单位增加 14/16/18/20 点。召唤物与幻象额外受到最大生命 25% 的伤害。';
+  // EF1 grants the replacement objects A1UZ, A1D8, A08P and A1B4.
+  if(id==='EC77')Object.assign(spells[3],{scepterCost:125,scepterCool:12,scepterRange:900,description:'减速并持续造成伤害，持续 5 秒。神杖将距离提高到 900，耗蓝降至 125，冷却降至 12 秒。'});
+  if(id==='O00J')Object.assign(spells[3],{scepterCool:20,scepterRange:850,description:'闪至敌人身后，造成 150/250/350 伤害并触发已学习的巨力重击。神杖使重击作用于落点周围 275 范围，距离提高到 850，冷却降至 20 秒。'});
+  if(id==='U00E')Object.assign(spells[3],{scepterCost:[150,340,500],scepterCool:70,description:'按目标已损生命造成伤害。神杖增强伤害，禁止被镰刀击杀的英雄买活，冷却降至 70 秒。'});
+  if(id==='U00K')Object.assign(spells[3],{scepterCool:[120,100,80],description:'持续施法 2 秒，释放 6/8/10 波地震。神杖增加 2 波，冷却减少 20 秒。'});
+  if(id==='Udea')spells[3].description='将受到的伤害转为治疗，持续 4/5/6 秒。神杖延长 1 秒，并将 900 内友方英雄所受伤害的 35% 转为自身治疗。';
+  if(id==='N01A')spells[3].description='全图沉默敌人 4/5/6 秒。神杖还会对敌方英雄施加已学习的静默诅咒。';
+  if(id==='E002')spells[3].description='持续 30 秒，打击 525 范围内生命最低的可见敌人并削减护甲。神杖提高闪电频率，并允许攻击部分建筑。';
+  if(id==='U00C')spells[3].description='感染友方英雄或非英雄单位。进入后再次点按大招吞噬出体。';
+  if(id==='Hamg')spells[2].description='活体护甲 · 全图选择友军，拖到小地图上的友方英雄或建筑施放。';
+  if(id==='H00Q')spells[3].scepterCool=4;
+  if(id==='O00J')spells[0].description='暗影冲刺 · 全图选择可见敌人，点选敌方英雄头像再施法，或拖到头像松手。冲刺期间获得目标周围 400 范围的飞行视野，不能反隐。移动或停止可取消冲刺，结束后冷却 12 秒。';
+  if(attackOrbs[id])spells[attackOrbs[id][0]].description+=' · 点按切换自动攻击，拖动指定单次攻击';
+  const kit=expandedKit([name,...rows.map(row=>row[1])],spells,{
+    mobileBatch:true,release:mobileRelease,attack:mobileAttack,onAttackDamage:mobileLanded,clock:mobileClock,
+    advanceReleased(w,s){
+      if(s.advance){
+        while(!s.done&&s.next<=w.time+1e-8){s.advance();s.next+=s.interval;}
+        return;
+      }
+      if(!s.survivesCaster&&s.caster.hp<=0||s.target&&s.target.hp<=0){s.done=true;return;}
+      if(w.time+1e-8<s.next)return;
+      do{
+        s.action(s.count);s.next+=s.interval;s.done=--s.count<=0;
+      }while(!s.done&&s.interval>0&&s.next<=w.time+1e-8&&(!s.target||s.target.hp>0));
+    }
+  });
+  if(id==='U00K')kit.advanceCast=function(w,u,dt){
+    const c=u.abilityCast;
+    if(!c.channel)return advanceHeroSpell(w,u,dt)||!!u.abilityCast?.channel;
+    if(u.hp<=0||u.moving||w.distance(u,c.effect)>1){u.runtime.stop();return false;}
+    if(c.kind==='sandStorm'){
+      while(c.next<=Math.min(w.time,c.end)+1e-8){
+        c.next+=.5;
+        for(const a of nearbyEnemies(w,u,c.effect,550))w.hurt(u,a,12.5*c.rank,true);
+        if(u.abilityCast!==c)return false;
+      }
+    }
+    if(w.time+1e-8<c.end)return true;
+    u.runtime.stop();
+    if(c.kind==='epicenterCharge'){
+      const count=4+2*c.rank+(u.bag.includes('aghanim')?2:0);
+      w.spellSound('quake',u);
+      const shock=left=>{
+        const index=count-left+1;
+        const radius=index===8?675:index===9?700:index===10?725:250+50*index;
+        w.effects.push({id:++w.serial,kind:'epicenterPulse',team:u.team,x:u.x,y:u.y,radius,end:w.time+.55});
+        for(const a of nearbyEnemies(w,u,u,radius)){
+          slowHero(w,a,'A06R',4,.3,.3);w.hurt(u,a,110,true);
+        }
+      };
+      shock(count);
+      batchPulse(w,u,.35,count-1,shock);
+    }
+    return false;
+  };
+  const eligible=kit.eligible;
+  kit.eligible=function(w,u,v,n){
+    if(!eligible.call(this,w,u,v,n))return false;
+    if(spells[n].id==='A04Q')return !v.runtime&&!v.trainingDummy;
+    if(spells[n].id==='A0SW')return !(v.runtime||v.illusion)||u.team===v.team;
+    return true;
+  };
+  if(id==='UC76'){
+    const cost=kit.costFor,cool=kit.cooldown;
+    kit.costFor=function(n,r,u,rules){return Math.max(0,cost.call(this,n,r,u,rules)-(n<2?[0,10,15,20,25][u?.levels?.[2]||0]:0));};
+    kit.cooldown=function(n,r,u,rules){return Math.max(0,cool.call(this,n,r,u,rules)-(n<2?(u?.levels?.[2]||0):0));};
+  }
+  heroKits[id]=kit;
+}
+const ArenaHeroes=Object.fromEntries(Object.entries(heroKits).map(([id,k])=>[id,k.names]));
+const arenaPassive=Object.fromEntries(Object.entries(heroKits).map(([id,k])=>[id,k.passive]));
+globalThis.__heroKitPrimitives={
+  expandedKit,nearbyEnemies,bounceCandidates,applyNativeFrost,slowHero,blinkHero,
+  passiveText,criticalDagger,launchHeroMissile,enemyHeroInRange,launchHomingSpell,
+  mobileSpellTarget,spellRing,
+  stunUnit:typeof stunUnit==='function'?stunUnit:undefined,
+  relocateUnit:typeof relocateUnit==='function'?relocateUnit:undefined,
+  advanceDisplacement:typeof advanceDisplacement==='function'?advanceDisplacement:undefined,
+  clearUnitMagicDebuffs:typeof clearUnitMagicDebuffs==='function'?clearUnitMagicDebuffs:undefined,
+  heroKits,ArenaHeroes,arenaPassive,
+};
+globalThis.registerExpandedHero=function registerExpandedHero(id,names,spells,implementation){
+  const kit=expandedKit(names,spells,implementation);
+  heroKits[id]=kit;
+  ArenaHeroes[id]=kit.names;
+  arenaPassive[id]=kit.passive;
+  return kit;
+};
