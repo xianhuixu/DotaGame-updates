@@ -1,0 +1,921 @@
+/* 6.83d announcer callouts. The map plays the sound 1.5s after a multikill;
+   this banner lands on the same frame so the sound and shot stay together. */
+.killCalloutLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  /* Sit under the top HUD cluster (minimap, score, stats, enemy portraits and the
+     kill feed) instead of cutting across it. 188px is the first row that clears
+     the desktop HUD; the 27vh form keeps the band above the hero on tall screens. */
+  padding-top: max(clamp(188px, 27vh, 300px), env(safe-area-inset-top, 0px) + 184px);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.killCallout {
+  grid-area: 1 / 1;
+  --call-accent: #ffb13b;
+  --call-hot: #ff5c19;
+  --call-ivory: #fff0c4;
+  --call-ink: #170504;
+  --call-glow: rgba(255, 94, 26, 0.62);
+  --call-kicker: #ffe3ad;
+  --call-title: var(--call-accent);
+  --call-title-hi: #ffd895;
+  --call-title-mid: #9b2d0d;
+  --call-title-deep: #4e0903;
+  --call-title-edge: #5f1708;
+  --call-kicker-plate: rgba(9, 3, 1, 0.66);
+  --call-ribbon-top: #2a0d08;
+  --call-ribbon-bot: #0c0302;
+  --call-ribbon-wash: rgba(255, 149, 55, 0.26);
+  --call-ribbon-sheen: rgba(255, 203, 127, 0.14);
+  --call-ribbon-inset: rgba(20, 5, 2, 0.7);
+  --call-sweep: rgba(255, 250, 228, 0.62);
+  --call-ray: rgba(255, 198, 102, 0.42);
+  --call-spark: rgba(255, 244, 196, 0.95);
+  --call-slash: #fff3cf;
+  --call-streak: #fff8d8;
+  --call-ghost: rgba(255, 200, 105, 0.1);
+  --call-ghost-line: rgba(255, 210, 130, 0.2);
+  --call-frame-hi: #fff2c0;
+  --call-frame-lo: #5f1f0d;
+  --call-seal-hi: #fff8dc;
+  --call-seal-lo: #8a3a0e;
+  --call-seal-border: rgba(255, 250, 210, 0.76);
+  --call-seal-ink: #170504;
+  /* Outer ring growth of the seal. Kept modest so the animated halo never
+     sweeps over the skill buttons below/right of the band. */
+  --seal-ring-scale: 1.25;
+  position: relative;
+  /* 69vw is a wide, full-bleed read at 1280 while keeping the skewed
+     bottom-right corner clear of the top skill button (M4 asked for >=6px). */
+  width: min(1080px, 69vw);
+  isolation: isolate;
+  filter: drop-shadow(0 0 1.3rem rgba(0, 0, 0, 0.55)) drop-shadow(0 0 1.5rem var(--call-glow));
+  will-change: transform, opacity;
+  transition: opacity 260ms ease-in, transform 260ms ease-in, filter 260ms ease-in;
+}
+
+.killCallout.is-enemy {
+  --call-accent: #a9cfff;
+  --call-hot: #4d8dff;
+  --call-ivory: #eef7ff;
+  --call-glow: rgba(78, 143, 255, 0.52);
+  /* The ribbon body gradient uses --call-ink at 58%. Keep it navy so the
+     middle of an enemy band never shows a warm maroon stripe. */
+  --call-ink: #030a18;
+  --call-kicker: #d9edff;
+  --call-title-hi: #d9edff;
+  --call-title-mid: #2f5fb8;
+  --call-title-deep: #102a66;
+  --call-title-edge: #0c2354;
+  --call-kicker-plate: rgba(1, 6, 15, 0.68);
+  --call-ribbon-top: #0b1930;
+  --call-ribbon-bot: #03060d;
+  --call-ribbon-wash: rgba(91, 152, 255, 0.25);
+  --call-ribbon-sheen: rgba(126, 179, 255, 0.14);
+  --call-ribbon-inset: rgba(3, 8, 20, 0.72);
+  --call-sweep: rgba(228, 244, 255, 0.62);
+  --call-ray: rgba(146, 202, 255, 0.38);
+  --call-spark: rgba(226, 243, 255, 0.95);
+  --call-slash: #eaf6ff;
+  --call-streak: #eaf7ff;
+  --call-ghost: rgba(150, 205, 255, 0.1);
+  --call-ghost-line: rgba(180, 220, 255, 0.2);
+  --call-frame-hi: #d8efff;
+  --call-frame-lo: #12356c;
+  --call-seal-hi: #f0f9ff;
+  --call-seal-lo: #12366f;
+  --call-seal-border: rgba(214, 234, 255, 0.8);
+  --call-seal-ink: #06101f;
+}
+
+.killCallout[data-kind='multi'],
+.killCallout[data-kind='first'],
+.killCallout[data-kind='ownage'] {
+  filter: drop-shadow(0 0 1.4rem rgba(0, 0, 0, 0.6)) drop-shadow(0 0 1.7rem var(--call-glow));
+}
+
+/* Call palettes. Own-team calls keep their warm gold/red; the :not(.is-enemy)
+   guards stop firstblood / Rampage / Double Kill from overriding an enemy
+   banner's blue identity. */
+.killCallout[data-call='firstblood']:not(.is-enemy) {
+  --call-accent: #fff0b0;
+  --call-hot: #ffbe3c;
+  --call-ivory: #fffbe8;
+  --call-glow: rgba(255, 200, 74, 0.6);
+  --call-kicker: #fff1bf;
+}
+
+.killCallout[data-call='Rampage']:not(.is-enemy) {
+  --call-accent: #ffd76c;
+  --call-hot: #ff3f18;
+  --call-ivory: #fff4d3;
+  --call-glow: rgba(255, 86, 30, 0.72);
+  --call-title-hi: #ffe3a4;
+  --call-title-mid: #c94315;
+  --call-title-deep: #6a1106;
+  --call-title-edge: #6a1106;
+  --call-ribbon-wash: rgba(255, 100, 34, 0.3);
+}
+
+.killCallout[data-call='Double_Kill'] {
+  --call-accent: #ffd16f;
+  --call-hot: #ff4e18;
+  --call-ivory: #fff8dc;
+  --call-glow: rgba(255, 76, 22, 0.78);
+  --call-kicker: #ffe9b8;
+  --call-title: #fff0bf;
+  --call-title-hi: #fff4c8;
+  --call-title-mid: #f0a32b;
+  --call-title-deep: #9b2a0d;
+  --call-title-edge: #5f1708;
+  --call-ribbon-wash: rgba(255, 112, 36, 0.32);
+  --call-ribbon-sheen: rgba(255, 214, 140, 0.18);
+  --call-ray: rgba(255, 205, 112, 0.46);
+  --call-spark: rgba(255, 246, 205, 0.98);
+  --call-slash: #fff7dc;
+}
+
+.killCallout.is-enemy[data-call='Double_Kill'] {
+  --call-accent: #b8dcff;
+  --call-hot: #3f86ff;
+  --call-ivory: #f2faff;
+  --call-glow: rgba(72, 130, 255, 0.66);
+  --call-kicker: #e2f2ff;
+  --call-title: #e9f5ff;
+  --call-title-hi: #f0f9ff;
+  --call-title-mid: #3b72cc;
+  --call-title-deep: #102a66;
+  --call-title-edge: #0b2154;
+  --call-ribbon-wash: rgba(80, 142, 255, 0.34);
+  --call-ribbon-sheen: rgba(150, 205, 255, 0.18);
+  --call-ray: rgba(150, 208, 255, 0.44);
+  --call-spark: rgba(232, 246, 255, 0.98);
+  --call-slash: #edf8ff;
+}
+
+.killCallout[data-call='Ownage'] {
+  --call-accent: #ffe27a;
+  --call-hot: #ff4a12;
+  --call-ivory: #fffbe6;
+  --call-glow: rgba(255, 120, 36, 0.74);
+  --call-kicker: #fff0b8;
+  --call-title: #fff5cf;
+  --call-title-hi: #fff9dd;
+  --call-title-mid: #f4b13a;
+  --call-title-deep: #a52d0e;
+  --call-title-edge: #5e1707;
+  --call-ray: rgba(255, 210, 120, 0.48);
+}
+
+.killCallout.is-enemy[data-call='Ownage'] {
+  --call-accent: #ffd16f;
+  --call-hot: #ff4e18;
+  --call-ivory: #fff8dc;
+  --call-glow: rgba(255, 76, 22, 0.7);
+  --call-kicker: #ffe9b8;
+  --call-title: #fff0bf;
+  --call-title-hi: #fff4c8;
+  --call-title-mid: #f0a32b;
+  --call-title-deep: #9b2a0d;
+  --call-title-edge: #5f1708;
+  --call-ray: rgba(255, 205, 112, 0.46);
+}
+
+.killCallout.is-out {
+  opacity: 0;
+  transform: translate3d(0, -2.2vh, 0) scale(0.94);
+}
+
+.killCallout__ribbon {
+  position: relative;
+  width: 100%;
+  min-height: clamp(86px, 16vh, 150px);
+  padding: clamp(10px, 1.5vh, 19px) clamp(62px, 9vh, 118px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  isolation: isolate;
+  transform-origin: 50% 50%;
+  animation: killCalloutSlam 620ms cubic-bezier(0.17, 0.8, 0.22, 1) both;
+}
+
+.killCallout__ribbon::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  transform: skewX(-11deg);
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.09), transparent 22%, var(--call-ribbon-sheen) 48%, transparent 76%, rgba(255, 255, 255, 0.05)),
+    radial-gradient(ellipse at 50% 0%, var(--call-ribbon-wash), transparent 64%),
+    linear-gradient(180deg, var(--call-ribbon-top) 0%, var(--call-ink) 58%, var(--call-ribbon-bot) 100%);
+  border-block: 1px solid var(--call-accent);
+  box-shadow:
+    inset 0 0 0 1px var(--call-ribbon-inset),
+    inset 0 0 4rem rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(0, 0, 0, 0.7);
+}
+
+/* A light sweep that crosses the band after it lands: two passes, like the
+   specular flash on a piece of metal. Kept inside the ribbon so it never
+   washes over HUD panels. */
+.killCallout__ribbon::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 3px 0;
+  transform: skewX(-11deg);
+  background:
+    linear-gradient(100deg, transparent 36%, rgba(255, 255, 255, 0.08) 44%, var(--call-sweep) 50%, rgba(255, 255, 255, 0.08) 56%, transparent 64%)
+    no-repeat;
+  background-size: 46% 100%;
+  background-position: -100% 50%;
+  pointer-events: none;
+  animation: killCalloutSweep 1250ms cubic-bezier(0.3, 0.6, 0.3, 1) 360ms 2 both;
+}
+
+.killCallout__copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: clamp(2px, 0.4vh, 5px);
+}
+
+.killCallout__kicker {
+  position: relative;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 2px 14px;
+  border-radius: 2px;
+  color: var(--call-kicker);
+  background: linear-gradient(90deg, transparent, var(--call-kicker-plate) 12%, var(--call-kicker-plate) 88%, transparent);
+  font-family: 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  font-size: clamp(0.68rem, 0.52rem + 0.44vw, 0.95rem);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  opacity: 1;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px #000, 0 0 8px rgba(0, 0, 0, 0.9);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.killCallout__kicker::before,
+.killCallout__kicker::after {
+  content: '';
+  display: inline-block;
+  width: 0.4em;
+  height: 0.4em;
+  margin: 0 0.8em 0 0;
+  border: 1px solid currentColor;
+  transform: rotate(45deg) translateY(-0.08em);
+  opacity: 0.82;
+}
+
+.killCallout__kicker::after {
+  margin: 0 0 0 0.8em;
+}
+
+.killCallout__headline {
+  max-width: 100%;
+  line-height: 0.92;
+}
+
+.killCallout__title {
+  display: block;
+  max-width: 100%;
+  color: var(--call-title);
+  font-family: 'Arial Black', 'Helvetica Neue', 'Noto Sans SC', system-ui, sans-serif;
+  font-size: clamp(1.5rem, 1.35rem + 2.55vw, 4.2rem);
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: 0.035em;
+  text-shadow:
+    0 1px 0 var(--call-title-hi),
+    0 2px 0 var(--call-title-mid),
+    0 3px 0 var(--call-title-deep),
+    0 5px 12px rgba(0, 0, 0, 0.75),
+    1px 0 0 var(--call-title-edge),
+    -1px 0 0 var(--call-title-edge),
+    0 0 1.1rem var(--call-glow),
+    0 0 2.2rem var(--call-glow);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.killCallout__title::first-letter {
+  color: var(--call-ivory);
+}
+
+.killCallout.is-long .killCallout__title {
+  letter-spacing: 0.01em;
+}
+
+.killCallout[data-call='Double_Kill'] .killCallout__title {
+  color: var(--call-title);
+  font-size: clamp(1.9rem, 1.62rem + 3.12vw, 5rem);
+  letter-spacing: 0.025em;
+  text-shadow:
+    0 1px 0 var(--call-title-hi),
+    0 2px 0 var(--call-title-mid),
+    0 4px 0 var(--call-title-deep),
+    0 6px 0 var(--call-title-edge),
+    0 10px 22px rgba(0, 0, 0, 0.8),
+    0 0 1.25rem var(--call-glow),
+    0 0 3rem var(--call-glow);
+}
+
+.killCallout__subtitle {
+  color: var(--call-ivory);
+  font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif;
+  font-size: clamp(0.94rem, 0.72rem + 0.72vw, 1.42rem);
+  font-weight: 700;
+  letter-spacing: 0.36em;
+  line-height: 1;
+  text-indent: 0.36em;
+  text-shadow: 0 1px 2px #000, 0 0 10px rgba(0, 0, 0, 0.9);
+  opacity: 1;
+  white-space: nowrap;
+}
+
+.killCallout__ghost {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  color: transparent;
+  font-family: 'Arial Black', Impact, sans-serif;
+  font-size: clamp(4rem, 10vh + 4vw, 12rem);
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.06em;
+  line-height: 0.8;
+  transform: translate(-50%, -52%) skewX(-7deg);
+  -webkit-text-stroke: 1px var(--call-ghost-line);
+  opacity: 0.75;
+  pointer-events: none;
+  user-select: none;
+}
+
+.killCallout[data-kind='multi'] .killCallout__ghost {
+  color: var(--call-ghost);
+  -webkit-text-stroke-color: var(--call-ghost-line);
+}
+
+.killCallout__portraitWrap {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: clamp(-34px, -2.4vw, -18px);
+  width: clamp(64px, 11vh, 118px);
+  aspect-ratio: 0.82;
+  padding: 2px;
+  background: linear-gradient(145deg, var(--call-frame-hi), var(--call-accent) 31%, var(--call-frame-lo) 76%);
+  clip-path: polygon(50% 0, 91% 17%, 100% 63%, 76% 94%, 50% 100%, 24% 94%, 0 63%, 9% 17%);
+  transform: translateY(-50%) rotate(-2deg);
+  filter: drop-shadow(0 0 8px var(--call-glow)) drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55));
+}
+
+/* Cinematic vignette over the portrait: pulls the eye to the face and stops a
+   pale enemy hero (Sven etc.) from washing out against a bright frame. */
+.killCallout__portraitWrap::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  z-index: 1;
+  pointer-events: none;
+  clip-path: polygon(50% 0, 91% 17%, 100% 63%, 76% 94%, 50% 100%, 24% 94%, 0 63%, 9% 17%);
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 44%, rgba(3, 5, 9, 0.64) 100%),
+    radial-gradient(ellipse at 50% 34%, rgba(0, 0, 0, 0) 46%, rgba(3, 5, 9, 0.48) 100%);
+}
+
+.killCallout.is-enemy .killCallout__portraitWrap::after {
+  background:
+    linear-gradient(180deg, rgba(1, 5, 12, 0) 40%, rgba(1, 5, 12, 0.7) 100%),
+    radial-gradient(ellipse at 50% 34%, rgba(1, 5, 12, 0) 38%, rgba(1, 5, 12, 0.6) 100%),
+    linear-gradient(160deg, rgba(150, 208, 255, 0.16), transparent 48%);
+}
+
+.killCallout__portrait {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: 50% 30%;
+  background: #0b0d0e;
+  clip-path: polygon(50% 0, 91% 17%, 100% 63%, 76% 94%, 50% 100%, 24% 94%, 0 63%, 9% 17%);
+  filter: saturate(1.12) contrast(1.08) brightness(1.02);
+}
+
+.killCallout.is-enemy .killCallout__portrait {
+  filter: saturate(1.3) contrast(1.22) brightness(0.96);
+}
+
+.killCallout__seal {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  /* Pulled in from -2vw: the seal stays a bold break-out badge (about 10px
+     past the ribbon end) without reading as a half-drawn ring at 640ms. */
+  right: clamp(-12px, -0.9vw, -6px);
+  display: grid;
+  width: clamp(56px, 8.6vh, 88px);
+  aspect-ratio: 1;
+  place-items: center;
+  align-content: center;
+  gap: 1px;
+  color: var(--call-seal-ink);
+  background: linear-gradient(145deg, var(--call-seal-hi), var(--call-accent) 38%, var(--call-seal-lo) 100%);
+  border: 1px solid var(--call-seal-border);
+  border-radius: 50%;
+  box-shadow: 0 0 1rem rgba(0, 0, 0, 0.55), 0 0 1.2rem var(--call-glow);
+  transform: translateY(-50%) rotate(8deg);
+}
+
+.killCallout__seal::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid var(--call-accent);
+  box-shadow: 0 0 12px var(--call-glow);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.6);
+}
+
+.killCallout[data-kind='multi'] .killCallout__seal::after,
+.killCallout[data-kind='first'] .killCallout__seal::after,
+.killCallout[data-kind='ownage'] .killCallout__seal::after {
+  animation: killCalloutSealRing 980ms ease-out 140ms 2 both;
+}
+
+.killCallout__count {
+  display: block;
+  font-family: 'Arial Black', 'Helvetica Neue', sans-serif;
+  font-size: clamp(1rem, 3.9vh, 1.7rem);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 0.9;
+}
+
+.killCallout[data-kind='multi'] .killCallout__count,
+.killCallout[data-kind='first'] .killCallout__count,
+.killCallout[data-kind='ownage'] .killCallout__count {
+  font-size: clamp(1.12rem, 4.4vh, 1.9rem);
+}
+
+.killCallout__sealLabel {
+  display: block;
+  font-family: 'Microsoft YaHei', system-ui, sans-serif;
+  font-size: clamp(0.56rem, 2vh, 0.68rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+/* STREAK is the longest seal label (six caps) and shares the disc with the
+   count above it, so at the stock size its lower corners touched the rim
+   (M4: only ~2-3px inset on desktop). Shrink/tighten only this label so it
+   holds >=4px inside the disc at 1280; KILLS/FIRST/TEAM are unchanged. */
+.killCallout[data-kind='spree'] .killCallout__sealLabel {
+  font-size: clamp(0.42rem, 1.32vh, 0.58rem);
+  letter-spacing: 0.02em;
+}
+
+.killCallout__cuts {
+  position: absolute;
+  inset: -22% -4%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.killCallout__cuts i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 110%;
+  height: clamp(3px, 0.55vh, 7px);
+  background: linear-gradient(90deg, transparent, var(--call-streak) 18%, var(--call-hot) 43%, var(--call-accent) 58%, transparent 88%);
+  filter: blur(0.4px) drop-shadow(0 0 8px var(--call-glow));
+  transform-origin: 50% 50%;
+  opacity: 0;
+}
+
+.killCallout__cuts i:first-child { transform: translate(-50%, -50%) rotate(-13deg) scaleX(0.15); }
+.killCallout__cuts i:last-child { transform: translate(-50%, -50%) rotate(11deg) scaleX(0.15); }
+
+.killCallout[data-kind='multi'] .killCallout__cuts i:first-child,
+.killCallout[data-kind='first'] .killCallout__cuts i:first-child,
+.killCallout[data-kind='ownage'] .killCallout__cuts i:first-child {
+  animation: killCalloutCutA 760ms cubic-bezier(0.12, 0.75, 0.22, 1) 60ms both;
+}
+
+.killCallout[data-kind='multi'] .killCallout__cuts i:last-child,
+.killCallout[data-kind='first'] .killCallout__cuts i:last-child,
+.killCallout[data-kind='ownage'] .killCallout__cuts i:last-child {
+  animation: killCalloutCutB 680ms cubic-bezier(0.12, 0.75, 0.22, 1) 140ms both;
+}
+
+/* Sunburst rays behind the band. Masked to a moderate ellipse so the rays fan
+   out around the ribbon without washing over the minimap or top HUD. */
+.killCallout__burst {
+  position: absolute;
+  z-index: -3;
+  left: 50%;
+  top: 50%;
+  width: 200%;
+  height: 330%;
+  display: none;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, var(--call-ray) 0deg 1.3deg, transparent 1.3deg 9deg);
+  -webkit-mask-image: radial-gradient(ellipse 40% 30% at 50% 50%, #000 0%, rgba(0, 0, 0, 0.82) 38%, transparent 74%);
+  mask-image: radial-gradient(ellipse 40% 30% at 50% 50%, #000 0%, rgba(0, 0, 0, 0.82) 38%, transparent 74%);
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  transform: translate(-50%, -50%) scale(0.7);
+}
+
+.killCallout[data-kind='multi'] .killCallout__burst,
+.killCallout[data-kind='first'] .killCallout__burst,
+.killCallout[data-kind='ownage'] .killCallout__burst {
+  display: block;
+  animation: killCalloutBurst 1250ms cubic-bezier(0.2, 0.72, 0.2, 1) 60ms both;
+}
+
+/* Embers lifting off the two ends of the band. */
+.killCallout__sparks {
+  position: absolute;
+  z-index: 2;
+  inset: -16% 0;
+  display: none;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 2% 58%, var(--call-spark) 0 1.5px, transparent 2.6px),
+    radial-gradient(circle at 5% 34%, var(--call-spark) 0 1px, transparent 2px),
+    radial-gradient(circle at 8% 70%, var(--call-spark) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 11% 44%, var(--call-spark) 0 1px, transparent 2px),
+    radial-gradient(circle at 14% 62%, var(--call-spark) 0 1.6px, transparent 2.8px),
+    radial-gradient(circle at 18% 30%, var(--call-spark) 0 1px, transparent 2px),
+    radial-gradient(circle at 21% 74%, var(--call-spark) 0 1.1px, transparent 2.1px),
+    radial-gradient(circle at 79% 42%, var(--call-spark) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 82% 66%, var(--call-spark) 0 1.5px, transparent 2.6px),
+    radial-gradient(circle at 86% 30%, var(--call-spark) 0 1px, transparent 2px),
+    radial-gradient(circle at 89% 56%, var(--call-spark) 0 1.3px, transparent 2.4px),
+    radial-gradient(circle at 92% 72%, var(--call-spark) 0 1px, transparent 2px);
+  filter: drop-shadow(0 0 4px var(--call-glow));
+}
+
+.killCallout[data-kind='multi'] .killCallout__sparks,
+.killCallout[data-kind='first'] .killCallout__sparks,
+.killCallout[data-kind='ownage'] .killCallout__sparks {
+  display: block;
+  animation: killCalloutSparks 1150ms ease-out 120ms both;
+}
+
+/* Two hot slashes crossing the band behind the lettering. */
+.killCallout__slash {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.killCallout[data-kind='multi'] .killCallout__slash,
+.killCallout[data-kind='first'] .killCallout__slash,
+.killCallout[data-kind='ownage'] .killCallout__slash {
+  display: block;
+}
+
+.killCallout__slash i {
+  position: absolute;
+  top: -45%;
+  height: 190%;
+  width: clamp(7px, 1.7vh, 17px);
+  background: linear-gradient(180deg, transparent, var(--call-hot) 16%, var(--call-slash) 50%, var(--call-hot) 84%, transparent);
+  filter: blur(0.6px) drop-shadow(0 0 12px var(--call-glow));
+  transform: skewX(-24deg);
+  opacity: 0;
+}
+
+.killCallout__slash i:first-child {
+  left: -6%;
+  animation: killCalloutSlashA 720ms cubic-bezier(0.2, 0.72, 0.2, 1) 100ms both;
+}
+
+.killCallout__slash i:last-child {
+  left: 106%;
+  width: clamp(4px, 0.9vh, 9px);
+  animation: killCalloutSlashB 820ms cubic-bezier(0.2, 0.72, 0.2, 1) 150ms both;
+}
+
+.killCallout__flare {
+  position: absolute;
+  inset: -45% -12%;
+  z-index: -2;
+  background: radial-gradient(ellipse at 50% 50%, var(--call-glow), transparent 64%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.killCallout__flare::after {
+  content: '';
+  position: absolute;
+  inset: 26% 14%;
+  background: radial-gradient(ellipse at 50% 50%, var(--call-glow), transparent 68%);
+  opacity: 0;
+  transform: scale(0.95);
+  pointer-events: none;
+}
+
+.killCallout[data-kind='multi'] .killCallout__flare,
+.killCallout[data-kind='first'] .killCallout__flare,
+.killCallout[data-kind='ownage'] .killCallout__flare,
+.killCallout[data-kind='spree'] .killCallout__flare {
+  animation: killCalloutFlare 760ms ease-out 70ms both;
+}
+
+.killCallout[data-kind='multi'] .killCallout__flare::after,
+.killCallout[data-kind='first'] .killCallout__flare::after,
+.killCallout[data-kind='ownage'] .killCallout__flare::after {
+  animation: killCalloutHeat 1050ms ease-in-out 800ms 2 both;
+}
+
+.killCallout[data-kind='multi'] .killCallout__copy,
+.killCallout[data-kind='first'] .killCallout__copy,
+.killCallout[data-kind='ownage'] .killCallout__copy {
+  animation: killCalloutJolt 300ms ease-out 470ms 1;
+}
+
+.killCallout[data-kind='multi'] .killCallout__seal,
+.killCallout[data-kind='first'] .killCallout__seal,
+.killCallout[data-kind='ownage'] .killCallout__seal {
+  animation: killCalloutSeal 740ms cubic-bezier(0.16, 0.82, 0.24, 1) 100ms both;
+}
+
+.killCallout[data-kind='multi'] .killCallout__portraitWrap,
+.killCallout[data-kind='first'] .killCallout__portraitWrap,
+.killCallout[data-kind='ownage'] .killCallout__portraitWrap {
+  animation: killCalloutPortrait 720ms cubic-bezier(0.16, 0.82, 0.24, 1) 90ms both;
+}
+
+/* The band punches in from slightly small and bright: the horizontal footprint
+   never grows past its resting box, so the slam does not sweep across the HUD. */
+@keyframes killCalloutSlam {
+  0% { opacity: 0; transform: translate3d(0, -1.8vh, 0) scale(0.86) rotate(-1.2deg); filter: brightness(2.2) blur(2px); }
+  20% { opacity: 1; }
+  42% { transform: translate3d(0, 0, 0) scale(0.992) rotate(0.25deg); filter: brightness(1.15) blur(0); }
+  64% { transform: translate3d(0, 0, 0) scale(1.004) rotate(-0.15deg); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0); filter: brightness(1) blur(0); }
+}
+
+@keyframes killCalloutJolt {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  26% { transform: translate3d(0.4vw, 0.15vh, 0) rotate(0.22deg); }
+  54% { transform: translate3d(-0.25vw, 0, 0) rotate(-0.16deg); }
+  78% { transform: translate3d(0.12vw, 0, 0); }
+}
+
+@keyframes killCalloutCutA {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-13deg) scaleX(0.15); }
+  20% { opacity: 1; }
+  55% { transform: translate(-50%, -50%) rotate(-13deg) scaleX(1.06); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(-13deg) scaleX(1.32); }
+}
+
+@keyframes killCalloutCutB {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(11deg) scaleX(0.15); }
+  22% { opacity: 0.9; }
+  62% { transform: translate(-50%, -50%) rotate(11deg) scaleX(1.02); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(11deg) scaleX(1.28); }
+}
+
+@keyframes killCalloutFlare {
+  0% { opacity: 0; transform: scale(0.9); }
+  14% { opacity: 0.95; transform: scale(1.015); }
+  42% { opacity: 0.55; transform: scale(1.045); }
+  100% { opacity: 0.26; transform: scale(1.08); }
+}
+
+@keyframes killCalloutHeat {
+  0%, 100% { opacity: 0; transform: scale(0.95); }
+  45% { opacity: 0.65; transform: scale(1.04); }
+}
+
+@keyframes killCalloutBurst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6) rotate(-10deg); }
+  20% { opacity: 0.95; }
+  42% { opacity: 0.7; transform: translate(-50%, -50%) scale(1.02) rotate(2deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.16) rotate(10deg); }
+}
+
+@keyframes killCalloutSparks {
+  0% { opacity: 0; transform: translateY(10px) scale(0.9); }
+  16% { opacity: 0.95; }
+  55% { opacity: 0.8; transform: translateY(-10px) scale(1.02); }
+  100% { opacity: 0; transform: translateY(-30px) scale(1.1); }
+}
+
+@keyframes killCalloutSlashA {
+  0% { opacity: 0; transform: translateX(0) skewX(-24deg) scaleY(0.7); }
+  14% { opacity: 0.95; }
+  55% { opacity: 0.9; transform: translateX(48vw) skewX(-24deg) scaleY(1); }
+  100% { opacity: 0; transform: translateX(100vw) skewX(-24deg) scaleY(1.05); }
+}
+
+@keyframes killCalloutSlashB {
+  0% { opacity: 0; transform: translateX(0) skewX(-24deg) scaleY(0.7); }
+  16% { opacity: 0.9; }
+  60% { opacity: 0.8; transform: translateX(-48vw) skewX(-24deg) scaleY(1); }
+  100% { opacity: 0; transform: translateX(-100vw) skewX(-24deg) scaleY(1.05); }
+}
+
+@keyframes killCalloutSealRing {
+  0% { opacity: 0; transform: scale(0.6); }
+  14% { opacity: 0.95; }
+  100% { opacity: 0; transform: scale(var(--seal-ring-scale, 2.2)); }
+}
+
+@keyframes killCalloutSeal {
+  0% { opacity: 0; transform: translateY(-50%) rotate(8deg) scale(2.2); }
+  62% { opacity: 1; transform: translateY(-50%) rotate(8deg) scale(0.92); }
+  100% { opacity: 1; transform: translateY(-50%) rotate(8deg) scale(1); }
+}
+
+@keyframes killCalloutPortrait {
+  0% { opacity: 0; transform: translateY(-50%) rotate(-6deg) scale(0.65); }
+  64% { opacity: 1; transform: translateY(-50%) rotate(-1deg) scale(1.06); }
+  100% { opacity: 1; transform: translateY(-50%) rotate(-2deg) scale(1); }
+}
+
+@keyframes killCalloutSweep {
+  0% { background-position: -100% 50%; }
+  100% { background-position: 230% 50%; }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .killCalloutLayer { padding-top: max(clamp(120px, 22vh, 220px), env(safe-area-inset-top, 0px) + 108px); }
+  .killCallout { width: min(1080px, 94vw); }
+  .killCallout__ribbon { padding-inline: clamp(52px, 13vw, 110px); }
+  .killCallout__portraitWrap { left: clamp(-24px, -4vw, -10px); width: clamp(56px, 9vh, 86px); }
+  .killCallout__seal { right: clamp(-18px, -3vw, -8px); width: clamp(50px, 9.6vh, 70px); }
+  .killCallout__title { font-size: clamp(1.2rem, 1.1rem + 2.4vw, 3rem); letter-spacing: 0.015em; }
+  .killCallout[data-call='Double_Kill'] .killCallout__title { font-size: clamp(1.4rem, 1.25rem + 3vw, 3.3rem); }
+}
+
+/* Short desktop windows (laptops with browser chrome): trim the type and band a
+   little so its bottom edge stays above the top skill row. */
+@media (orientation: landscape) and (max-height: 660px) and (min-width: 1001px) {
+  .killCallout { width: min(1080px, 69vw); }
+  .killCallout__ribbon { padding: 8px clamp(56px, 8vh, 100px); }
+  .killCallout__kicker { font-size: clamp(0.66rem, 0.5rem + 0.4vw, 0.9rem); }
+  .killCallout__title { font-size: clamp(1.4rem, 1.25rem + 2.2vw, 3.6rem); }
+  .killCallout[data-call='Double_Kill'] .killCallout__title { font-size: clamp(1.75rem, 1.5rem + 2.55vw, 4.2rem); }
+  .killCallout__subtitle { font-size: clamp(0.9rem, 0.68rem + 0.66vw, 1.3rem); }
+  .killCallout__portraitWrap { width: clamp(58px, 10vh, 100px); }
+  .killCallout__seal { width: clamp(52px, 8.6vh, 80px); }
+  .killCallout__count { font-size: clamp(0.95rem, 3.6vh, 1.5rem); }
+  .killCallout[data-kind='multi'] .killCallout__count,
+  .killCallout[data-kind='first'] .killCallout__count,
+  .killCallout[data-kind='ownage'] .killCallout__count { font-size: clamp(1.05rem, 4.2vh, 1.7rem); }
+  .killCallout__sealLabel { font-size: clamp(0.52rem, 1.9vh, 0.62rem); }
+}
+
+/* Phone landscape (e.g. 915x412): the top HUD cluster fills the first ~150px,
+   so the band sits in the clearest row just below it and is sized to stop short
+   of the upper skill arc on the right. The gap between kill feed and skills is
+   the only band that leaves every control reachable. */
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 1100px) {
+  .killCalloutLayer { padding-top: max(clamp(130px, 32vh, 160px), env(safe-area-inset-top, 0px) + 116px); }
+  .killCallout {
+    /* 54.8vw (was 56vw): only ~11px narrower in total, but it turns M4's
+       ~2px box-corner tangency with the 奔腾 ring into ~7px of real clearance
+       at 915x412 (and the visible skewed ink/ring/halo then clear it too). */
+    width: min(1080px, 54.8vw);
+    --seal-ring-scale: 1.25;
+    /* The phone band sits ~5px under quickSignals and ~15px from the 奔腾
+       ring. Keep the outer halo tight so it does not paint over either;
+       in-band heat, rays, slashes and embers are untouched. */
+    filter: drop-shadow(0 0 0.95rem rgba(0, 0, 0, 0.55)) drop-shadow(0 0 0.8rem var(--call-glow));
+  }
+  .killCallout[data-kind='multi'],
+  .killCallout[data-kind='first'],
+  .killCallout[data-kind='ownage'] {
+    filter: drop-shadow(0 0 1.05rem rgba(0, 0, 0, 0.6)) drop-shadow(0 0 0.9rem var(--call-glow));
+  }
+  .killCallout__ribbon { min-height: 0; padding: 7px clamp(38px, 5vw, 52px); }
+  .killCallout__kicker { padding: 2px 12px; font-size: clamp(0.68rem, 0.58rem + 0.38vw, 0.9rem); }
+  .killCallout__title { font-size: clamp(1.2rem, 5.4vw - 0.6rem, 2.6rem); letter-spacing: 0.02em; }
+  /* Double Kill is the widest phone title; 6.3vw (was 6.6vw) keeps ~11px
+     between the last glyph and the seal disc at 915 (and ~6px at 844x390)
+     now that the band is 54.8vw, without touching the centred title layout. */
+  .killCallout[data-call='Double_Kill'] .killCallout__title { font-size: clamp(1.4rem, 6.3vw - 0.7rem, 3.1rem); letter-spacing: 0.015em; }
+  .killCallout.is-long .killCallout__title { letter-spacing: 0; }
+  .killCallout__subtitle { font-size: clamp(0.95rem, 0.78rem + 0.6vw, 1.25rem); letter-spacing: 0.3em; text-indent: 0.3em; }
+  /* Ghost numerals peek between the phone title glyphs as stray strokes
+     (M4), so phone drops them; the desktop treatment stays, and the in-band
+     flare/rays/slashes keep the heat. */
+  .killCallout__ghost { display: none; }
+  .killCallout__portraitWrap { left: clamp(-18px, -2.5vw, -8px); width: clamp(54px, 13.2vh, 74px); }
+  /* Keep the stamp inside the ribbon's end and clear of the 奔腾 (Haste) ring:
+     the disc sits ~30px from that button; the ring (max growth 1.25) still
+     clears it by ~12px, and the tight halo below stops painting over it.
+     M4 wanted >=6px of real clearance on this target size. */
+  .killCallout__seal {
+    right: 10px;
+    width: clamp(54px, 13vh, 72px);
+    /* Tighter seal/ring halo on phones: the disc is only ~30px from the
+       奔腾 ring, so the stock 1.2rem + 12px glow would still bridge the gap
+       even with the smaller ring growth. In-band energy is unaffected. */
+    box-shadow: 0 0 0.8rem rgba(0, 0, 0, 0.55), 0 0 0.55rem var(--call-glow);
+  }
+  .killCallout__seal::after { box-shadow: 0 0 6px var(--call-glow); }
+  .killCallout__count { font-size: clamp(0.98rem, 4.1vh, 1.45rem); }
+  .killCallout[data-kind='multi'] .killCallout__count,
+  .killCallout[data-kind='first'] .killCallout__count,
+  .killCallout[data-kind='ownage'] .killCallout__count { font-size: clamp(1.12rem, 5vh, 1.75rem); }
+  /* M4 could not read the own KILLS at 1x (caps were ~6px). 2.9vh ~= 11.95px
+     -> ~8px caps; tracking is tightened so KILLS still fits inside the disc. */
+  .killCallout__sealLabel { font-size: clamp(0.72rem, 2.9vh, 0.8rem); letter-spacing: 0.03em; }
+  /* STREAK (six caps) ran into the disc rim at this size; shrink/tighten
+     only this label so it keeps >=4px inside the rim at 915 and 844. */
+  .killCallout[data-kind='spree'] .killCallout__sealLabel { font-size: clamp(0.55rem, 2.28vh, 0.6rem); letter-spacing: 0; }
+  /* The 89%/92% embers of the base spark field sit inside the seal disc at
+     phone scale (M4: "two ember dots sit on the seal face"), while they
+     clear the disc on desktop. Drop those two layers on phones only; the
+     left cluster and the 79%/82%/86% embers stay left of the disc at 915
+     and 844. */
+  .killCallout__sparks {
+    background-image:
+      radial-gradient(circle at 2% 58%, var(--call-spark) 0 1.5px, transparent 2.6px),
+      radial-gradient(circle at 5% 34%, var(--call-spark) 0 1px, transparent 2px),
+      radial-gradient(circle at 8% 70%, var(--call-spark) 0 1.2px, transparent 2.2px),
+      radial-gradient(circle at 11% 44%, var(--call-spark) 0 1px, transparent 2px),
+      radial-gradient(circle at 14% 62%, var(--call-spark) 0 1.6px, transparent 2.8px),
+      radial-gradient(circle at 18% 30%, var(--call-spark) 0 1px, transparent 2px),
+      radial-gradient(circle at 21% 74%, var(--call-spark) 0 1.1px, transparent 2.1px),
+      radial-gradient(circle at 79% 42%, var(--call-spark) 0 1.2px, transparent 2.2px),
+      radial-gradient(circle at 82% 66%, var(--call-spark) 0 1.5px, transparent 2.6px),
+      radial-gradient(circle at 86% 30%, var(--call-spark) 0 1px, transparent 2px);
+  }
+}
+
+/* Very short landscape phones (e.g. 844x390): trim the band a little more so
+   even its bounding corner and the seal halo keep ~6px+ clear of the 奔腾
+   ring; taller targets (915x412 etc.) use the 54.8vw width above. The seal
+   keeps right:6px so its disc keeps a 6px+ gap after the last "DOUBLE KILL"
+   glyph at this smaller title size. */
+@media (orientation: landscape) and (max-height: 400px) and (max-width: 1100px) {
+  /* Ring growth trimmed from 1.25 to 1.1 here: at 1.25 the outer ring's edge
+     landed on the skewed ribbon edge at 700ms (M4: "flush with / clipped
+     by" the band edge). At 1.1 the ring's right edge sits ~3.5px inside the
+     band at 700ms (the same margin M4 accepted at 915), still shows a ~3px
+     halo around the disc, and the title-to-ring gap opens from ~1px to
+     ~4.5px at this size. 915/desktop keep 1.25. */
+  .killCallout { width: min(1080px, 53.5vw); --seal-ring-scale: 1.1; }
+  .killCallout__seal { right: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .killCallout__ribbon,
+  .killCallout__ribbon::after,
+  .killCallout__copy,
+  .killCallout__portraitWrap,
+  .killCallout__seal,
+  .killCallout__seal::after,
+  .killCallout__cuts i,
+  .killCallout__flare,
+  .killCallout__flare::after,
+  .killCallout__burst,
+  .killCallout__sparks,
+  .killCallout__slash i {
+    animation: none !important;
+  }
+  /* !important: the per-kind rules above set `display: block` on these
+     decorations with higher specificity than a plain class selector. */
+  .killCallout__cuts,
+  .killCallout__burst,
+  .killCallout__sparks,
+  .killCallout__slash,
+  .killCallout__flare { display: none !important; }
+  .killCallout {
+    filter: drop-shadow(0 0.2rem 0.7rem rgba(0, 0, 0, 0.6));
+    transition-duration: 120ms;
+  }
+}

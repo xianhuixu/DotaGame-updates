@@ -1,0 +1,121 @@
+// The voice names and delay are from 6.83d IPO, IUO, ISO and BIO.
+const callLabels = {firstblood:'第一滴血',Double_Kill:'双杀',triple_kill:'三杀',UltraKill:'疯狂杀戮',Rampage:'暴走',
+  Killing_Spree:'大杀特杀',Dominating:'主宰比赛',MegaKill:'杀人如麻',Unstoppable:'无人能挡',
+  WhickedSick:'妖怪般的杀戮',MonsterKill:'变态杀戮',GodLike:'如同神一般',HolyShit:'超越神的杀戮',Ownage:'完虐对手'};
+
+function createBattleAudio() {
+  let context, voice, currentTeam = -1, track = 0, night = false, active = false;
+  const music = new Audio(), forest = new Audio();
+  music.preload = forest.preload = 'none';
+  forest.loop = true;
+  const buffers = new Map(), sources = new Set(), pending = new Map();
+  let generation = 0;
+  let heroGain, response, voiceTable, responseRequest=0, nextResponse=0, lastSelection=0, taps=0;
+  const recentLines=new Map(), lineBuffers=new Map();
+  function stopResponse(){
+    responseRequest++;
+    if(response){response.stop();response=null;}
+  }
+  async function acknowledge(hero,event){
+    if(!active||!heroGain?.gain.value||context.state!=='running')return;
+    const now=context.currentTime;
+    if(event==='What'){
+      taps=now-lastSelection<2?taps+1:1;lastSelection=now;
+      if(taps>=4)event='Pissed';
+    }else taps=0;
+    if(now<nextResponse||response||sources.size)return;
+    nextResponse=now+1.8;
+    const request=++responseRequest;
+    try{
+      voiceTable??=fetch('audio/heroes/sets.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).catch(e=>{voiceTable=null;throw e;});
+      const set=(await voiceTable)[hero],lines=set?.[event]||(event==='Ready'?set?.What:null);
+      if(!lines?.length||request!==responseRequest)return;
+      const key=hero+event,previous=recentLines.get(key);
+      const choices=lines.length>1?lines.filter(line=>line!==previous):lines;
+      const name=choices[Math.floor(Math.random()*choices.length)];
+      let clip=lineBuffers.get(name);
+      if(!clip){
+        const r=await fetch(/^[a-z0-9]+\.wav$/i.test(name)?'audio/'+name:'audio/heroes/'+name+'.m4a');
+        if(!r.ok)throw Error(name);
+        clip=await context.decodeAudioData(await r.arrayBuffer());
+        if(lineBuffers.size>=12)lineBuffers.delete(lineBuffers.keys().next().value);
+        lineBuffers.set(name,clip);
+      }
+      if(request!==responseRequest||!active||!heroGain.gain.value||sources.size||context.state!=='running')return;
+      const src=context.createBufferSource();
+      src.buffer=clip;src.connect(heroGain);response=src;
+      src.onended=()=>{if(response===src)response=null;src.disconnect();};
+      src.start();recentLines.set(key,name);
+    }catch(e){console.warn('Hero voice',hero,event,e);}
+  }
+  function levels() {
+    music.volume = Number(localStorage.getItem('musicLevel') ?? .36) * .6;
+    forest.volume = Number(localStorage.getItem('musicLevel') ?? .36) * .8;
+    if(heroGain){
+      heroGain.gain.value=Number(localStorage.getItem('heroVoiceLevel')??.7);
+      if(!heroGain.gain.value)stopResponse();
+    }
+    if (voice) voice.gain.value = Number(localStorage.getItem('announcerLevel') ?? 1) * .85;
+  }
+  function resume(element) {
+    if (context?.state === 'running' && active && element.volume && element.paused)
+      element.play().catch(()=>{});
+  }
+  function updateTracks() {
+    if (currentTeam < 0) return;
+    const song = 'audio/battle/' + (currentTeam ? 'Undead' : 'NightElf') + (track + 1) + '.mp3';
+    const ambience = 'audio/battle/' + (night ? 'night' : 'day') + '.m4a';
+    for (const [element, path] of [[music,song],[forest,ambience]]) {
+      if (element.getAttribute('src') !== path) element.src = path;
+      if (active && element.volume) resume(element); else element.pause();
+    }
+  }
+  music.onended = () => {track = (track + 1) % 3; updateTracks();};
+  function silence() {
+    generation++;stopResponse();taps=0;nextResponse=0;
+    for (const source of sources) source.stop();
+    sources.clear(); music.pause(); forest.pause();
+  }
+  function buffer(name) {
+    if (buffers.has(name)) return Promise.resolve(buffers.get(name));
+    if (pending.has(name)) return pending.get(name);
+    const file = name + (name.endsWith('Dies1') ? '.wav' : '.mp3');
+    const task = fetch('audio/battle/' + file).then(r=>{
+      if (!r.ok) throw Error(file);
+      return r.arrayBuffer();
+    }).then(b=>context.decodeAudioData(b)).then(b=>{buffers.set(name,b);return b;})
+      .catch(e=>{console.warn('Battle audio',file,e);}).finally(()=>pending.delete(name));
+    pending.set(name,task);return task;
+  }
+  function unlock(ctx, output) {
+    if (!context) {
+      heroGain=ctx.createGain();heroGain.connect(output);
+      context = ctx; voice = ctx.createGain(); voice.connect(output);
+      for(const element of [music,forest])ctx.createMediaElementSource(element).connect(output);
+      levels();
+      for (const name of ['firstblood',...multiCalls,...spreeCalls,'Ownage',
+        'SentinelHeroDies1','SentinelAllyHeroDies1','NecromancerHeroDies1','NecromancerAllyHeroDies1']) buffer(name);
+    }
+    updateTracks();
+  }
+  function state(team, playing, isNight) {
+    if (team === currentTeam && playing === active && isNight === night) return;
+    if (team !== currentTeam || !playing) silence();
+    if (team !== currentTeam) {
+      track = 0;
+      for(const el of [music,forest]) {el.removeAttribute('src');el.load();}
+    }
+    currentTeam=team;active=playing;night=isNight;
+    updateTracks();
+  }
+  async function say(name) {
+    if (!context || !active || !voice.gain.value) return;
+    const epoch=generation, clip=await buffer(name);
+    if (!clip || epoch!==generation || !active || context.state!=='running') return;
+    stopResponse();
+    const src=context.createBufferSource();src.buffer=clip;src.connect(voice);
+    sources.add(src);src.onended=()=>{sources.delete(src);src.disconnect();};
+    src.start();
+  }
+  return {unlock,state,say,acknowledge,setLevel(key,value){localStorage.setItem(key,value);levels();updateTracks();}};
+}

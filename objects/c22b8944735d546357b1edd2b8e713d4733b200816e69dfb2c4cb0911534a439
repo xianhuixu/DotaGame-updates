@@ -23,7 +23,7 @@ const extraSpellClips=[
   'FreezingBreathTarget1','FrostArmorTarget1','FrostArrowLaunch1','FrostNovaTarget1','HealTarget','HolyBolt',
   'HowlOfTerror','ImpaleHit','Incinerate1','InnerFireBirth','InvisibilityTarget','ManaFlareStrike',
   'ManaShieldCaster1','MarkOfChaos','MassTeleportTarget','MirrorImage','MortarImpact',
-  'PhoenixAttack','PhoenixBirth','PhoenixDeath1','PhoenixToEgg','PurgeTarget1','RainOfFireTarget1',
+  'PhoenixAttack','PhoenixBirth','PhoenixDeath1','PhoenixToEgg','PossessionMissileHit1','PurgeTarget1','RainOfFireTarget1',
   'RaiseSkeleton','RejuvenationTarget1','SearingArrowMissileLaunch1','SentryWard','ShadowMeld1',
   'ShadowStrikeBirth1','ShadowStrikeMissile1','Shockwave','Silence1','SiphonMana','SleepBirth1',
   'SlowTarget','SoulGem','SpellStealMissile','SpellStealTarget','SpiritLink1','StasisTotem',
@@ -769,7 +769,9 @@ function advanceHeroSpell(w,u,dt){
   if(kit.prepare&&!kit.prepare(w,u,c))return false;
   u.runtime.releasePose(c.n);u.mana-=c.cost;u.runtime.onSpellCommitted?.(c.n,c.target);u.ready[c.n]=w.time+kit.cooldown(c.n,c.rank,u,w.rules);u.runtime.breakInvisibility();
   if(guardedSpellBlocked(w,u,kit,c))return false;
-  kit.release(w,u,c);return false;
+  kit.release(w,u,c);
+  globalThis.__dotaMapCastCue?.(w,u,c,spellId);
+  return false;
 }
 function spellRing(w,u,p,kind,radius){
   w.effects.push({id:++w.serial,kind,team:u.team,x:p.x,y:p.y,end:w.time+.55,radius});
