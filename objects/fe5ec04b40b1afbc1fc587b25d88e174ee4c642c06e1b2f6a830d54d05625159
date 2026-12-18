@@ -40,7 +40,7 @@ function createBattleAudio() {
         const r=await fetch(/^[a-z0-9]+\.wav$/i.test(name)?'audio/'+name:'audio/heroes/'+name+'.m4a');
         if(!r.ok)throw Error(name);
         clip=await context.decodeAudioData(await r.arrayBuffer());
-        if(lineBuffers.size>=12)lineBuffers.delete(lineBuffers.keys().next().value);
+        if(lineBuffers.size>=32)lineBuffers.delete(lineBuffers.keys().next().value);
         lineBuffers.set(name,clip);
       }
       if(request!==responseRequest||!active||!heroGain.gain.value||sources.size||context.state!=='running')return;

@@ -163,7 +163,7 @@ class ShadowMatch extends HeroRuntime {
     if(spell?.attackAura)u.attackAura=spell.attackAura;
     if(spell?.regenAura)u.regenAura=spell.regenAura;
     this.units.push(u);
-    if(collidable&&this.bodies)syncBodyCell(u,this.bodies);
+    if(collidable&&this.bodies&&!this._wasmBodyActive)syncBodyCell(u,this.bodies);
     return u;
   }
   recoveryGround(){
@@ -2342,6 +2342,7 @@ class ShadowMatch extends HeroRuntime {
       u.stoneEnd=0;u.flying=true;
     }
     if(u.master){
+      if(!(u.speed>0)&&!(u.reach>0))return;
       const anchor=u.petPoint||u.master;
       if(u.commandedTarget&&this.petTargetValid(u,u.commandedTarget))u.aggro=u.commandedTarget;
       else{
@@ -2350,8 +2351,10 @@ class ShadowMatch extends HeroRuntime {
       }
       const v=u.aggro;
       if(v&&this.distance(u,v)<=this.attackReach(u,v)){if(u.wait<=0&&this.turn(u,Math.atan2(v.y-u.y,v.x-u.x),dt))this.beginHit(u,v);}
-      else if(v)this.navigate(u,v,dt);
-      else if(this.distance(u,anchor)>(u.petPoint?30:this.followStopDistance()))this.navigate(u,anchor,dt);
+      else if(u.speed>0){
+        if(v)this.navigate(u,v,dt);
+        else if(this.distance(u,anchor)>(u.petPoint?30:this.followStopDistance()))this.navigate(u,anchor,dt);
+      }
       return;
     }
     if(u===this.bot&&this.botRaze(u,dt))return;
@@ -2462,18 +2465,31 @@ class ShadowMatch extends HeroRuntime {
     return candidates.find(p=>this.findPath(hero,p)[0]===this.cell(p.x,p.y));
   }
   navigate(u,target,dt){
+    if(!(u.speed>0))return;
     if(this.clearRay(u,target)){u.detour=null;this.moveUnit(u,target.x,target.y,dt);return;}
     let plan=u.detour;
-    if(!plan||plan.revision!==this.pathRevision||(!plan.search&&this.distance(plan,target)>96)||
-        (!plan.search&&!plan.cells.length&&this.time>=plan.retry)){
-      const goal=this.walkable(target.x,target.y)?target:this.openGround(target.x,target.y);
-      plan={x:target.x,y:target.y,revision:this.pathRevision,cells:[],search:this.pathCells(u,{x:goal.x,y:goal.y},128,8192)};
-      u.detour=plan;
+    const isHero=u.slot!=null||u===this.hero;
+    const drift=plan&&!plan.search?this.distance(plan,target):0;
+    const stale=plan&&plan.revision!==this.pathRevision;
+    const moved=plan&&!plan.search&&(drift>300||(drift>96&&this.time>=(plan.replanAt||0)));
+    const retryDue=plan&&!plan.search&&!plan.cells.length&&this.time>=plan.retry;
+    if(!plan||stale||moved||retryDue){
+      const budget=this._astarTick===this.time?this._astarCount:0;
+      if(!isHero&&budget>=4){
+        if(!plan||!plan.cells.length)return;
+      }else{
+        this._astarTick=this.time;this._astarCount=budget+1;
+        const goal=this.walkable(target.x,target.y)?target:this.openGround(target.x,target.y);
+        const limit=isHero||u.petPoint?8192:2048;
+        plan={x:target.x,y:target.y,revision:this.pathRevision,cells:[],replanAt:0,search:this.pathCells(u,{x:goal.x,y:goal.y},128,limit)};
+        u.detour=plan;
+      }
     }
     if(plan.search){
       const result=plan.search.next();
       if(!result.done)return;
       plan.cells=result.value;plan.search=null;plan.retry=this.time+(plan.cells.length?0:1);
+      plan.replanAt=this.time+(isHero?.15:.3);
     }
     const cells=plan.cells;
     if(!cells.length)return;
@@ -2550,9 +2566,10 @@ class ShadowMatch extends HeroRuntime {
       const key=x+','+y;if(!bins.has(key))bins.set(key,[]);bins.get(key).push(u);
     }
   }
-  updateRadiance(heroes){
+  updateRadiance(heroes,refreshTargets=true){
     const rule=this.rules.radianceBurn||{radius:700,period:1,damage:50,lockout:.99};
-    const sources=heroes.filter(h=>h&&this.ownerOf(h)?.equippedAuras?.has('radiance'));
+    const sources=[];
+    for(const h of heroes)if(h&&this.ownerOf(h)?.equippedAuras?.has('radiance'))sources.push(h);
     for(const copy of this.units)if(copy.illusionBurn&&copy.hp>0&&copy.expires>this.time)sources.push(copy);
     if(!sources.length&&!this.hadRadiance)return;
     this.hadRadiance=sources.length>0;
@@ -2565,14 +2582,23 @@ class ShadowMatch extends HeroRuntime {
       h.radianceAt+=(1+Math.floor((this.time+1e-8-h.radianceAt)/rule.period))*rule.period;
       if(h.hp>0)due.push(h);
     }
+    if(!due.length&&!refreshTargets&&sources.length)return;
+    const r2=rule.radius*rule.radius;
     for(const u of this.units){
       u.burnNext=0;
       if(u.hp<=0||u.structure||u.ward||u.healingWard||u.siege||u.ancientCreep||u.roshan||
          u.omni||u.cycloneEnd>this.time||this.spellImmune(u)||this.rules.types[u.type]?.mechanical)continue;
       if(rule.excludedMarker&&this.hasUnitMarker(u,rule.excludedMarker))continue;
-      const nearby=h=>h.hp>0&&h.team!==u.team&&this.distance(h,u)<=rule.radius;
-      const source=due.find(nearby);
-      const carrier=source||sources.find(nearby);
+      let source=null;
+      for(const h of due){
+        if(h.team!==u.team){const dx=h.x-u.x,dy=h.y-u.y;if(dx*dx+dy*dy<=r2){source=h;break;}}
+      }
+      let carrier=source;
+      if(!carrier){
+        for(const h of sources){
+          if(h.hp>0&&h.team!==u.team){const dx=h.x-u.x,dy=h.y-u.y;if(dx*dx+dy*dy<=r2){carrier=h;break;}}
+        }
+      }
       if(!carrier)continue;
       u.burnNext=carrier.radianceAt;
       if(!source||u.radianceLockUntil>this.time+1e-8)continue;
@@ -2580,19 +2606,32 @@ class ShadowMatch extends HeroRuntime {
       this.hurt(source,u,rule.damage,true,0,false,'radiance');
     }
   }
-  updateRegenAuras(){
+  updateRegenAuras(refreshAuras=true){
     const holders=this.players||[this.hero];
-    this.updateRadiance(holders);
-    this.gearAuraHolders=holders.filter(h=>canEmitNativeAura(this,h)&&this.ownerOf(h)?.equippedAuras?.size);
-    if(this.gearAuraHolders.length||this.hadGearAuras){
+    this.updateRadiance(holders,refreshAuras);
+    if(!refreshAuras)return;
+    const gearHolders=[];
+    const gearHolderAuras=[];
+    for(const h of holders){
+      if(canEmitNativeAura(this,h)){
+        const auras=this.ownerOf(h)?.equippedAuras;
+        if(auras?.size){gearHolders.push(h);gearHolderAuras.push(auras);}
+      }
+    }
+    this.gearAuraHolders=gearHolders;
+    if(gearHolders.length||this.hadGearAuras){
       const gear=this.rules?.weaponProcs?.gearAuras;
-      const radius=gear?.radius??900;
+      const radius=gear?.radius??900,r2=radius*radius;
+      const vladArmor=gear?.vladmirArmor.value??5,vladMana=gear?.vladmirMana.value??.8;
+      const ringMana=gear?.ringMana.value??.65,ringArmor=gear?.ringArmor.value??2,heroRingArmor=gear?.heroRingArmor.value??2;
+      const assaultArmor=gear?.assaultArmor.value??5,assaultPenalty=gear?.assaultPenalty.value??-5;
       for(const u of this.units){
         let devotion=0,mana=0,positive=false,negative=false,vladmir=false;
         const ordinary=!u.ward&&!u.healingWard&&!u.structure;
-        if(u.hp>0&&!u.ward&&!u.healingWard)for(const holder of this.gearAuraHolders){
-          if(this.distance(u,holder)>radius)continue;
-          const auras=this.ownerOf(holder).equippedAuras;
+        if(u.hp>0&&!u.ward&&!u.healingWard)for(let i=0;i<gearHolders.length;i++){
+          const holder=gearHolders[i],dx=u.x-holder.x,dy=u.y-holder.y;
+          if(dx*dx+dy*dy>r2)continue;
+          const auras=gearHolderAuras[i];
           if(holder.team!==u.team){if(auras.has('assault'))negative=true;continue;}
           if(auras.has('assault'))positive=true;
           if(!ordinary)continue;
@@ -2600,16 +2639,16 @@ class ShadowMatch extends HeroRuntime {
           // each buff independently so holder order cannot change the result.
           if(auras.has('vladmir')){
             vladmir=true;
-            devotion=Math.max(devotion,gear?.vladmirArmor.value??5);
-            mana=Math.max(mana,gear?.vladmirMana.value??.8);
+            devotion=Math.max(devotion,vladArmor);
+            mana=Math.max(mana,vladMana);
           }
           if(auras.has('ring')||auras.has('heroRing')){
-            mana=Math.max(mana,gear?.ringMana.value??.65);
-            if(auras.has('ring'))devotion=Math.max(devotion,gear?.ringArmor.value??2);
-            if(auras.has('heroRing')&&this.combatHero(u))devotion=Math.max(devotion,gear?.heroRingArmor.value??2);
+            mana=Math.max(mana,ringMana);
+            if(auras.has('ring'))devotion=Math.max(devotion,ringArmor);
+            if(auras.has('heroRing')&&this.combatHero(u))devotion=Math.max(devotion,heroRingArmor);
           }
         }
-        u.gearAuraArmor=devotion+(positive?(gear?.assaultArmor.value??5):0)+(negative?(gear?.assaultPenalty.value??-5):0);u.gearAuraMana=mana;
+        u.gearAuraArmor=devotion+(positive?assaultArmor:0)+(negative?assaultPenalty:0);u.gearAuraMana=mana;
         // Preserve buff identity even if opposing armor values cancel out.
         u.assaultAura=positive;u.assaultPenalty=negative;u.assaultHaste=positive&&ordinary;
         u.vladmirAura=vladmir;u.vladmirDamage=vladmir;
@@ -2618,29 +2657,36 @@ class ShadowMatch extends HeroRuntime {
           (own?.has('ring')||own?.has('heroRing')||own?.has('vladmir')?2:0)|(own?.has('assault')?4:0);
       }
     }
-    this.hadGearAuras=this.gearAuraHolders.length>0;
-    const neutralAuraSources=this.units.filter(u=>(u.attackAura||u.moveAura||u.damageAura||u.armorAura||u.manaAura)&&canEmitNativeAura(this,u));
+    this.hadGearAuras=gearHolders.length>0;
+    const neutralAuraSources=[],regenAuraSources=[];
+    for(const u of this.units){
+      const hasCombat=u.attackAura||u.moveAura||u.damageAura||u.armorAura||u.manaAura;
+      if((hasCombat||u.regenAura)&&canEmitNativeAura(this,u)){
+        if(hasCombat)neutralAuraSources.push(u);
+        if(u.regenAura)regenAuraSources.push(u);
+      }
+    }
     if(neutralAuraSources.length||this.hadNeutralCombatAura){
       for(const u of this.units){
         u.neutralAttackBonus=0;u.neutralMoveBonus=0;u.neutralDamageBonus=0;u.neutralArmorBonus=0;u.neutralManaBonus=0;
         if(u.hp<=0||u.structure||u.ward||u.healingWard)continue;
         for(const source of neutralAuraSources){
           if(source.team!==u.team)continue;
-          const distance=this.distance(u,source);
-          if(source.manaAura&&distance<=source.manaAura.radius)u.neutralManaBonus=Math.max(u.neutralManaBonus,source.manaAura.bonus);
-          if(source.armorAura&&distance<=source.armorAura.radius)
+          const dx=u.x-source.x,dy=u.y-source.y,d2=dx*dx+dy*dy;
+          if(source.manaAura&&d2<=source.manaAura.radius*source.manaAura.radius)u.neutralManaBonus=Math.max(u.neutralManaBonus,source.manaAura.bonus);
+          if(source.armorAura&&d2<=source.armorAura.radius*source.armorAura.radius)
             u.neutralArmorBonus=Math.max(u.neutralArmorBonus,source.armorAura.armor);
-          if(source.damageAura&&distance<=source.damageAura.radius)
+          if(source.damageAura&&d2<=source.damageAura.radius*source.damageAura.radius)
             u.neutralDamageBonus=Math.max(u.neutralDamageBonus,source.damageAura.bonus);
-          if(source.moveAura&&distance<=source.moveAura.radius)
+          if(source.moveAura&&d2<=source.moveAura.radius*source.moveAura.radius)
             u.neutralMoveBonus=Math.max(u.neutralMoveBonus,source.moveAura.bonus);
-          if(source.attackAura&&distance<=source.attackAura.radius)
+          if(source.attackAura&&d2<=source.attackAura.radius*source.attackAura.radius)
             u.neutralAttackBonus=Math.max(u.neutralAttackBonus,source.attackAura.bonus);
         }
       }
     }
     this.hadNeutralCombatAura=neutralAuraSources.length>0;
-    this.regenAuraSources=this.units.filter(u=>u.regenAura&&canEmitNativeAura(this,u));
+    this.regenAuraSources=regenAuraSources;
     // Same buff refreshes instead of stacking. Build groups once per update,
     // not once per target. Keep the old two auras for legacy rule packs.
     const rules=this.rules?.itemRegenAuras||{
@@ -2657,6 +2703,31 @@ class ShadowMatch extends HeroRuntime {
       }
     }
     this.itemRegenGroups=Array.from(groups.values());
+    const hasRegenSources=this.itemRegenGroups.length>0||regenAuraSources.length>0;
+    if(hasRegenSources||this.hadRegenAura){
+      for(const u of this.units){
+        u.itemAuraRegen=0;u.neutralAuraRegen=0;
+        if(u.hp<=0||u.structure||u.ward||u.healingWard||u.ancientCreep||u.roshan)continue;
+        for(const group of this.itemRegenGroups){
+          let best=0;
+          for(const {holder,rule} of group){
+            if(holder.hp>0&&holder.team===u.team){
+              const dx=u.x-holder.x,dy=u.y-holder.y;
+              if(dx*dx+dy*dy<=rule.radius*rule.radius)best=Math.max(best,rule.perSecond);
+            }
+          }
+          u.itemAuraRegen+=best;
+        }
+        for(const source of regenAuraSources){
+          if(source.team===u.team&&source.hp>0){
+            const dx=u.x-source.x,dy=u.y-source.y,r=source.regenAura.radius;
+            if(dx*dx+dy*dy<=r*r)u.neutralAuraRegen=Math.max(u.neutralAuraRegen,source.regenAura.perSecond);
+          }
+        }
+      }
+    }
+    this.hadRegenAura=hasRegenSources;
+    this._auraRegenSynced=true;
   }
   regenerateWorldUnit(u,dt){
       if(u.hp>0&&u.neutralFrenzy){
@@ -2674,24 +2745,28 @@ class ShadowMatch extends HeroRuntime {
         const regen=(this.rules.neutralAreaSpells?.[u.type]?.manaRegen||0)+(u.neutralManaBonus||0);
         if(regen)u.mana=Math.min(u.maxMana,u.mana+regen*dt);
       }
-      u.itemAuraRegen=0;u.neutralAuraRegen=0;
-      if(!u.structure&&!u.ward&&!u.healingWard&&!u.ancientCreep&&!u.roshan){
-        for(const group of this.itemRegenGroups||[]){
-          let best=0;
-          for(const {holder,rule} of group){
-            if(holder.hp>0&&holder.team===u.team&&this.distance(u,holder)<=rule.radius)
-              best=Math.max(best,rule.perSecond);
+      if(!this._auraRegenSynced){
+        u.itemAuraRegen=0;u.neutralAuraRegen=0;
+        if(!u.structure&&!u.ward&&!u.healingWard&&!u.ancientCreep&&!u.roshan){
+          for(const group of this.itemRegenGroups||[]){
+            let best=0;
+            for(const {holder,rule} of group){
+              if(holder.hp>0&&holder.team===u.team&&this.distance(u,holder)<=rule.radius)
+                best=Math.max(best,rule.perSecond);
+            }
+            u.itemAuraRegen+=best;
           }
-          u.itemAuraRegen+=best;
+          for(const source of this.regenAuraSources||[]){
+            if(source.team===u.team&&source.hp>0&&this.distance(u,source)<=source.regenAura.radius)
+              u.neutralAuraRegen=Math.max(u.neutralAuraRegen,source.regenAura.perSecond);
+          }
         }
-        for(const source of this.regenAuraSources||[]){
-          if(source.team===u.team&&source.hp>0&&this.distance(u,source)<=source.regenAura.radius)
-            u.neutralAuraRegen=Math.max(u.neutralAuraRegen,source.regenAura.perSecond);
-        }
+      }
+      if(!u.structure&&!u.ward&&!u.healingWard&&!u.ancientCreep&&!u.roshan){
         // Reported as an amount for the stats sheet, but only units that are
         // still alive receive it: healing across a death window resurrects
         // the body and double-counts the later kill.
-        const regen=u.itemAuraRegen+u.neutralAuraRegen;
+        const regen=(u.itemAuraRegen||0)+(u.neutralAuraRegen||0);
         if(regen&&u.hp>0)restoreHealth(u,regen*dt);
       }
       if(u.roshan&&u.hp>0){
@@ -2739,7 +2814,7 @@ class ShadowMatch extends HeroRuntime {
       }else if(v.hp>0){this.hurt(b.from,v,b.amount,false,0,false,b.modifier,b.dragonRank,false,b.critical,b.bash,b.trueStrike,b.itemProcs);this.neutralSplashImpact(b,v);if(b.modifier==='skadi')this.coldMissileSound(b.from,v);if(b.from.type==='Nfir')this.impacts.push({id:b.id,x:v.x,y:v.y,angle:b.angle,team:b.from.team,cold:b.modifier==='skadi',life:b.modifier==='skadi'?6.3:.46});if(b.from===h)this.sounds.push('hit');}b.done=true;}
     }
     this.bolts=this.bolts.filter(b=>!b.done);
-    this.advanceWaves(dt);this.updateRegenAuras();
+    this.advanceWaves(dt);this.updateRegenAuras(scan);
     for(const u of this.units){
       u.moving=false;u.anim=Math.max(0,(u.anim||0)-dt);
       if(u.hp<=0){u.dead-=dt;continue;}
