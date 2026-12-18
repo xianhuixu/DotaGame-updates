@@ -1,0 +1,274 @@
+/* Dota 2-style kill callouts.
+   One compact top-centre ribbon per kill: a square hero portrait, an English
+   Dota 2 eyebrow, a localized headline, and one meta/secondary line. A streak
+   title stays primary when a multi-kill lands on the same kill; the multi-kill
+   is appended as a secondary chip instead of replacing it.
+   The 6.83d HUD-safe top offsets are kept so the ribbon clears the minimap,
+   score cluster, enemy portraits and kill feed at all supported sizes. */
+.killCalloutLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  padding-top: max(clamp(188px, 27vh, 300px), env(safe-area-inset-top, 0px) + 184px);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.killCallout {
+  grid-area: 1 / 1;
+  --call-accent: #b7a98c;
+  --call-accent-soft: #e0d3b7;
+  --call-border: rgba(216, 203, 176, 0.28);
+  --call-text: #fff2d6;
+  --call-muted: rgba(242, 230, 200, 0.68);
+  --call-bg: linear-gradient(90deg, rgba(13, 14, 15, 0.97), rgba(11, 12, 13, 0.95) 58%, rgba(10, 11, 12, 0.93));
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(520px, 44vw);
+  min-height: 64px;
+  padding: 7px 16px 7px 10px;
+  color: var(--call-text);
+  font-family: var(--d2-sans, system-ui, -apple-system, "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif);
+  text-align: left;
+  background: var(--call-bg);
+  border: 1px solid var(--call-border);
+  border-left: 3px solid var(--call-accent);
+  border-radius: 2px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 242, 210, 0.06);
+  isolation: isolate;
+  will-change: transform, opacity;
+  animation: killCalloutIn 200ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.killCallout.is-self {
+  --call-accent: var(--d2-brass, #c6a45d);
+  --call-accent-soft: var(--d2-brass-hi, #e3c888);
+  --call-border: rgba(201, 170, 96, 0.5);
+}
+
+.killCallout.is-enemy {
+  --call-accent: var(--d2-dire, #c64736);
+  --call-accent-soft: #f3a392;
+  --call-border: rgba(198, 71, 54, 0.52);
+  --call-bg: linear-gradient(90deg, rgba(30, 19, 17, 0.97), rgba(20, 14, 13, 0.95) 58%, rgba(16, 12, 12, 0.93));
+}
+
+.killCallout.is-team:not(.is-enemy) {
+  --call-accent: var(--d2-brass, #c6a45d);
+  --call-accent-soft: var(--d2-brass-hi, #e3c888);
+}
+
+.killCallout.is-out {
+  opacity: 0;
+  transform: translate3d(0, -4px, 0);
+}
+
+.killCallout [hidden] {
+  display: none !important;
+}
+
+.killCallout__portraitWrap {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  border: 1px solid var(--call-border);
+  border-radius: 2px;
+  background: #0b0908;
+}
+
+.killCallout__portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.killCallout__copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.killCallout__eyebrow {
+  display: block;
+  overflow: hidden;
+  color: var(--call-accent-soft);
+  font-family: var(--d2-serif, "Cinzel", "Optima", "Songti SC", Georgia, serif);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.killCallout__title {
+  display: block;
+  overflow: hidden;
+  color: var(--call-text);
+  font-size: clamp(27px, 2.4vw, 32px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.035em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.killCallout__footer {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+
+.killCallout__meta {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  color: var(--call-muted);
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+
+.killCallout__role {
+  flex: 0 0 auto;
+  color: var(--call-accent-soft);
+  font-weight: 600;
+}
+
+.killCallout.is-enemy .killCallout__role {
+  color: #ff8273;
+}
+
+.killCallout.is-self .killCallout__role,
+.killCallout.is-team:not(.is-enemy) .killCallout__role {
+  color: var(--d2-brass-hi, #e3c888);
+}
+
+.killCallout__hero {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--call-muted);
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.killCallout__extra {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid rgba(201, 170, 96, 0.52);
+  border-radius: 3px;
+  background: rgba(201, 170, 96, 0.13);
+  color: #f3d98b;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.killCallout[data-kind='first'] {
+  border-color: var(--call-border);
+  background: var(--call-bg);
+}
+
+.killCallout[data-kind='multi'],
+.killCallout[data-kind='streak'] {
+  /* Both categories share the same geometry and hierarchy; the side accent
+     (self = brass, enemy = dire, ally = neutral) carries the colour identity. */
+  background: var(--call-bg);
+}
+
+@keyframes killCalloutIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Portrait / square layouts (phones held upright, tablets): keep the ribbon
+   narrow enough to leave the battlefield center visible. */
+@media (max-aspect-ratio: 1/1) {
+  .killCalloutLayer {
+    padding-top: max(clamp(120px, 22vh, 220px), env(safe-area-inset-top, 0px) + 108px);
+  }
+  .killCallout {
+    width: min(420px, 88vw);
+  }
+}
+
+/* Phone landscape: the top HUD cluster occupies the first ~150px, so the
+   ribbon remains below it and only grows to a compact 340px band. */
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 1100px) {
+  .killCalloutLayer {
+    padding-top: max(clamp(130px, 32vh, 160px), env(safe-area-inset-top, 0px) + 116px);
+  }
+  .killCallout {
+    width: min(340px, 88vw);
+    gap: 10px;
+    padding: 5px 12px 5px 8px;
+    min-height: 56px;
+  }
+  .killCallout__portraitWrap {
+    width: 44px;
+    height: 44px;
+  }
+  .killCallout__title {
+    font-size: 26px;
+  }
+  .killCallout__eyebrow {
+    font-size: 10px;
+  }
+  .killCallout__meta {
+    font-size: 11px;
+  }
+  .killCallout__extra {
+    font-size: 10.5px;
+    padding: 1px 5px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 400px) and (max-width: 1100px) {
+  .killCallout {
+    width: min(328px, 88vw);
+    gap: 9px;
+    padding: 4px 10px 4px 8px;
+  }
+  .killCallout__portraitWrap {
+    width: 42px;
+    height: 42px;
+  }
+  .killCallout__title {
+    font-size: 25px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .killCallout {
+    animation: none;
+    transition: opacity 100ms linear;
+  }
+  .killCallout.is-out {
+    transform: none;
+  }
+}
