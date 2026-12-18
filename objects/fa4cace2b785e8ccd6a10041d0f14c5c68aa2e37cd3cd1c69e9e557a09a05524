@@ -2310,6 +2310,9 @@ class ShadowMatch extends HeroRuntime {
     if(u.familiarRank&&u.stoneEnd){
       if(this.time>=u.stoneLand&&u.flying){
         u.flying=false;u.familiarCharges=7;u.stoneHeal=this.time+1;
+        // HL5:74041-74051: the stone-form landing dummy casts "stomp"
+        // (A1NF = AOws, Area 325). Visual only; the hit gate below is unchanged.
+        this.effects?.push({id:++this.serial,kind:'warStomp',team:u.team,x:u.x,y:u.y,end:this.time+.55,radius:325});
         for(const target of this.units){
           if(target.hp<=0||target.team===u.team||target.structure||target.ward||target.flying||
               target.cycloneEnd>this.time||this.distance(u,target)>325||this.spellImmune(target))continue;
