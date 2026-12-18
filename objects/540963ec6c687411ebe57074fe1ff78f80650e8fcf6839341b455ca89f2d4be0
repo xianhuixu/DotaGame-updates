@@ -9,6 +9,8 @@ function createBattleAudio() {
   music.preload = forest.preload = 'none';
   forest.loop = true;
   const buffers = new Map(), sources = new Set(), pending = new Map();
+  const announcerQueue = [];
+  let announcerToken = 0, announcerDraining = false;
   let generation = 0;
   let heroGain, response, voiceTable, responseRequest=0, nextResponse=0, lastSelection=0, taps=0;
   const recentLines=new Map(), lineBuffers=new Map();
@@ -72,7 +74,11 @@ function createBattleAudio() {
   }
   music.onended = () => {track = (track + 1) % 3; updateTracks();};
   function silence() {
-    generation++;stopResponse();taps=0;nextResponse=0;
+    generation++;
+    announcerToken++;
+    announcerQueue.length = 0;
+    announcerDraining = false;
+    stopResponse();taps=0;nextResponse=0;
     for (const source of sources) source.stop();
     sources.clear(); music.pause(); forest.pause();
   }
@@ -108,14 +114,37 @@ function createBattleAudio() {
     currentTeam=team;active=playing;night=isNight;
     updateTracks();
   }
-  async function say(name) {
+  async function drainAnnouncers() {
+    if (announcerDraining) return;
+    const token = ++announcerToken;
+    announcerDraining = true;
+    try {
+      while (announcerQueue.length && token === announcerToken) {
+        const epoch = generation;
+        const name = announcerQueue.shift();
+        const clip = await buffer(name);
+        if (token !== announcerToken || epoch !== generation) return;
+        if (!clip) continue;
+        if (!active || !voice.gain.value || context.state !== 'running') continue;
+        stopResponse();
+        const src = context.createBufferSource();
+        src.buffer = clip; src.connect(voice);
+        sources.add(src);
+        await new Promise(resolve => {
+          src.onended = () => {
+            sources.delete(src); src.disconnect(); resolve();
+          };
+          src.start();
+        });
+      }
+    } finally {
+      if (token === announcerToken) announcerDraining = false;
+    }
+  }
+  function say(name) {
     if (!context || !active || !voice.gain.value) return;
-    const epoch=generation, clip=await buffer(name);
-    if (!clip || epoch!==generation || !active || context.state!=='running') return;
-    stopResponse();
-    const src=context.createBufferSource();src.buffer=clip;src.connect(voice);
-    sources.add(src);src.onended=()=>{sources.delete(src);src.disconnect();};
-    src.start();
+    announcerQueue.push(name);
+    if (!announcerDraining) void drainAnnouncers();
   }
   return {unlock,state,say,acknowledge,setLevel(key,value){localStorage.setItem(key,value);levels();updateTracks();}};
 }
