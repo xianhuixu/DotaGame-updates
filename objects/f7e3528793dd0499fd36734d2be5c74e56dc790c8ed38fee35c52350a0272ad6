@@ -66,13 +66,18 @@ const homingArt={
   cask:{speed:1000,file:'Abilities/Spells/Other/AcidBomb/BottleMissile.mdx',clip:'stand',scale:1},
   caskBounce:{speed:600,file:'Abilities/Spells/Other/AcidBomb/BottleMissile.mdx',clip:'stand',scale:1},
   deathWardShot:{speed:1000,file:'Abilities/Weapons/SerpentWardMissile/SerpentWardMissile.mdx',clip:'stand',scale:1},
-  gush:{speed:1400,file:'units/human/WaterElemental/WaterElemental.mdx',clip:'stand',scale:.6},
+  // WaterElemental.mdx in scene/wc3 is a truncated unit model (ModelViewer parse error);
+  // the Sea Elemental missile is a valid water projectile with Birth[33,533] (0.5s),
+  // matching Gush's 700 range at 1400 speed. It has no Stand sequence.
+  gush:{speed:1400,file:'Abilities/Weapons/SeaElementalMissile/SeaElementalMissile.mdx',clip:'birth',scale:1.2},
   hellfire:{speed:1000,birth:0.033,file:'Abilities/Weapons/LordofFlameMissile/LordofFlameMissile.mdx',clip:'stand',scale:1},
   ogreFire:{speed:1000,file:'Abilities/Weapons/BatTrollMissile/BatTrollMissile.mdx',clip:'stand',scale:1},
   poisonTouch:{speed:1300,file:'Abilities/Weapons/GargoyleMissile/GargoyleMissile.mdx',clip:'stand',scale:1},
   brainSap:{speed:1500,file:'Abilities/Spells/Undead/AbsorbMana/AbsorbManaBirthMissile.mdx',clip:'stand',scale:1.2},
   soulRip:{speed:900,file:'Abilities/Spells/Undead/DeathCoil/DeathCoilMissile.mdx',clip:'birth',scale:.85},
-  concoction:{speed:900,file:'Abilities/Spells/Other/AcidBomb/BottleMissile.mdx',clip:'stand',scale:1.3},
+  // Q22/UnitUI h0BD: the Unstable Concoction projectile dummy uses the
+  // Phoenix_Missile model at scale 1 (speed 900 from the 0.02s/18-unit dummy step).
+  concoction:{speed:900,file:'Abilities/Weapons/PhoenixMissile/Phoenix_Missile.mdx',clip:'stand',scale:1},
   homingMissile:{speed:550,file:'Abilities/Weapons/Mortar/MortarMissile.mdx',clip:'stand',scale:1.35},
   rocketBarrage:{speed:1200,file:'Abilities/Weapons/FireBallMissile/FireBallMissile.mdx',clip:'stand',scale:.7},
   splinterPrimary:{speed:1200,file:'Abilities/Weapons/FrostWyrmMissile/FrostWyrmMissile.mdx',clip:'birth',scale:1.15},
@@ -1783,6 +1788,10 @@ const heroKits={
           v.runtime?.stop?.();
           v.tauntTarget=u;v.tauntEnd=w.time+dur;v.aggro=u;v.attackLock=u;v.order=true;v.destination=null;v.move=[0,0];
           if(w.effects)w.effects.push({id:++w.serial,kind:'axeTauntHit',team:u.team,x:v.x,y:v.y,end:w.time+.6});
+          // DN4: LavaSpawnBirthMissile is attached to each taunted enemy's chest
+          // and lives for 8+2*level 0.2s ticks (DJ4; same dur as the taunt).
+          if(w.effects)w.effects.push({id:++w.serial,kind:'axeCallMark',x:v.x,y:v.y,follow:v,end:w.time+dur,
+            mask:(w.visibleTo(0,v)?1:0)|(w.visibleTo(1,v)?2:0)});
         }
         return;
       }
@@ -1801,6 +1810,9 @@ const heroKits={
         if(w.effects)w.effects.push({id:++w.serial,kind:'axeCullHit',team:u.team,x:v.x,y:v.y,end:w.time+.75});
         if(v.hp<=threshold){
           if(w.combatHero(v))u.ready[3]=w.time;
+          // EI4: only a successful Cull (target HP <= threshold) attaches
+          // Phoenix_Missile.mdl at the victim's overhead attachment.
+          if(w.effects)w.effects.push({id:++w.serial,kind:'axeCullPhoenix',team:u.team,x:v.x,y:v.y,end:w.time+.75});
           w.cullingBlade(u,v);
           const radius=rule?.radius??925,end=w.time+(variant?.hasteSeconds??(aghs?10:6));
           for(const ally of w.units)if(ally.team===u.team&&ally.hp>0&&w.combatHero(ally)&&!ally.structure&&!ally.ancient&&!ally.ancientCreep&&w.distance(u,ally)<=radius)ally.cullingHasteEnd=Math.max(ally.cullingHasteEnd||0,end);
