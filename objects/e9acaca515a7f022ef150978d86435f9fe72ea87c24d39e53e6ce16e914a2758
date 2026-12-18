@@ -1131,10 +1131,18 @@ class ShadowMatch extends HeroRuntime {
     return u.cycloneEnd>this.time?110*Math.min(1,(u.cycloneEnd-this.time)*4,(2.5-u.cycloneEnd+this.time)*4):0;
   }
   damageWard(from,u,amount){
-    u.hp=Math.max(0,u.hp-amount);
+    if(u.hitCountDamage){
+      const isHero=from.slot!=null||this.combatHero(from);
+      if(u.heroOnlyHits&&!isHero)return;
+      u.hp=Math.max(0,u.hp-(isHero?2:1));
+    }else{
+      u.hp=Math.max(0,u.hp-amount);
+    }
     if(!u.hp){
       const owner=this.ownerOf(from.summoner||from);
-      if(owner&&u.team!==from.team)owner.addGold(ShadowMatch.wards[u.type].bounty);
+      const bounty=ShadowMatch.wards[u.type]?.bounty??u.bounty??0;
+      if(owner&&u.team!==from.team&&bounty>0)owner.addGold(bounty);
+      u.onWardDeath?.(this,from);
       this.collectSoul(from,u);
       this.sightCache.clear();this.fogAt=0;
     }
@@ -1319,6 +1327,7 @@ class ShadowMatch extends HeroRuntime {
     if(v.infestHost&&v.team!==team)return false;
     if(v.team===team||this.fullSightTeam===team)return true;
     if(v.smokeEnd>this.time)return false;
+    if(v.skillInvis?.trueInvis&&v.skillInvis.end>this.time&&(v.skillInvis.fadeAt||0)<=this.time)return false;
     if(v.thirstTeam===team&&v.thirstEnd>this.time&&v.hp>0)return true;
     if(v.trackOwner?.team===team&&v.trackSightEnd>this.time&&v.hp>0)return true;
     if(v.amplifyTeam===team&&v.amplifyEnd>this.time&&v.hp>0)return true;
@@ -1638,7 +1647,7 @@ class ShadowMatch extends HeroRuntime {
       else if(s.powerAura&&this.distance(s,u)<=900)bonus+=power/2;
     }
     if(u.totemEnd>this.time)bonus+=u.totemRank;
-    bonus+=this.commandAura(u)+(u.neutralDamageBonus||0);
+    bonus+=this.commandAura(u)+batchBonus(u,this.time,'damagePct')+(u.neutralDamageBonus||0);
     if(u.anchorEnd>this.time)bonus-=u.anchorPenalty;
     const precision=this.drow?drowAbilities.precisionDamage(this,this.drow,u):0;
     return amount+(u.duelDamage||0)+batchBonus(u,this.time,'damage')+2*(h?.souls||0)+bonus*base+precision+(u.riftDamageEnd>this.time?u.riftDamage:0);
@@ -1649,7 +1658,7 @@ class ShadowMatch extends HeroRuntime {
   }
   physicalMultiplier(from,target,cleave=false,attackType=null){
     const armor=cleave?0:this.effectiveArmor(target);
-    const kind=attackType??this.rules.types[from.type].attack,def=this.rules.types[target.type].armor;
+    const kind=attackType??this.rules.types[from.type]?.attack??'normal',def=this.rules.types[target.type]?.armor??'medium';
     const index=['small','medium','large','fort','normal','hero','divine','none'].indexOf(def);
     return (armor>=0?1/(1+.06*armor):2-Math.pow(.94,-armor))*(this.rules.matrix[kind]?.[index]??(def==='fort'?.5:1));
   }
@@ -1784,7 +1793,7 @@ class ShadowMatch extends HeroRuntime {
     if(u.cycloneEnd>this.time||u.phantasmSplitEnd>this.time||(u.omni&&!pierce)||!Number.isFinite(damage)||damage<=0)return;
     // Basic attacks already in flight must check the target at impact, including creeps.
     if(!magic&&!spellPhysical&&u.etherealEnd>this.time)return 0;
-    if(u.ward){if(trace){trace.status='WARD_SEPARATE';trace.hpLoss=null;}if(!magic&&u.hp>0)this.damageWard(from,u,damage);return;}
+    if(u.ward||u.hitCountDamage){if(trace){trace.status='WARD_SEPARATE';trace.hpLoss=null;}if(!magic&&u.hp>0)this.damageWard(from,u,damage);return;}
     if(u.hp<=0||this.protectedTower(u)||(magic&&(u.ancientCreep||u.healingWard||magic!=='pure'&&this.rules.globalCombat?.MagicImmunesResistDamage!==false&&this.spellImmune(u))))return;
     if(u.roshan&&!magic&&!this.inPit(from))return;
     if(u.home&&from.hp>0&&from.team!==u.team)this.provokeCamp(u,from);
@@ -2251,7 +2260,7 @@ class ShadowMatch extends HeroRuntime {
     const windStrike=u.type==='Naka'&&u.mobileBuffs?.A07A?.end>this.time&&u.skillFadeAt<=this.time&&
       !v.structure&&!v.ward&&u.team!==v.team?30*u.levels[2]:0;
     const backstab=attacker?.windWalkEnd>this.time&&attacker.fadeAt<=this.time&&!v.structure?(this.rules.shadowBladeBackstab??175):0;
-    if(attacker){attacker.breakInvisibility();attacker.shotsFired++;attacker.breakTranquil();}
+    if(attacker){attacker.breakInvisibility('attack');attacker.shotsFired++;attacker.breakTranquil();}
     const d=this.types[u.type];
     const frostRank=u.type==='Nbrn'&&(u.frostArrows||u.manualFrostArrow)&&u.runtime&&u.mana>=u.runtime.spellCost(12)&&u.team!==v.team&&
       !v.structure&&!v.ward&&!v.healingWard&&!v.siege&&!this.spellImmune(v)?u.levels[0]:0;

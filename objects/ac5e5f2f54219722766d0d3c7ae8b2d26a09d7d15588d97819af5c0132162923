@@ -1398,10 +1398,16 @@ class HeroRuntime {
   learn(slot) {if(this.canLearn(slot)){this.skills[slot]++;this.points--;this.message='';if(slot===4)this.refreshStats();}}
   updateInvisibility(){
     const u=this.hero;
-    const invisible=u.hp>0&&(u.guise?.end>this.time||u.abilityCast?.kind==='sandStorm'||u.sandFadeEnd>this.time||this.runeEnds.invisibility>this.time||this.windWalkEnd>this.time&&this.fadeAt<=this.time||!!this.amuletFade&&this.amuletFade.at<=this.time+1e-8||(u.mobileBuffs?.A025?.end>this.time||u.mobileBuffs?.A07A?.end>this.time)&&u.skillFadeAt<=this.time||u.moonlightEnd>this.time&&(u.moonlightFadeAt||0)<=this.time||u.smokeEnd>this.time);
-    if(invisible||this.itemRuneInvisible){
+    if(u.skillInvis?.breakOnMove&&(u.skillInvis.fadeAt||0)<=this.time&&Math.hypot(u.x-u.skillInvis.anchorX,u.y-u.skillInvis.anchorY)>12){
+      u.skillInvis=null;
+    }
+    const skillVis=!!(u.skillInvis&&u.skillInvis.end>this.time&&(u.skillInvis.fadeAt||0)<=this.time);
+    const invisible=u.hp>0&&(skillVis||u.guise?.end>this.time||u.abilityCast?.kind==='sandStorm'||u.sandFadeEnd>this.time||this.runeEnds.invisibility>this.time||this.windWalkEnd>this.time&&this.fadeAt<=this.time||!!this.amuletFade&&this.amuletFade.at<=this.time+1e-8||(u.mobileBuffs?.A025?.end>this.time||u.mobileBuffs?.A07A?.end>this.time)&&u.skillFadeAt<=this.time||u.moonlightEnd>this.time&&(u.moonlightFadeAt||0)<=this.time||u.smokeEnd>this.time);
+    if(u.skillInvis&&u.skillInvis.end<=this.time)u.skillInvis=null;
+    if(invisible||this.itemRuneInvisible||this._skillInvisWasActive){
       if(!!u.invisible!==invisible){u.invisible=invisible;this.sightCache.clear();}
       this.itemRuneInvisible=invisible;
+      this._skillInvisWasActive=skillVis;
     }
   }
   breakSmoke(){
@@ -1410,19 +1416,30 @@ class HeroRuntime {
     this.updateInvisibility();
     this.sightCache.clear();
   }
-  breakInvisibility(){
-    if(this.hero.guise&&!this.hero.guise.self)endGuise(this.hero);
-    this.hero.sandFadeEnd=0;
-    if(this.hero.mobileBuffs){delete this.hero.mobileBuffs.A025;delete this.hero.mobileBuffs.A07A;}
+  breakInvisibility(source=''){
+    const h=this.hero;
+    if(h.guise&&!h.guise.self)endGuise(h);
+    h.sandFadeEnd=0;
+    if(h.mobileBuffs){delete h.mobileBuffs.A025;delete h.mobileBuffs.A07A;}
+    if(h.skillInvis){
+      const si=h.skillInvis;
+      if(si.persistent){
+        if(source==='attack'&&si.breakOnAttack!==false)si.fadeAt=this.time+(si.fade||0);
+      }else if(source!=='attack'&&si.breakOnSpell===false){
+        // keep spell-safe invis if marked
+      }else{
+        h.skillInvis=null;
+      }
+    }
     // MXO schedules the invisibility cast independently. Only an applied buff can break.
-    if(this.amuletFade&&(this.hero.hp<=0||this.amuletFade.next==null||this.amuletFade.at<=this.time+1e-8))this.amuletFade=null;
-    this.windWalkEnd=0;this.fadeAt=0;this.itemRuneInvisible=false;
+    if(this.amuletFade&&(h.hp<=0||this.amuletFade.next==null||this.amuletFade.at<=this.time+1e-8))this.amuletFade=null;
+    this.windWalkEnd=0;this.fadeAt=0;this.itemRuneInvisible=false;this._skillInvisWasActive=!!(h.skillInvis&&h.skillInvis.end>this.time&&(h.skillInvis.fadeAt||0)<=this.time);
     // LAO listens for attack starts, not ordinary spell/item releases.
-    if(!this.rules?.smokeRules||this.hero.hp<=0)this.breakSmoke();
-    if(this.hero.moonlightEnd>this.time)this.hero.moonlightFadeAt=this.time+(this.hero.moonlightFade||0);
+    if(!this.rules?.smokeRules||h.hp<=0)this.breakSmoke();
+    if(h.moonlightEnd>this.time)h.moonlightFadeAt=this.time+(h.moonlightFade||0);
     this.runeEnds.invisibility=0;
-    if(this.hero.invisible&&!(this.hero.smokeEnd>this.time)){this.hero.invisible=false;this.sightCache.clear();}
-    this.itemRuneInvisible=this.hero.smokeEnd>this.time;
+    if(h.invisible&&!(h.smokeEnd>this.time)&&!this._skillInvisWasActive){h.invisible=false;this.sightCache.clear();}
+    this.itemRuneInvisible=h.smokeEnd>this.time||this._skillInvisWasActive;
   }
   activateRune(drop){
     const k=drop.kind,h=this.hero;
