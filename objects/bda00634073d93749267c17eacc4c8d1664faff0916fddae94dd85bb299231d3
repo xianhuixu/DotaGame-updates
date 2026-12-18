@@ -38,6 +38,8 @@ function createCloudDirectory(el,actions){
     refresh.disabled=busy;
     for(const [id,tab] of Object.entries(filters))tab.setAttribute('aria-pressed',String(id===mode));
     el('cloudAvailable').setAttribute('aria-pressed',String(available));
+    const hint=el('cloudHint');
+    if(hint)hint.textContent=mode==='solo'?'创建公网 SOLO 会生成 8 位房间码，好友凭码加入即可 1V1 对决':'点击房间或凭 8 位房间码加入本版公网对战';
   }
   function fetchRooms(){
     if(busy)return;
@@ -63,7 +65,7 @@ function createCloudDirectory(el,actions){
     timer=setInterval(()=>{if(!document.hidden)fetchRooms();},15000);
   }
   el('cloudBack').onclick=actions.back;el('cloudCode').onclick=actions.byCode;
-  el('cloudCreate').hidden=!actions.canHost;el('cloudCreate').onclick=actions.canHost?actions.create:null;
+  el('cloudCreate').hidden=!actions.canHost;el('cloudCreate').onclick=actions.canHost?()=>actions.create(mode):null;
   el('cloudRefresh').onclick=fetchRooms;
   for(const [id,tab] of Object.entries(filters))tab.onclick=()=>{mode=id;list.scrollTop=0;draw();};
   el('cloudAvailable').onclick=()=>{available=!available;draw();};
