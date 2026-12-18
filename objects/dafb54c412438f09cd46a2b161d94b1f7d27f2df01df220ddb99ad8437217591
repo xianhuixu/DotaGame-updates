@@ -1153,7 +1153,10 @@ const witchDoctorAbilities={
   impact(w,b){
     const {from:u,to:v}=b;
     if(b.spell==='cask'||b.spell==='caskBounce'){
-      if(mobileSpellTarget(w,u,v))stunUnit(w,v,w.combatHero(v)?1:5);
+      // VU5:75324-75330 spawns a hidden thunderbolt dummy on every victim
+      // (YW0A on the first hit, LN0A on each bounce). Ring on the same guard
+      // as the native-stun application so immune/expired targets stay silent.
+      if(mobileSpellTarget(w,u,v)){spellRing(w,u,v,'stormBoltHit',0);stunUnit(w,v,w.combatHero(v)?1:5);}
       return;
     }
     if(v.hp>0&&!v.omni&&!(v.cycloneEnd>w.time))w.hurt(u,v,30+30*b.rank,false,0,true);
@@ -2254,6 +2257,9 @@ const heroKits={
         const d=Math.hypot(s.x-s.ox,s.y-s.oy);
         const hit=w.units.find(v=>mobileSpellTarget(w,s.caster,v)&&Math.hypot(v.x-s.x,v.y-s.y)<=115);
         if(hit){
+          // YM3:49045-49048: the arrow's dummy casts thunderbolt on the first
+          // unit within 140. Only the hit branch rings; max-range expiry does not.
+          spellRing(w,s.caster,hit,'stormBoltHit',0);
           // Authentic 6.83d YL3: tier = min(floor(dist / 150) + 1, 11) -> caps at 1500 distance (5.0s stun, +140 bonus dmg).
           const tier=Math.min(11,Math.floor(d/150)+1);
           const stun=tier===1?.01:tier===11?5:.5*tier+.01;
