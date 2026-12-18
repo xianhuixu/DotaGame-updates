@@ -3038,8 +3038,22 @@ function mobileRelease(w,u,c){
     }
     case 'A07Z':for(const a of w.units){
       if(a.team===u.team||a.hp<=0||a.structure||a.ward||a.healingWard||a.siege||a.omni||a.cycloneEnd>t||w.distance(u,a)>700)continue;
-      const end=t+2.25+.75*r;
-      a.overgrowthEnd=Math.max(a.overgrowthEnd||0,end);
+      // MG3:50888-50892 creates dummy e022 at each victim's feet, adds A316
+      // (= AEer, Dur 3/3.75/4.5s) and orders "entanglingroots" on it. Root and
+      // field share one end. The literal EntanglingRoots target model is
+      // absent from local wc3/ + the 6.83d W3X, so this is an explicit
+      // stand-in: reuse W3X effects/EntanglingBonesTarget.mdx, already wired
+      // as groundEffectArt.pitOfMalice, on a released ground zone.
+      const end=Math.max(a.overgrowthEnd||0,t+2.25+.75*r);
+      a.overgrowthEnd=end;
+      const field=w.releasedSpells?.find?.(s=>s.overgrowthRoot===a&&!s.done);
+      if(field){field.end=end;field.x=a.x;field.y=a.y;}
+      else w.releasedSpells?.push({id:++w.serial,caster:u,kind:'pitOfMalice',x:a.x,y:a.y,angle:0,end,
+        target:a,overgrowthRoot:a,
+        _tick(world,s){
+          if(s.target&&s.target.hp>0){s.x=s.target.x;s.y=s.target.y;}
+          if(world.time>=s.end-1e-8)s.done=true;
+        }});
     }break;
     case 'A14L':impact('curseHit',p,1);for(const a of foes(p,350))applySilentCurse(w,u,a,r);break;
     case 'A0LZ':batchFlight(w,u,v,'wisdomFlight',1000);physical(v,w.attackAmount(u));hit(v,u.runtime.attributes.int*(.1+.2*r),'heroMagic');break;
