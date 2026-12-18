@@ -194,7 +194,7 @@ button{background:#272820;color:#ebdec4;border:1px solid #605d4d;border-radius:2
     <button id="cloudBack" aria-label="返回大厅"></button><h1>公网房间</h1>
     <label class="cloudSearch"><img src="ref-ui/cloud/search.webp" alt=""><input id="cloudQuery" placeholder="搜索房间" aria-label="搜索房名或房间号" type="search" maxlength="32"></label>
     <button id="cloudRefresh" aria-label="刷新房间"></button>
-    <nav aria-label="房间筛选"><button id="cloudAll" aria-pressed="true">全部房间</button><button id="cloudAvailable" aria-pressed="false">可加入</button></nav>
+    <nav aria-label="房间筛选"><button id="cloudAll" aria-pressed="true">全部</button><button id="cloudClassic" aria-pressed="false">经典 5V5</button><button id="cloudSolo" aria-pressed="false">SOLO 1V1</button><button id="cloudAvailable" aria-pressed="false">可加入</button></nav>
   </header>
   <div class="cloudMiddle"><div id="cloudList" aria-label="房间列表"></div><p id="cloudEmpty" role="status"></p></div>
   <footer class="cloudFoot"><div><span id="cloudHint">点击房间即可加入</span> <button id="cloudCode">凭码加入</button></div><button id="cloudCreate">创建房间</button><button id="cloudQuick">快速加入</button></footer>

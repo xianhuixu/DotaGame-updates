@@ -696,6 +696,8 @@ class ShadowMatch extends HeroRuntime {
     const meleeCount=3+Math.min(3,Math.floor((laneAge+1)/1000));
     const rangedCount=laneAge>=2699?2:1;
     for(let lane=0;lane<3;lane++)for(let team=0;team<2;team++){
+      // 中路 SOLO：三条路线已折叠到中路，只在 lane1 刷兵（routes[0]/[2] 是假路线）
+      if(this.rules?.soloRules&&lane!==1)continue;
       const {path:route,spawns,centers}=this.routes[lane],sign=team?-1:1;
       const upgraded=kind=>this.barracksByTeam[1-team].some(b=>b.lane===lane&&b.rax===kind&&b.hp<=0);
       const superMelee=upgraded('melee'),superRanged=upgraded('ranged');
@@ -999,7 +1001,11 @@ class ShadowMatch extends HeroRuntime {
     if(u.rax)return alive.some(p=>p.team===u.team&&p.tier===3&&p.lane===u.lane&&p.hp>0);
     if(u.ancient)return alive.some(p=>p.team===u.team&&p.tier===4&&p.hp>0);
     if(!u.tier)return false;
-    if(u.tier===4)return alive.filter(p=>p.team===u.team&&p.tier===3&&p.hp>0).length===3;
+    if(u.tier===4){
+      const t3=alive.filter(p=>p.team===u.team&&p.tier===3&&p.hp>0);
+      // 中路 solo 的边路 T3 在开局已拆除；门牙塔只由中路高地塔保护。
+      return this.rules?.soloRules?t3.some(p=>p.lane===1):t3.length===3;
+    }
     return alive.some(p=>p.team===u.team&&p.lane===u.lane&&p.tier===u.tier-1&&p.hp>0);
   }
   nearest(u,radius,filter) {
