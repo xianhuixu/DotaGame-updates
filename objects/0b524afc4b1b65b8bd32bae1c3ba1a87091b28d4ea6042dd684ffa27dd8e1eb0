@@ -72,7 +72,7 @@ function createFieldView(match,map,ground,at,screenFog) {
       miniCtx.clearRect(0,0,128,128);miniCtx.drawImage(fog,0,0);
       screenVersion=-1;
     }
-    const k0=Math.round(view.x/12),k1=Math.round(view.y/12),k2=Math.round(map.worldScene.camera.location[2]/8),k3=battleViewport.width,k4=battleViewport.height;
+    const k0=Math.round(view.x/24),k1=Math.round(view.y/24),k2=Math.round(map.worldScene.camera.location[2]/16),k3=battleViewport.width,k4=battleViewport.height;
     const reproject=screenVersion<0||k0!==lk0||k1!==lk1||k2!==lk2||k3!==lk3||k4!==lk4;
     if(reproject){
       lk0=k0;lk1=k1;lk2=k2;lk3=k3;lk4=k4;

@@ -490,8 +490,10 @@ async function start() {
   function renderWorld(frameMs,view){
     map.waterIncreasePerFrame=waterStep*Math.min(frameMs,250)*.06;
     viewer.update(frameMs);
-    if(arena.mode!=='game'||lastFrame-lastShadow>=(battleQuality.mode==='hd'?8.1:16.2)||
-       Math.abs(view.x-shadowX)>=28||Math.abs(view.y-shadowY)>=28){
+    const shadowInterval=battleQuality.mode==='hd'?16.2:32.4;
+    const shadowPan=battleQuality.mode==='hd'?28:48;
+    if(arena.mode!=='game'||lastFrame-lastShadow>=shadowInterval||
+       Math.abs(view.x-shadowX)>=shadowPan||Math.abs(view.y-shadowY)>=shadowPan){
       map.heroShadows.draw(view);
       lastShadow=lastFrame;shadowX=view.x;shadowY=view.y;
     }
