@@ -374,7 +374,7 @@ class ShadowMatch extends HeroRuntime {
     if(rebuild)this.indexBodies();
   }
   ignoresUnitCollision(u){
-    return !!u.infestHost||!!u.omni||u._arcticBurnEnd>this.time||u.pathingResumeAt>this.time||u.cycloneEnd>this.time||u.stampedeEnd>this.time||this.ownerOf(u)?.phaseEnd>this.time;
+    return !!u.supernovaEgg||u.customUnitKind==="u_egg"||!!u.infestHost||!!u.omni||u._arcticBurnEnd>this.time||u.pathingResumeAt>this.time||u.cycloneEnd>this.time||u.stampedeEnd>this.time||this.ownerOf(u)?.phaseEnd>this.time;
   }
   indexBodies(){
     // Temporary collision states can start or end between spatial scans.
@@ -1131,6 +1131,7 @@ class ShadowMatch extends HeroRuntime {
     return u.cycloneEnd>this.time?110*Math.min(1,(u.cycloneEnd-this.time)*4,(2.5-u.cycloneEnd+this.time)*4):0;
   }
   damageWard(from,u,amount){
+    if(u.customUnitKind==='u_egg'&&(from.slot==null||from.illusion||from.team===u.team))return;
     if(u.hitCountDamage){
       const isHero=from.slot!=null||this.combatHero(from);
       if(u.heroOnlyHits&&!isHero)return;
@@ -1324,7 +1325,7 @@ class ShadowMatch extends HeroRuntime {
     if(changed)this.fogVersion++;
   }
   visibleTo(team,v){
-    if(v.infestHost&&v.team!==team)return false;
+    if((v.infestHost||v.supernovaEgg)&&v.team!==team)return false;
     if(v.team===team||this.fullSightTeam===team)return true;
     if(v.smokeEnd>this.time)return false;
     if(v.skillInvis?.trueInvis&&v.skillInvis.end>this.time&&(v.skillInvis.fadeAt||0)<=this.time)return false;
@@ -1790,6 +1791,7 @@ class ShadowMatch extends HeroRuntime {
     // Optional caller-owned diagnostics only; never used to decide damage or network state.
     if(trace)Object.assign(trace,{status:'REJECTED',input:damage,mitigated:null,absorbed:0,afterAbsorption:null,hpBefore:u.hp,available:null,hpLoss:0});
     const attacker=this.ownerOf(from),defender=this.ownerOf(u);
+    if(u.supernovaEgg)return;
     if(u.cycloneEnd>this.time||u.phantasmSplitEnd>this.time||(u.omni&&!pierce)||!Number.isFinite(damage)||damage<=0)return;
     // Basic attacks already in flight must check the target at impact, including creeps.
     if(!magic&&!spellPhysical&&u.etherealEnd>this.time)return 0;

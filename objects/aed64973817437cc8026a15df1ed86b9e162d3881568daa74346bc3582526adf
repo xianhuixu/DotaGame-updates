@@ -7,7 +7,7 @@ function cancelAttackWindup(u){
   if(u.bladeRoll&&!u.bladeRoll.resolved)u.bladeRoll=null;
 }
 function incapacitated(unit,time){
-  return unit.stunnedUntil>time||unit.dismemberEnd>time;
+  return !!unit.supernovaEgg||unit.stunnedUntil>time||unit.dismemberEnd>time;
 }
 // Check the attacker independently of target validity, including at release.
 function attackLocked(u,time){
