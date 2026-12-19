@@ -1,0 +1,457 @@
+function cameraReleaseMode(){
+  return localStorage.getItem('cameraRelease')==='hold'?'hold':'follow';
+}
+
+function cameraDragDirection(){
+  return localStorage.getItem('cameraDragDirection')==='reverse'?'reverse':'forward';
+}
+
+// Both the field and tactical map sample the same explored/visible grid.
+function createFieldView(match,map,ground,at,screenFog) {
+  const fog=document.createElement('canvas'),fogCtx=fog.getContext('2d');
+  fog.width=fog.height=128;
+  const pixels=fogCtx.createImageData(128,128);
+  const pixels32=new Uint32Array(pixels.data.buffer);
+  const isLE=new Uint8Array(new Uint16Array([1]).buffer)[0]===1;
+  const packFog=(a)=>isLE?((a<<24)|0x001b1109):((0x09111b00)|a);
+  const FOG_LUT=new Uint32Array([packFog(208),packFog(133),packFog(0)]);
+  pixels32.fill(FOG_LUT[0]);
+  const screenCtx=screenFog.getContext('2d');
+  const mini=document.getElementById('miniFog'),miniCtx=mini.getContext('2d');
+  const ray=new Float32Array(6),screen=new Float32Array(2);
+  const treeKey=(x,y)=>(Math.round(x)+16384)*32768+(Math.round(y)+16384);
+  const treeMeshes=new Map(),treeByPoint=new Map(match.trees.map(t=>[treeKey(t.x,t.y),t]));
+  let indexed=0,lastGrid=null,lastVersion=-1,lk0=-1,lk1=-1,lk2=-1,lk3=-1,lk4=-1,screenVersion=-1;
+  let image=null,indices,weightsX,weightsY;
+  match.onTreeChanged=t=>{
+    const mesh=treeMeshes.get(t);
+    if(mesh){if(t.cut)mesh.hide();else mesh.show();}
+  };
+  function worldAt(px,py,plane) {
+    const scene=map.worldScene,v=scene.viewport;
+    screen[0]=px*v[2]/battleViewport.width;screen[1]=py*v[3]/battleViewport.height;
+    scene.camera.screenToWorldRay(ray,screen,v);
+    const dx=ray[3]-ray[0],dy=ray[4]-ray[1],dz=ray[5]-ray[2];
+    let z=plane??0,x,y;
+    for(let i=0;i<3;i++){
+      const k=(z-ray[2])/dz;
+      x=ray[0]+k*dx;y=ray[1]+k*dy;
+      if(plane!=null)break;
+      if(i<2)z=ground(map,Math.min(8180,Math.max(-8180,x)),Math.min(8180,Math.max(-8180,y)));
+    }
+    return {x,y};
+  }
+  // Intersect both fingers' screen positions with the same horizontal plane.
+  // This includes perspective and viewport aspect without accumulating pointer deltas.
+  function panPoint(g,px,py){
+    const plane=ground(map,g.origin.x,g.origin.y);
+    const a=worldAt(g.x,g.y,plane),b=worldAt(px,py,plane);
+    const speed=Number(localStorage.getItem('cameraSpeed'))||1;
+    const scale=cameraDragDirection()==='reverse'?-speed:speed;
+    const clamp=v=>Math.max(-8100,Math.min(8100,v));
+    return {x:clamp(g.origin.x+(b.x-a.x)*scale),y:clamp(g.origin.y+(b.y-a.y)*scale)};
+  }
+  function drawFog(view){
+    while(indexed<map.doodads.length){
+      const mesh=map.doodads[indexed++].instance,p=mesh.localLocation,t=treeByPoint.get(treeKey(p[0],p[1]));
+      if(t){mesh.forestTree=true;treeMeshes.set(t,mesh);if(t.cut)mesh.hide();else mesh.show();}
+      else if(mesh.model?.fetchUrl&&/losblocker\.mdx$/i.test(mesh.model.fetchUrl)){mesh.hide();}
+    }
+    const fullSight=match.fullSightTeam===(match.viewTeam??0);
+    if(screenFog.hidden!==fullSight)screenFog.hidden=fullSight;
+    if(fullSight)return;
+    match.updateFog();
+    if(lastVersion!==match.fogVersion||lastGrid!==match.fog){
+      lastVersion=match.fogVersion;lastGrid=match.fog;
+      const fg=match.fog;
+      for(let y=0;y<128;y++){
+        const srcRow=y<<7,dstRow=(127-y)<<7;
+        for(let x=0;x<128;x++)pixels32[dstRow+x]=FOG_LUT[fg[srcRow+x]]??FOG_LUT[0];
+      }
+      fogCtx.putImageData(pixels,0,0);
+      miniCtx.clearRect(0,0,128,128);miniCtx.drawImage(fog,0,0);
+      screenVersion=-1;
+    }
+    const k0=Math.round(view.x/12),k1=Math.round(view.y/12),k2=Math.round(map.worldScene.camera.location[2]/8),k3=battleViewport.width,k4=battleViewport.height;
+    const reproject=screenVersion<0||k0!==lk0||k1!==lk1||k2!==lk2||k3!==lk3||k4!==lk4;
+    if(reproject){
+      lk0=k0;lk1=k1;lk2=k2;lk3=k3;lk4=k4;
+      const height=52,width=Math.max(56,Math.min(160,Math.round(height*battleViewport.width/battleViewport.height)));
+      if(!image||image.width!==width){
+        screenFog.width=width;screenFog.height=height;image=screenCtx.createImageData(width,height);
+        indices=new Uint16Array(width*height);weightsX=new Float32Array(width*height);weightsY=new Float32Array(width*height);
+        for(let i=0;i<image.data.length;i+=4){image.data[i]=9;image.data[i+1]=17;image.data[i+2]=27;}
+      }
+      // Keep the ground projection while the camera is still. Units can change
+      // visibility without changing which four fog cells contribute to a pixel.
+      for(let y=0;y<height;y++){
+        const py=(y+.5)*battleViewport.height/height;
+        let left=worldAt(0,py);
+        for(let start=0;start<width;start+=12){
+          const end=Math.min(start+12,width),right=worldAt(end*battleViewport.width/width,py);
+          for(let x=start;x<end;x++){
+            const t=(x-start+.5)/(end-start),wx=left.x+(right.x-left.x)*t,wy=left.y+(right.y-left.y)*t;
+            const col=Math.max(0,Math.min(126.999,(wx+8192)/128-.5)),row=Math.max(0,Math.min(126.999,(8192-wy)/128-.5));
+            const gx=Math.floor(col),gy=Math.floor(row),i=y*width+x;
+            indices[i]=gy*128+gx;weightsX[i]=col-gx;weightsY[i]=row-gy;
+          }
+          left=right;
+        }
+      }
+    }
+    if(reproject||screenVersion!==lastVersion){
+      const alpha=pixels.data;
+      for(let i=0;i<indices.length;i++){
+        const p=4*indices[i]+3,fx=weightsX[i],fy=weightsY[i];
+        image.data[i*4+3]=(alpha[p]*(1-fx)+alpha[p+4]*fx)*(1-fy)+(alpha[p+512]*(1-fx)+alpha[p+516]*fx)*fy;
+      }
+      screenCtx.putImageData(image,0,0);screenVersion=lastVersion;
+    }
+  }
+  return {fog,drawFog,worldAt,panPoint,restoreTrees(){for(const [tree,mesh] of treeMeshes){if(tree.cut)mesh.hide();else mesh.show();}}};
+}
+
+function createItemAim(match,field,groundAt,at,begin){
+  const layer=document.getElementById('itemAim'),hint=document.getElementById('itemPrompt');
+  const self=document.getElementById('itemSelf'),heroes=document.getElementById('itemHeroes');
+  let heroKey='';
+  const abort=document.getElementById('itemAbort');
+  let id=null,picks=[],drag=null,placement=null,placing=null;
+  const isWard=()=>id==='observer'||id==='sentry';
+  function wardPoint(point){
+    const error=match.wardError(id,point);
+    if(!error||error==='超出插眼距离')return point;
+    // Correct small near-edge misses, never move a deliberately distant tap.
+    for(const radius of [16,32,48])for(let i=0;i<8;i++){
+      const a=i*Math.PI/4,p={x:point.x+radius*Math.cos(a),y:point.y+radius*Math.sin(a)};
+      if(!match.wardError(id,p))return p;
+    }
+    return point;
+  }
+  function treeRange(){return id==='tango'&&match.viewTeam!=null?520:ShadowMatch.items[id].range;}
+  function nearestTree(){
+    const h=match.hero,range=treeRange(),near=[];
+    for(const tree of match.trees){
+      if(tree.cut||Math.abs(tree.x-h.x)>range||Math.abs(tree.y-h.y)>range)continue;
+      const d=match.distance(h,tree);if(d<=range)near.push({tree,d});
+    }
+    near.sort((a,b)=>a.d-b.d);
+    return near.find(p=>p.d<=100||match.treeApproach(h,p.tree))?.tree;
+  }
+  function dragPoint(range){
+    const h=match.hero,d=Math.hypot(drag.dx,drag.dy);
+    const roomX=drag.dx<0?drag.x:battleViewport.width-drag.x;
+    const roomY=drag.dy<0?drag.y:battleViewport.height-drag.y;
+    const extent=Math.min(1,Math.max(d/drag.radius,Math.abs(drag.dx)/Math.max(8,roomX-6),Math.abs(drag.dy)/Math.max(8,roomY-6)));
+    const scale=(range-.001)*extent/Math.max(1,d);
+    return {x:h.x+drag.dx*scale,y:h.y-drag.dy*scale};
+  }
+  function aimedUnitItem(key){
+    return ShadowMatch.items[key].active==='energyBurst'||['midas','forceStaff','orchid','dominator','atos','scythe','medallion','linken','mjollnir','urn','abyssal','halberd','diffusal','diffusal2','ethereal'].includes(key);
+  }
+  function itemCandidate(v){
+    if(!v||v.hp<=0||v.cycloneEnd>match.time)return false;
+    const h=match.hero;
+    if(id==='eul')return v===h||match.canCycloneEnemy(v);
+    if(id==='salve'||id==='clarity')return v.team===h.team&&match.combatHero(v)&&!v.illusion;
+    return match.itemTarget(id,v);
+  }
+  function dragTarget(){
+    if(!drag?.picker)return basicDragTarget();
+    const h=match.hero,range=match.itemRange(id)||800;
+    const auto=()=>{
+      if(drag.moved){
+        if(drag.snapHeroes&&drag.mode!=='creep'){
+          const angle=Math.atan2(-drag.dy,drag.dx);
+          const hero=preferredCastHero(match,drag.seats,range,itemCandidate,angle,drag.last,drag.priority);
+          if(hero)return hero;
+        }
+        return basicDragTarget();
+      }
+      const save=id==='forceStaff'||id==='eul';
+      if((save&&drag.saveSelf)||['clarity','salve','mjollnir','linken'].includes(id))return h;
+      if(drag.lock&&drag.mode!=='creep'){
+        const v=match.units.find(v=>v.id===drag.lock);
+        if(v&&itemCandidate(v)&&match.distance(h,v)<=range)return v;
+        return null;
+      }
+      if(save)return h;
+      const valid=v=>v.team!==h.team&&match.distance(h,v)<=range&&itemCandidate(v);
+      const burst=ShadowMatch.items[id].active==='energyBurst';
+      if(drag.mode!=='creep'){
+        const hero=preferredCastHero(match,drag.seats,range,valid,null,0,burst?'weak':drag.priority);
+        if(hero)return hero;
+      }
+      let best=null;
+      for(const v of match.units){
+        if(!valid(v))continue;
+        if(burst&&best&&match.combatHero(v)&&match.combatHero(best)&&v.hp!==best.hp){
+          if(v.hp<best.hp)best=v;
+          continue;
+        }
+        if(!best||match.combatHero(v)&&!match.combatHero(best)||
+          match.combatHero(v)===match.combatHero(best)&&match.distance(h,v)<match.distance(h,best))best=v;
+      }
+      return best;
+    };
+    return match.castPicker.pick(match,drag,range,itemCandidate,auto,drag.mode);
+  }
+  function basicDragTarget(){
+    const h=match.hero,item=ShadowMatch.items[id],range=(item.target==='tree'?treeRange():match.itemRange(id))||1200;
+    if(!drag)return null;
+    const d=Math.hypot(drag.dx,drag.dy),p=dragPoint(range);
+    if(item.target==='point')return isWard()?wardPoint(p):p;
+    if(d<7&&['eul','forceStaff'].includes(id))return h;
+    const teleport=item.active==='teleport',tree=item.target==='tree'||item.target==='treeWard';
+    const candidates=teleport?match.travelTargets(id):tree?match.trees:match.units;
+    let target=null,best=Infinity;
+    function consider(u){
+      const dist=match.distance(h,u);
+      if(dist>range)return;
+      const alignment=((u.x-h.x)*drag.dx-(u.y-h.y)*drag.dy)/Math.max(1,d*dist);
+      if(alignment<.65)return;
+      const score=match.distance(p,u)+range*(1-alignment);
+      if(score<best){best=score;target=u;}
+    }
+    for(const u of candidates){
+      if(tree){if(!u.cut)consider(u);}
+      else if(teleport)consider(u);
+      else if(aimedUnitItem(id)?match.itemTarget(id,u):(id==='salve'||id==='clarity')?u.team===h.team&&match.combatHero(u)&&!u.illusion&&u.hp>0:match.canCycloneEnemy(u))consider(u);
+    }
+    if(id==='quelling')for(const u of match.units)if(u.ward&&u.team!==match.hero.team&&u.hp>0&&match.visibleTo(match.hero.team,u))consider(u);
+    return target;
+  }
+  let portalTap=null;
+  function clearPortal(){if(portalTap)clearTimeout(portalTap.timer);portalTap=null;}
+  function bindQuick(button,key){
+    if(key==='tp')button.title='轻点选择建筑，双击回泉水';
+    const release=()=>{if(drag?.btn===button)cancel();};
+    button.onpointerdown=e=>{
+      if(drag||id||match.skillBusy?.()||e.button!==0||button.disabled)return;
+      const second=key==='tp'&&portalTap?.button===button;
+      clearPortal();
+      begin();e.preventDefault();if(!captureAimPointer(button,e))return;id=key;
+      drag={second,btn:button,pointer:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,moved:false,cancel:false};
+      drag.picker=!!match.castPicker&&(aimedUnitItem(key)||['salve','clarity','eul'].includes(key));
+      drag.lock=match.selected?.id;drag.portraits=localStorage.getItem('castPortraits')!=='off';
+      drag.saveSelf=localStorage.getItem('saveCast')!=='lock';
+      drag.mode=['midas','dominator'].includes(key)?'creep':
+        ['salve','clarity','mjollnir','linken'].includes(key)?'ally':
+        ['forceStaff','eul','urn','medallion','ethereal'].includes(key)?'either':'enemy';
+      button.dataset.aim='true';abort.hidden=false;
+      placeCastCancel(drag,abort);showCastWheel(drag,e);
+    };
+    button.onpointermove=e=>{
+      if(drag?.pointer!==e.pointerId)return;
+      drag.clientX=e.clientX;drag.clientY=e.clientY;
+      drag.dx=e.clientX-drag.x;drag.dy=e.clientY-drag.y;
+      drag.moved=Math.hypot(drag.dx,drag.dy)>(drag.moved?7:12);
+      drag.cancel=overCastCancel(drag,e);showCastWheel(drag,e);
+      abort.textContent=drag.cancel?'松手取消':'取消';
+      abort.classList.toggle('armed',drag.cancel);
+      if(drag.picker&&!drag.cancel&&!drag.releasing)dragTarget();
+    };
+    button.onpointerup=e=>{
+      if(drag?.pointer!==e.pointerId)return;
+      drag.releasing=true;button.onpointermove(e);
+      const h=match.hero;
+      if(drag.cancel){release();return;}
+      if(ShadowMatch.items[key].active==='teleport'){
+        const quick=key==='tp'&&!drag.moved,home=quick&&drag.second;release();
+        if(home)match.useItem(key,match.fountain);
+        else if(quick)portalTap={button,timer:setTimeout(()=>{portalTap=null;if(button.isConnected&&!button.disabled)match.chooseTravel(key);},280)};
+        else match.chooseTravel(key);
+        return;
+      }
+      let target=dragTarget();
+      if(!drag.moved&&!drag.picker){
+        const spec=ShadowMatch.items[key];
+        const r=match.itemRange(key)||800;
+        if(key==='tango'){target=nearestTree();if(!target){release();open(key);return;}}
+        else if(key==='forceStaff'){
+          target=(match.selected&&match.selected.hp>0&&!match.selected.structure&&!match.selected.ward&&match.distance(h,match.selected)<=r)?match.selected:h;
+        }
+        else if(key==='clarity'){target=h;}
+        else if(key==='salve'||key==='mjollnir'||key==='linken'){
+          target=(match.selected&&match.selected.team===h.team&&match.selected.hp>0&&!match.selected.structure&&!match.selected.ward&&match.distance(h,match.selected)<=r)?match.selected:h;
+        }
+        else if(key==='eul'){
+          target=(match.selected&&match.selected.team!==h.team&&match.distance(h,match.selected)<=r&&match.canCycloneEnemy(match.selected))?match.selected:h;
+        }
+        else if(key==='blink'){
+          const [x,y]=match.move||[0,0],length=Math.hypot(x,y);
+          if(length<.15||localStorage.getItem('blinkTap')==='point'){release();open(key);return;}
+          release();match.useItem(key,{x:h.x+x*r/length,y:h.y+y*r/length},true);return;
+        }
+        else if(spec?.target==='enemy'||spec?.target==='unit'||key==='veil'){
+          const enemies=match.units.filter(u=>u.team!==h.team&&u.hp>0&&!u.structure&&!u.ward&&!u.healingWard&&match.distance(h,u)<=r);
+          const locked=match.selected&&enemies.includes(match.selected)?match.selected:null;
+          const heroEnemy=enemies.filter(u=>match.combatHero(u)).sort((a,b)=>match.distance(h,a)-match.distance(h,b))[0];
+          const best=locked||heroEnemy||enemies.sort((a,b)=>match.distance(h,a)-match.distance(h,b))[0];
+          if(best)target=spec.target==='point'?{x:best.x,y:best.y}:best;
+          else if(spec.target==='unit')target=h;
+          else{match.message='范围内没有可用目标';release();return;}
+        }
+        else{release();open(key);return;}
+      }
+      if(!drag.cancel){
+        if(drag.picker&&target&&(drag.moved||drag.hover>=0))match.lockCastTarget?.(target);
+        if(drag.picker&&target&&target!==h&&target.team===h.team&&match.combatHero(target))match.helpTarget=target.id;
+        if(target&&isWard()&&match.wardError(id,target)){
+          const error=match.wardError(id,target);release();open(key);hint.textContent=error;return;
+        }
+        if(target)match.useItem(key,target,key==='blink'&&drag.moved);else match.message='该方向没有可用目标';
+      }
+      release();
+    };
+    bindAimTouch(button);
+    button.onpointercancel=button.onlostpointercapture=e=>{if(drag?.pointer===e.pointerId)release();};
+    button.onclick=e=>{
+      if(e.detail!==0||drag)return;
+      if(ShadowMatch.items[key].active==='teleport')match.chooseTravel(key);
+      else if(key==='salve'||key==='clarity')match.useItem(key,match.hero);
+      else if(key==='tango'){id=key;const tree=nearestTree();if(tree){match.useItem(key,tree);cancel();}else open(key);}
+      else open(key);
+    };
+  }
+  function cancel(){hideCastWheel(drag);if(drag?.picker)match.castPicker.close(drag);heroes.hidden=true;heroKey='';heroes.replaceChildren();clearPortal();if(drag)delete drag.btn.dataset.aim;drag=null;abort.hidden=true;abort.classList.remove('armed');id=null;placement=placing=null;layer.hidden=true;picks=[];}
+  const placementCancel=document.getElementById('itemCancel'),placementAim={placement:true};
+  layer.append(placementCancel);
+  function open(key){
+    placementAim.cancel=false;placeCastCancel(placementAim,placementCancel);
+    id=key;layer.hidden=false;self.hidden=!['eul','forceStaff','bloodstone'].includes(id);
+    hint.textContent=ShadowMatch.items[key].active==='energyBurst'?'点敌方单位释放能量冲击':{scythe:'点敌方英雄、小兵或普通野怪施放妖术',midas:'点敌方小兵或普通野怪进行点金',atos:'点敌方单位减速',medallion:'点队友增加护甲，点敌人降低护甲',forceStaff:'点目标，沿目标朝向推动',orchid:'点敌人施放沉默',dominator:'点普通野怪或敌兵进行支配',bloodstone:'点脚下 150 范围内确认自尽',observer:'按住地面预览视野，松手插眼',sentry:'按住地面预览侦测范围，松手插眼',eul:'点敌人吹起',blink:'点选地面，按住调整落点，松手闪烁',quelling:'点树砍伐，或点已显形的敌方眼',tango:'附近没有可吃的树，靠近树林后轻点吃树'}[id];
+  }
+  function use(target){
+    if(match.useItem(id,target)){cancel();return;}
+    hint.textContent=match.message||'请选择范围内的目标';
+  }
+  self.onclick=()=>use(match.hero);
+  placementCancel.onclick=cancel;
+  function aimGround(e){
+    placementAim.cancel=overCastCancel(placementAim,e);
+    placementCancel.classList.toggle('armed',placementAim.cancel);
+    placementCancel.textContent=placementAim.cancel?'松手取消':'取消';
+    const point=field.worldAt(e.clientX,e.clientY);
+    if(id==='blink'){
+      placement=point;
+      hint.textContent=!match.blinkLanding(point)?'此处无法闪烁':match.distance(match.hero,point)>match.itemRange(id)?(match.hero.compactMap?'超出范围，松手跳至范围边缘':'超出范围，松手向该方向跳 960'):'松手闪烁';
+      return;
+    }
+    placement=wardPoint(point);
+    hint.textContent=match.wardError(id,placement)||(id==='sentry'?'侦测范围 '+(match.rules?.detection?.sentry.detection??850)+' · 松手放置':'视野半径 '+(match.rules?.detection?.observer.sight??1600)+' · 松手放置');
+  }
+  layer.onpointerdown=e=>{
+    if((!isWard()&&id!=='blink')||e.target!==layer||placing!==null||e.button!==0)return;
+    if(!captureAimPointer(layer,e))return;placing=e.pointerId;aimGround(e);
+  };
+  layer.onpointermove=e=>{if(placing===e.pointerId)aimGround(e);};
+  layer.onpointerup=e=>{
+    if(placing!==e.pointerId)return;
+    placing=null;aimGround(e);
+    if(placementAim.cancel){cancel();return;}
+    if(id==='blink'?match.blinkLanding(placement):!match.wardError(id,placement))use(placement);
+  };
+  bindAimTouch(layer,true);
+  layer.onpointercancel=layer.onlostpointercapture=e=>{if(placing===e.pointerId){placing=placement=null;}};
+  layer.onclick=e=>{
+    if(e.target!==layer||!id||isWard()||id==='blink')return;
+    if(ShadowMatch.items[id].target==='point'){use(field.worldAt(e.clientX,e.clientY));return;}
+    const candidates=picks.filter(p=>Math.hypot(p.x-e.clientX,p.y-e.clientY)<32);
+    candidates.sort((a,b)=>Math.hypot(a.x-e.clientX,a.y-e.clientY)-Math.hypot(b.x-e.clientX,b.y-e.clientY));
+    if(candidates.length)use(candidates[0].obj);
+    else hint.textContent='点范围圈内亮起的目标';
+  };
+  function draw(ctx){
+    if(!id)return;
+    if(drag&&(!drag.btn.isConnected||drag.btn.disabled)){cancel();return;}
+    const h=match.hero;if(h.hp<=0||h.hexEnd>match.time||match.winner!==null){cancel();return;}
+    const item=ShadowMatch.items[id],range=(item.target==='tree'?treeRange():match.itemRange(id))||1200;
+    ctx.save();ctx.strokeStyle='#a6e9df';ctx.lineWidth=1.5;ctx.beginPath();
+    for(let i=0;i<=60;i++){
+      const angle=i*Math.PI/30,x=h.x+range*Math.cos(angle),y=h.y+range*Math.sin(angle);
+      const p=at(x,y,groundAt(x,y)+6);if(i)ctx.lineTo(...p);else ctx.moveTo(...p);
+    }
+    ctx.stroke();picks=[];
+    if(id==='blink'){
+      if(!match.inventory.includes(id)||match.itemDelay(id)>0){ctx.restore();cancel();return;}
+      const requested=drag?dragTarget():placement;
+      if(requested&&!drag?.cancel){
+        const landing=match.blinkLanding(requested),point=landing||requested;
+        const [x,y]=at(point.x,point.y,groundAt(point.x,point.y)+8),origin=at(h.x,h.y,groundAt(h.x,h.y)+8);
+        ctx.strokeStyle=landing?'#ffe4a0':'#ed806e';ctx.beginPath();ctx.moveTo(...origin);ctx.lineTo(x,y);ctx.stroke();
+        ctx.beginPath();ctx.ellipse(x,y,17,8,0,0,2*Math.PI);ctx.stroke();
+      }
+    }
+    if(isWard()){
+      const p=drag?dragTarget():placement;
+      if(p&&!drag?.cancel){
+        const error=match.wardError(id,p),color=error?'#ff8e79':id==='sentry'?'#81d9ff':'#e4da79';
+        ctx.strokeStyle=color;ctx.fillStyle=color;ctx.setLineDash([5,5]);ctx.beginPath();
+        const radius=id==='sentry'?(match.rules?.detection?.sentry.detection??850):(match.rules?.detection?.observer.sight??ShadowMatch.wards.observer.sight);
+        for(let i=0;i<=48;i++){
+          const a=i*Math.PI/24,x=p.x+radius*Math.cos(a),y=p.y+radius*Math.sin(a);
+          const q=at(x,y,groundAt(x,y)+6);if(i)ctx.lineTo(...q);else ctx.moveTo(...q);
+        }
+        ctx.stroke();ctx.setLineDash([]);const [x,y]=at(p.x,p.y,groundAt(p.x,p.y)+8);
+        ctx.beginPath();ctx.ellipse(x,y,14,8,0,0,2*Math.PI);ctx.stroke();
+        ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText(error|| (id==='sentry'?'真眼':'假眼'),x,y-16);
+      }
+    }
+    if(drag){
+      const target=dragTarget(),center=at(h.x,h.y,groundAt(h.x,h.y)+8);
+      if(target&&!drag.cancel&&!drag.picker&&id!=='blink'){
+        const [x,y]=at(target.x,target.y,groundAt(target.x,target.y)+(id==='eul'?50:8));
+        ctx.strokeStyle='#ffe4a0';ctx.beginPath();ctx.moveTo(...center);ctx.lineTo(x,y);ctx.stroke();
+        ctx.beginPath();ctx.arc(x,y,17,0,2*Math.PI);ctx.stroke();
+      }
+      if(id!=='blink'){
+        ctx.strokeStyle=drag.cancel?'#f08271':'#a6e9df';ctx.beginPath();ctx.arc(drag.x,drag.y,drag.radius,0,2*Math.PI);ctx.stroke();
+        const d=Math.hypot(drag.dx,drag.dy),scale=drag.radius/Math.max(drag.radius,d);
+        ctx.beginPath();ctx.arc(drag.x+drag.dx*scale,drag.y+drag.dy*scale,8,0,2*Math.PI);ctx.fillStyle=ctx.strokeStyle;ctx.fill();
+      }
+      ctx.restore();return;
+    }
+    const mark=(obj,lift)=>{
+      const [x,y]=at(obj.x,obj.y,groundAt(obj.x,obj.y)+lift);
+      picks.push({x,y,obj});ctx.beginPath();ctx.arc(x,y,9,0,2*Math.PI);
+      ctx.fillStyle='#13363f85';ctx.fill();ctx.strokeStyle='#e7e5aa';ctx.stroke();
+    };
+    if(item.target==='tree'||item.target==='treeWard')
+      for(const tree of match.trees)if(!tree.cut&&Math.abs(tree.x-h.x)<=range&&match.distance(h,tree)<=range)mark(tree,85);
+    if(aimedUnitItem(id))for(const u of match.units){if(match.distance(h,u)<=range&&match.itemTarget(id,u))mark(u,50);}
+    if(id==='eul'||id==='quelling')for(const u of match.units){
+      if(u.hp<=0||u.team===match.hero.team||match.distance(h,u)>range||!match.visibleTo(match.hero.team,u))continue;
+      if(id==='quelling'?u.ward:match.canCycloneEnemy(u))mark(u,50);
+    }
+    const eligible=picks.filter(p=>p.obj.slot>=0&&match.combatHero(p.obj));
+    const key=eligible.map(p=>p.obj.id).join(',');
+    if(key!==heroKey){
+      heroKey=key;heroes.replaceChildren();
+      for(const {obj} of eligible){
+        const button=document.createElement('button'),image=new Image();
+        button.dataset.unit=obj.id;button.dataset.ally=String(obj.team===h.team);
+        button.setAttribute('aria-label','对'+ArenaHeroes[obj.type][0]+'使用装备');
+        image.src=battlePortrait(obj.type);image.alt='';button.append(image);
+        button.onclick=()=>{
+          const current=picks.find(p=>p.obj.id===obj.id)?.obj;
+          if(current&&match.distance(match.hero,current)<=match.itemRange(id))use(current);
+        };
+        heroes.append(button);
+      }
+    }
+    heroes.hidden=!eligible.length;
+    ctx.restore();
+  }
+  function cameraPreview(){
+    if(!id||drag?.cancel||ShadowMatch.items[id].active==='teleport')return null;
+    const range=ShadowMatch.items[id].target==='tree'?treeRange():match.itemRange(id);
+    if(!range)return null;
+    // Ground taps use screen-to-world picking. Keep their camera steady while placing.
+    if(!drag)return {range};
+    if(!drag.moved)return null;
+    const point=dragTarget()||dragPoint(range);
+    return {point:id==='blink'?match.blinkLanding(point)||point:point};
+  }
+  return {open,cancel,draw,bindQuick,cameraPreview,get active(){return !!id||!!portalTap;}};
+}

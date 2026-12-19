@@ -263,7 +263,7 @@ async function createLaneView(map, buildings, ground, play, catalog) {
       output=audio.createGain();output.connect(audio.destination);
       mix=audio.createDynamicsCompressor();mix.connect(master);master.connect(output);
       await audio.resume();battleAudio.unlock(audio,output);
-      await Promise.all(['TheHornOfCenarius','NightElfBuildingDeathSmall1','BansheeDeath','BansheeWarcry1','StampedeCaster1','BattleRoar','SiphonManaLoop','ReceiveGold','raze','hit','requiem','blade','hammer','rifle','frost','arcane','stone','lightning','fire','ice','quake','sweep','chime','ember','haunt','bladeWind',...Object.keys(classicSoundDelay),...Object.keys(modelSoundPitchVariance),...meleeClips,...(typeof extraSpellClips!=='undefined'?extraSpellClips:[])].map(loadClip));
+      await Promise.all(['TheHornOfCenarius','NightElfBuildingDeathSmall1','BansheeDeath','BansheeWarcry1','StampedeCaster1','BattleRoar','SiphonManaLoop','ReceiveGold','raze','hit','requiem','blade','hammer','rifle','frost','arcane','stone','lightning','fire','ice','quake','sweep','chime','ember','haunt','bladeWind','ArrowAttack1','ArrowImpact','BlackDragonAttack1','AncestralGuardianMissileLaunch','AncestralGuardianHit1','FaerieDragonAttack','WaterElementalMissile1','HeroShadowhunterMissileLaunch1','HeroShadowhunterMissileHit1','PriestCastAttack1','PriestMissileHit1','TrollBatriderMissile1','BansheeMissileLaunch1','BansheeMissileHit1','CryptFiendMissileLaunch1','CryptFiendMissileHit1','GargoyleMissileLaunch1','GargoyleMissileHit1','HeroDemonMissileLaunch1','DemonHunterMissileHit1','LichAttackEffort1','PossessionMissileLaunch1','HeadHunterMissileLaunch','HeadHunterMissileHit1','HuntressMissileLaunch','SorceressMissileLaunch1','KeeperOfTheGroveMissileLaunch1','NecromancerMissileLaunch1','NecromancerMissileHit1','DestroyerMissile','PhoenixAttack','WitchDoctorCastAttack1','AxeMissile1',...Object.keys(classicSoundDelay),...Object.keys(modelSoundPitchVariance),...meleeClips,...(typeof extraSpellClips!=='undefined'?extraSpellClips:[])].map(loadClip));
     }catch(e){console.warn('Combat audio',e);}
   }
   document.addEventListener('pointerdown',unlockAudio);
@@ -279,7 +279,7 @@ async function createLaneView(map, buildings, ground, play, catalog) {
       return;
     }
     if(audio.state!=='running'||gain<=.015||master.gain.value<.001)return;
-    if(voices.size>=12){
+    if(voices.size>=24){
       let quietest;
       for(const voice of voices.values())if(!quietest||voice.gain<quietest.gain)quietest=voice;
       if(quietest.gain>=gain)return;

@@ -109,9 +109,12 @@ void main() {
   bind(instance,shader,Texture){
     const model=instance.model,gl=model.viewer.gl,n=model.bones.length,u=shader.uniforms;
     if(u.u_canopyWindow){
-      const focus=instance.scene.canopyFocus;
-      gl.uniform4fv(u.u_canopyWindow,focus.window);
-      gl.uniform1f(u.u_canopyInvDepth,focus.invDepth);
+      const focus=instance.scene.canopyFocus,vf=model.viewer.frame;
+      if(shader._cwF!==vf||shader._cwS!==instance.scene){
+        gl.uniform4fv(u.u_canopyWindow,focus.window);
+        gl.uniform1f(u.u_canopyInvDepth,focus.invDepth);
+        shader._cwF=vf;shader._cwS=instance.scene;
+      }
     }
     gl.uniform1f(u.u_hasBones,n?1:0);
     if(!n)return;

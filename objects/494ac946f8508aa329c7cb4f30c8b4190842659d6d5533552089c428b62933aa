@@ -723,14 +723,15 @@ class ShadowMatch extends HeroRuntime {
       });
     }
   }
-  distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+  distance(a,b){const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
   fissureFootprint(rocks){
     const cells=new Set();
     for(const rock of rocks){
       const col=Math.floor((rock.x+8192)/32),row=Math.floor((rock.y+8192)/32);
       for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
         const x=col+dx,y=row+dy;
-        if(x<0||x>=512||y<0||y>=512||Math.hypot(x*32-8176-rock.x,y*32-8176-rock.y)>43)continue;
+        const fx=x*32-8176-rock.x,fy=y*32-8176-rock.y;
+        if(x<0||x>=512||y<0||y>=512||fx*fx+fy*fy>1849)continue;
         cells.add(y*512+x);
       }
     }
