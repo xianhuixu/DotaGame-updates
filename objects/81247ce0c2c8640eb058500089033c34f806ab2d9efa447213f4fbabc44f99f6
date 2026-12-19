@@ -11,7 +11,7 @@ function incapacitated(unit,time){
 }
 // Check the attacker independently of target validity, including at release.
 function attackLocked(u,time){
-  return u.hp<=0||incapacitated(u,time)||u.cycloneEnd>time||u.hexEnd>time||
+  return u.hp<=0||incapacitated(u,time)||u.cycloneEnd>time||u.banishedEnd>time||u.hexEnd>time||
     u.frozenUntil>time||u.overgrowthEnd>time||u.disarmEnd>time||u.halberdEnd>time||u.etherealEnd>time;
 }
 // Spell-only locks do not by themselves forbid movement or item use.
@@ -30,6 +30,7 @@ function itemControlError(unit,time){
   if(unit.duel?.end>time)return '决斗期间无法使用物品';
   if(unit.hexEnd>time)return '妖术期间无法使用物品';
   if(incapacitated(unit,time))return '眩晕中';
+  if(unit.banishedEnd>time)return '禁锢期间无法使用物品';
   if(unit.cycloneEnd>time)return '吹风期间无法使用物品';
   return '';
 }
@@ -577,7 +578,7 @@ class HeroRuntime {
   dropItem(slot,id,version){
     const hero=this.hero;
     if(!Number.isInteger(slot)||this.inventory[slot]!==id||version!==this.inventoryVersion||!this.canDrop(id)||
-      this.winner!==null||hero.hp<=0||incapacitated(hero,this.time)||hero.cycloneEnd>this.time)return false;
+      this.winner!==null||hero.hp<=0||incapacitated(hero,this.time)||hero.cycloneEnd>this.time||hero.banishedEnd>this.time)return false;
     return this.releaseItem(slot);
   }
   releaseItem(slot,home=null){
@@ -716,11 +717,11 @@ class HeroRuntime {
   }
   canCycloneEnemy(u){
     return u&&u.hp>0&&u.team!==this.hero.team&&!u.structure&&!u.ward&&!u.healingWard&&!u.omni&&!u.ancientCreep&&!u.roshan&&
-      !(u.cycloneEnd>this.time)&&!this.spellImmune(u)&&this.visibleTo(this.hero.team,u);
+      !(u.cycloneEnd>this.time)&&!(u.banishedEnd>this.time)&&!this.spellImmune(u)&&this.visibleTo(this.hero.team,u);
   }
   itemTarget(id,v){
     const u=this.hero;
-    if(!v||v.hp<=0||v.structure||v.ward||v.healingWard||v.omni||v.cycloneEnd>this.time||!this.visibleTo(u.team,v))return false;
+    if(!v||v.hp<=0||v.structure||v.ward||v.healingWard||v.omni||v.cycloneEnd>this.time||v.banishedEnd>this.time||!this.visibleTo(u.team,v))return false;
     if(id==='linken')return v.team===u.team&&!v.illusion&&this.combatHero(v);
     if(id==='mjollnir')return v.team===u.team;
     if(id==='urn')return true;
@@ -797,6 +798,7 @@ class HeroRuntime {
       (x,y)=>Math.hypot(x-h.x,y-h.y)<=range+1e-9);
   }
   spawnIllusions(h,count=2,duration=20,damage=null){
+    const created=[];
     for(let i=0;i<count;i++){
       const angle=count===1?0:Math.PI+i*2*Math.PI/count;
       const p=this.openGround(h.x+Math.round(56*Math.cos(angle)),h.y+Math.round(56*Math.sin(angle)));
@@ -814,7 +816,9 @@ class HeroRuntime {
       Object.assign(u,{illusion:true,level:this.level,illusionBurn:this.equippedAuras.has('radiance'),summoner:h,expires:this.time+duration,hp:h.hp,maxHp:h.maxHp,damage:h.damage-this.gear.damage,
         armor:h.armor,mana:Math.max(0,Math.min(this.mana,this.maxMana)),maxMana:this.maxMana,reach:h.reach,angle:h.angle,
         commandedTarget:h.order?h.aggro:null});
+      created.push(u);
     }
+    return created;
   }
   removeItem(id){
     const i=this.inventory.indexOf(id);
@@ -1458,7 +1462,7 @@ class HeroRuntime {
   }
   takeDrop(d){
     if(incapacitated(this.hero,this.time))return false;
-    if(!this.drops.includes(d)||this.hero.hp<=0||this.hero.cycloneEnd>this.time||this.distance(this.hero,d)>(d.rune&&this.hero.compactMap?280:150)||this.winner!==null)return false;
+    if(!this.drops.includes(d)||this.hero.hp<=0||this.hero.cycloneEnd>this.time||this.hero.banishedEnd>this.time||this.distance(this.hero,d)>(d.rune&&this.hero.compactMap?280:150)||this.winner!==null)return false;
     if(d.rune){
       const bottle=this.bottles.find(b=>!b.rune);
       if(bottle){bottle.rune=d;bottle.expires=this.time+120;this.message='魔瓶已装入'+ShadowMatch.dropNames[d.kind];
@@ -1520,7 +1524,7 @@ class HeroRuntime {
   cast(slot,angle=null) {
     if(spellLocked(this.hero,this.time))return false;
     const rank=this.skills[slot===3?3:0],cost=this.spellCost(HeroRuntime.razeMana(slot,rank));
-    if(this.hero.hp<=0||incapacitated(this.hero,this.time)||this.hero.cycloneEnd>this.time||this.winner!==null)return;
+    if(this.hero.hp<=0||incapacitated(this.hero,this.time)||this.hero.cycloneEnd>this.time||this.hero.banishedEnd>this.time||this.winner!==null)return;
     if(!rank||this.cool[slot]>0||this.mana<cost){this.message=!rank?'尚未学习技能':this.mana<cost?'法力不足':'技能冷却中';return;}
     this.stop();if(this.phaseEnd){this.phaseEnd=0;this.refreshStats();}this.pending=slot;this.aimAngle=angle;this.castLeft=HeroRuntime.castPointFor(this.hero,slot)+(slot===3?1:0);this.message='';
   }
@@ -1542,7 +1546,7 @@ class HeroRuntime {
     this.sounds.push('requiem');
     // The map stores the active soul counter as a one-based ability level.
     const count=Math.floor((souls+(cripple?1:0))/2);
-    if(cripple)for(const u of this.units) if(u.hp>0&&!u.ward&&!u.omni&&!u.healingWard&&!this.spellImmune(u)&&!(u.cycloneEnd>this.time)&&u.team!==this.hero.team&&!u.ancientCreep&&!u.structure&&this.distance(u,this.hero)<=700&&this.visibleTo(this.hero.team,u))u.slow=5;
+    if(cripple)for(const u of this.units) if(u.hp>0&&!u.ward&&!u.omni&&!u.healingWard&&!this.spellImmune(u)&&!(u.cycloneEnd>this.time)&&!(u.banishedEnd>this.time)&&u.team!==this.hero.team&&!u.ancientCreep&&!u.structure&&this.distance(u,this.hero)<=700&&this.visibleTo(this.hero.team,u))u.slow=5;
     for(let i=0;i<count;i++){
       const a=(i+1)*Math.floor(360/count)*Math.PI/180;
       this.lines.push({caster:this.hero,id:++this.serial,x:this.hero.x,y:this.hero.y,a,r:0,damage:40+40*rank,hits:new Set()});
@@ -1654,7 +1658,7 @@ class HeroRuntime {
     restoreHealth(h,(h.regen+heart+(115/16*Math.max(0,Math.min(1,(this.tangoEnd-this.time+dt)/dt)))+h.maxHp*fountainRate+(regen?100:0))*dt+(bottle?.health??135)*drinkFraction+(salve?.health??400)*salveFraction);
     this.mana=Math.min(this.maxMana,this.mana+(this.manaRegen+(h.gearAuraMana||0)+(this.arcaneRegen||0)+this.maxMana*fountainRate+(atFountain?7:0)+(regen?67:0))*dt+(bottle?.mana??70)*drinkFraction+(clarity?.mana??150)*clarityFraction);
     const casting=this.pending>=0||h.abilityCast;
-    if(h.cycloneEnd>this.time||incapacitated(h,this.time)){
+    if(h.banishedEnd>this.time||h.cycloneEnd>this.time||incapacitated(h,this.time)){
       if(this.teleport||casting)this.stop();
       return true;
     }

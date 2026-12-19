@@ -192,7 +192,7 @@ class ShadowMatch extends HeroRuntime {
   }
   restoreHeroGround(u,landing=false){
     if(u.hp<=0||u.flying||u.charge||u.lifeBreak||u.infestHost||u.omni||u.forceMove||
-        u.pathingResumeAt>this.time||u.stampedeEnd>this.time||u.cycloneEnd>this.time)return;
+        u.pathingResumeAt>this.time||u.stampedeEnd>this.time||u.cycloneEnd>this.time||u.banishedEnd>this.time)return;
     const cell=this.cell(u.x,u.y);
     // A valid cliff-top cell can still have no exit even on the bare WPM.
     // Ordinary movement must never bypass a temporary wall or a live tree.
@@ -374,7 +374,7 @@ class ShadowMatch extends HeroRuntime {
     if(rebuild)this.indexBodies();
   }
   ignoresUnitCollision(u){
-    return !!u.supernovaEgg||u.customUnitKind==="u_egg"||!!u.infestHost||!!u.omni||u._arcticBurnEnd>this.time||u.pathingResumeAt>this.time||u.cycloneEnd>this.time||u.stampedeEnd>this.time||this.ownerOf(u)?.phaseEnd>this.time;
+    return !!u.supernovaEgg||u.customUnitKind==="u_egg"||!!u.infestHost||!!u.omni||u._arcticBurnEnd>this.time||u.pathingResumeAt>this.time||u.cycloneEnd>this.time||u.banishedEnd>this.time||u.stampedeEnd>this.time||this.ownerOf(u)?.phaseEnd>this.time;
   }
   indexBodies(){
     // Temporary collision states can start or end between spatial scans.
@@ -503,7 +503,7 @@ class ShadowMatch extends HeroRuntime {
         if(creep){u.aggro=creep;u.returning=false;u.leashUntil=this.time+5;}
       }
     }
-    if(u.aggro&&(u.aggro.hp<=0||u.aggro.cycloneEnd>this.time||u.aggro.invisible||this.time>u.leashUntil)){
+    if(u.aggro&&(u.aggro.hp<=0||u.aggro.cycloneEnd>this.time||u.aggro.banishedEnd>this.time||u.aggro.invisible||this.time>u.leashUntil)){
       u.aggro=null;u.returning=true;
     }
     if(u.returning){
@@ -1392,7 +1392,7 @@ class ShadowMatch extends HeroRuntime {
     let best=null,rank=Infinity,dist=Infinity;
     const rr=this.scanRadius(t);
     for(const v of this.units){
-      if(v.team===t.team||v.x<t.x-rr||v.x>t.x+rr||v.y<t.y-rr||v.y>t.y+rr||v.ward||v.omni||v.cycloneEnd>this.time||v.hp<=0||this.protectedTower(v))continue;
+      if(v.team===t.team||v.x<t.x-rr||v.x>t.x+rr||v.y<t.y-rr||v.y>t.y+rr||v.ward||v.omni||v.cycloneEnd>this.time||v.banishedEnd>this.time||v.hp<=0||this.protectedTower(v))continue;
       const d=this.distance(t,v);
       if(d>this.attackReach(t,v)||!this.visibleTo(t.team,v))continue;
       const priority=this.towerPriority(t,v);
@@ -1793,7 +1793,7 @@ class ShadowMatch extends HeroRuntime {
     if(trace)Object.assign(trace,{status:'REJECTED',input:damage,mitigated:null,absorbed:0,afterAbsorption:null,hpBefore:u.hp,available:null,hpLoss:0});
     const attacker=this.ownerOf(from),defender=this.ownerOf(u);
     if(u.supernovaEgg)return;
-    if(u.cycloneEnd>this.time||u.phantasmSplitEnd>this.time||(u.omni&&!pierce)||!Number.isFinite(damage)||damage<=0)return;
+    if(u.cycloneEnd>this.time||u.banishedEnd>this.time||u.phantasmSplitEnd>this.time||(u.omni&&!pierce)||!Number.isFinite(damage)||damage<=0)return;
     // Basic attacks already in flight must check the target at impact, including creeps.
     if(!magic&&!spellPhysical&&u.etherealEnd>this.time)return 0;
     if(u.ward||u.hitCountDamage){if(trace){trace.status='WARD_SEPARATE';trace.hpLoss=null;}if(!magic&&u.hp>0)this.damageWard(from,u,damage);return;}
@@ -2169,7 +2169,7 @@ class ShadowMatch extends HeroRuntime {
     }
   }
   beginHit(u,v){
-    if(attackLocked(u,this.time)||u.wait>0||u.wind>0||v.hp<=0||v.omni||v.cycloneEnd>this.time)return;
+    if(attackLocked(u,this.time)||u.wait>0||u.wind>0||v.hp<=0||v.omni||v.cycloneEnd>this.time||v.banishedEnd>this.time)return;
     if(v.roshan&&!this.inPit(u)){
       if(u===this.hero){this.message='进入肉山巢穴后才能普攻';this.order=false;this.held=false;}
       return;
@@ -2237,7 +2237,7 @@ class ShadowMatch extends HeroRuntime {
     const rings=this.rules.neutralGroundSplash?.[b.from.type];
     if(!rings||b.spell||b.miss||target.team===b.from.team||!this.groundAttackTarget(target))return;
     for(const other of this.units){
-      if(other===target||other.team===b.from.team||other.hp<=0||other.ward||other.healingWard||other.omni||other.cycloneEnd>this.time)continue;
+      if(other===target||other.team===b.from.team||other.hp<=0||other.ward||other.healingWard||other.omni||other.cycloneEnd>this.time||other.banishedEnd>this.time)continue;
       const distance=this.distance(target,other);
       const band=rings.find(([radius])=>distance<=radius);
       if(band)this.hurt(b.from,other,b.amount*band[1],false,0,true);
@@ -2246,7 +2246,7 @@ class ShadowMatch extends HeroRuntime {
   release(u,manualRank=0){
     const v=u.victim;u.victim=null;
     if(attackLocked(u,this.time)){u.anim=0;cancelAttackWindup(u);return;}
-    if(!v||v.hp<=0||v.cycloneEnd>this.time||u.structure&&(this.distance(u,v)>this.attackReach(u,v)||!this.visibleTo(u.team,v))){
+    if(!v||v.hp<=0||v.cycloneEnd>this.time||v.banishedEnd>this.time||u.structure&&(this.distance(u,v)>this.attackReach(u,v)||!this.visibleTo(u.team,v))){
       cancelAttackWindup(u);return;
     }
     const buffer=this.rules.types[u.type].rangeBuffer??(u.type==='Nfir'?250:null);
@@ -2321,7 +2321,7 @@ class ShadowMatch extends HeroRuntime {
     }
   }
   petTargetValid(u,v){
-    return v.hp>0&&!v.omni&&!(v.cycloneEnd>this.time)&&!this.protectedTower(v)&&
+    return v.hp>0&&!v.omni&&!(v.cycloneEnd>this.time)&&!(v.banishedEnd>this.time)&&!this.protectedTower(v)&&
       (v.team!==u.team||u.illusion&&this.deniable?.(v))&&this.visibleTo(u.team,v);
   }
   ai(u,dt,scan){
@@ -2383,7 +2383,7 @@ class ShadowMatch extends HeroRuntime {
     if(u.structure&&!u.tier&&!u.fountain)return;
     const range=this.rules.types[u.type].acquire;
     if(scan||u.aggro?.hp<=0){
-      const valid=v=>v&&!v.omni&&!v.ward&&!(v.cycloneEnd>this.time)&&v.hp>0&&v.team!==u.team&&!this.protectedTower(v)&&this.visibleTo(u.team,v);
+      const valid=v=>v&&!v.omni&&!v.ward&&!(v.cycloneEnd>this.time)&&!(v.banishedEnd>this.time)&&v.hp>0&&v.team!==u.team&&!this.protectedTower(v)&&this.visibleTo(u.team,v);
       const locked=u.forcedUntil>this.time;
       if(!valid(u.aggro)||this.distance(u,u.aggro)>(locked&&!u.structure?range+600:this.acquisitionReach(u,u.aggro))){
         u.aggro=null;u.forcedUntil=0;
@@ -2825,6 +2825,8 @@ class ShadowMatch extends HeroRuntime {
       if(u.orchidMarks){this.advanceOrchid(u);if(u.hp<=0)continue;}
       this.regenerateWorldUnit(u,dt);
       if(u.ward)continue;
+      if(u.banishedEnd&&u.banishedEnd<=this.time+1e-8)u.banishedEnd=0;
+      if(u.banishedEnd>this.time)continue;
       if((u.cycloneEnd||u.cycloneHits)&&this.advanceCyclone(u))continue;
       this.tickOrbPoison(u);
       if(u.hp<=0||u.stunnedUntil>this.time)continue;

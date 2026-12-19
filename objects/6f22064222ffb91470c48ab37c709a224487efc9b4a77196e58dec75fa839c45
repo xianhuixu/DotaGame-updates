@@ -600,7 +600,7 @@ async function createLaneView(map, buildings, ground, play, catalog) {
           }});
       }
       setText(help,match.winner!==null?(match.winner?'天灾获胜':'近卫获胜'):h.hp<=0?(match.reincarnate?'不朽之守护 · '+Math.ceil(match.respawn)+' 秒后原地复活':'阵亡 · 损失 '+match.deathLoss+' 金 · '+Math.ceil(match.respawn)+' 秒后泉水复活'):
-        h.stunnedUntil>match.time?'眩晕':h.cycloneEnd>match.time?'吹风　'+(h.cycloneEnd-match.time).toFixed(1)+' 秒':match.avatarEnd>match.time?'天神下凡　'+Math.ceil(match.avatarEnd-match.time)+' 秒':match.teleport?'传送中　'+Math.max(0,match.teleport.end-match.time).toFixed(1)+' 秒':aim?(aim.cancel?'松开取消':'松开施法 · 拖远取消'):match.pending>=0?'施法前摇 · 停止可取消':match.message);
+        h.stunnedUntil>match.time?'眩晕':h.banishedEnd>match.time?'禁锢　'+(h.banishedEnd-match.time).toFixed(1)+' 秒':h.cycloneEnd>match.time?'吹风　'+(h.cycloneEnd-match.time).toFixed(1)+' 秒':match.avatarEnd>match.time?'天神下凡　'+Math.ceil(match.avatarEnd-match.time)+' 秒':match.teleport?'传送中　'+Math.max(0,match.teleport.end-match.time).toFixed(1)+' 秒':aim?(aim.cancel?'松开取消':'松开施法 · 拖远取消'):match.pending>=0?'施法前摇 · 停止可取消':match.message);
     }
     for(const [k,rec] of actors)if(!needed.has(k)){if(rec.inst)rec.inst.detach();actors.delete(k);}
     for(const b of buildings){
