@@ -349,7 +349,7 @@ button:focus-visible {
   display:block; padding-block:8px;
 }
 #arenaModal .settingsPage[data-tab="updates"]>section small {
-  display:block; white-space:normal; margin-top:3px; line-height:1.45; overflow-wrap:anywhere;
+  display:block; white-space:pre-line; margin-top:4px; line-height:1.5; overflow-wrap:anywhere;
 }
 #arenaModal .settingsPage[data-tab="updates"] #checkResourceAI8 {
   min-height:40px; border:1px solid var(--d2-brass) !important;
