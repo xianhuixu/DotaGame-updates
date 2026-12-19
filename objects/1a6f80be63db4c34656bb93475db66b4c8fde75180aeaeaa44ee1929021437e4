@@ -36,11 +36,12 @@ const meleeWeapons={
   U00A:'MetalHeavySlice',H008:'WoodHeavyBash',Udre:'WoodHeavyBash',U00C:'WoodHeavyBash',Naka:'MetalHeavySlice',
   Udea:'MetalHeavySlice',E02K:'MetalHeavySlice',O00J:'MetalHeavyChop',Hvsh:'MetalHeavySlice',Hamg:'WoodHeavyBash',
   U00K:'WoodHeavyBash',
-  HC49:'MetalHeavySlice',HC92:'MetalHeavySlice',Ogrh:'MetalHeavySlice',Ucrl:'WoodHeavyBash',N01I:'WoodHeavyBash',
+  HC49:'MetalHeavySlice',HC92:'MetalHeavySlice',Ogrh:'MetalHeavySlice',Ucrl:'RockHeavyBash',N01I:'WoodHeavyBash',
   H00T:'MetalHeavySlice',H06S:'MetalHeavySlice',E02I:'MetalHeavySlice',N0M0:'MetalHeavySlice',E032:'MetalHeavySlice',
   UC42:'MetalHeavySlice',U000:'WoodHeavyBash',EC45:'WoodHeavyBash',E01B:'MetalHeavySlice',N00R:'MetalHeavySlice',
   H00R:'WoodHeavyBash',H00N:'WoodHeavyBash',H071:'MetalHeavySlice',Eevi:'MetalHeavySlice',UC11:'MetalHeavyChop',
-  U008:'WoodHeavyBash',U006:'WoodHeavyBash'
+  U008:'WoodHeavyBash',U006:'WoodHeavyBash',
+  O015:'MetalHeavyChop',Npbm:'WoodHeavyBash',H00D:'MetalHeavySlice',N0MU:'WoodHeavyBash',H00I:'WoodHeavyBash'
 };
 const weaponMaterials=['Flesh','Metal','Wood','Stone'];
 const meleeClips=[...new Set(Object.values(meleeWeapons))].flatMap(weapon=>
