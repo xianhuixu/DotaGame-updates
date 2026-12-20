@@ -1,5 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>DotA All-Star · 6.83d</title>
+<link rel="icon" href="data:,">
 <script>
 (() => {
   const art = ['dragons','legends','siege','clash'];
