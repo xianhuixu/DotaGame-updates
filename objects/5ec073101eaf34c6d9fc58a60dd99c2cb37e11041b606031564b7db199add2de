@@ -1,0 +1,762 @@
+/* Landscape battle HUD. The map and command pad share the same safe-area gutters. */
+#arenaHud {
+  --hud-left: max(3.5vw,env(safe-area-inset-left));
+  --hud-right: max(3.5vw,env(safe-area-inset-right));
+  --hud-top: max(3px,env(safe-area-inset-top));
+  --mini: clamp(104px,min(30vh,16vw),176px);
+  --face: clamp(18px,min(5.7vh,3.2vw),36px);
+  --bar-key: clamp(28px,7.5vh,46px);
+  --pad-unit: clamp(6px,min(2.12vh,1.12vw),14px);
+}
+#arenaHud #arenaMini {
+  top:var(--hud-top);left:var(--hud-left);border:2px solid #37565dbd;border-radius:4px;
+  box-shadow:0 1px 5px #06131a88;
+}
+#arenaHud #arenaGlyph {
+  position:absolute;
+  top:calc(var(--hud-top) + var(--mini) + clamp(21px,4.9vh,30px));
+  left:var(--hud-left);
+  height:clamp(24px,5.4vh,34px);
+  padding:0 9px 0 7px;margin:0;border-radius:5px;
+  border:1px solid #c9a45c;
+  background:linear-gradient(180deg,#243744ee,#101b24ee);
+  box-shadow:0 2px 6px #000a,inset 0 1px 0 #ffe3a344;
+  color:#fff3cc;font:700 clamp(10px,2.2vh,13px)/1 system-ui;font-variant-numeric:tabular-nums;
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  pointer-events:auto;z-index:4;text-shadow:0 1px 2px #000;
+}
+#arenaHud #arenaGlyph::before {
+  content:"";flex:none;width:clamp(12px,2.7vh,17px);height:clamp(13px,2.9vh,18px);
+  background:linear-gradient(180deg,#ffe49e,#c8963e);
+  clip-path:polygon(50% 4%,92% 18%,86% 58%,50% 96%,14% 58%,8% 18%);
+  filter:drop-shadow(0 1px 1px #0008);
+}
+#arenaHud #arenaGlyph:disabled {
+  border-color:#53636d;background:#121b22dd;color:#b8c4cb;
+}
+#arenaHud #arenaGlyph:disabled::before {background:#7d8b94;filter:none;opacity:.75}
+#arenaHud #arenaGlyph[data-active="1"] {
+  border-color:#ffe57f;background:linear-gradient(180deg,#7a5a18f2,#33250af2);
+  box-shadow:0 0 10px #ffd24d,inset 0 0 6px #ffe899;color:#fff7d6;
+}
+#arenaHud #arenaGlyph[data-arm="1"] {
+  border-color:#ffaa33;background:linear-gradient(180deg,#6e3b10f2,#2e1705f2);
+  box-shadow:0 0 8px #ff9800;color:#ffe6b3;
+}
+#arenaHud #arenaBuyback:not([hidden]) {
+  position:absolute;
+  top:calc(var(--hud-top) + var(--mini) + clamp(49px,11.1vh,68px));
+  left:var(--hud-left);right:auto;bottom:auto;transform:none;
+  height:clamp(24px,5.4vh,34px);
+  padding:0 9px;margin:0;border-radius:5px;
+  border:1px solid #e0b354;
+  background:linear-gradient(180deg,#4d3516f2,#241809f2);
+  box-shadow:0 2px 6px #000a,inset 0 1px 0 #ffe3a344;
+  color:#ffe8a3;font:700 clamp(10px,2.2vh,13px)/1 system-ui;font-variant-numeric:tabular-nums;
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  pointer-events:auto;z-index:4;text-shadow:0 1px 2px #000;
+}
+#arenaHud #arenaBuyback:disabled {
+  border-color:#7a4a4e;background:#221417e8;color:#e2b8bc;box-shadow:0 1px 4px #0008;
+}
+@keyframes autocastSpin {
+  from{transform:rotate(0deg)}
+  to{transform:rotate(360deg)}
+}
+#arenaSkills button[aria-pressed="true"] {
+  position:relative;overflow:visible!important;
+  border:2px solid #ffd54f!important;
+  box-shadow:0 0 10px #ffb300,inset 0 0 8px #ffe57f!important;
+}
+#arenaSkills button[aria-pressed="true"]::before {
+  content:"";position:absolute;top:-4px;right:-4px;bottom:-4px;left:-4px;
+  border-radius:50%;pointer-events:none;z-index:2;
+  border:3px solid transparent;
+  border-top-color:#fff9d6;border-right-color:#ffca28;
+  border-bottom-color:rgba(255,202,40,.15);border-left-color:rgba(255,202,40,.15);
+  filter:drop-shadow(0 0 4px #ffd54f);
+  animation:autocastSpin .95s linear infinite;
+}
+#arenaSkills button[aria-pressed="true"]::after {
+  content:"自动";position:absolute;top:-5px;right:-5px;
+  padding:1px 4px;border-radius:3px;background:#d48806;color:#fffbe6;
+  font:700 9px/1.1 system-ui;border:1px solid #ffe58f;pointer-events:none;z-index:3;
+}
+#arenaHud #deathStrip {
+  top:var(--hud-top);left:calc(var(--hud-left) + var(--mini) + 5px);right:auto;
+  display:grid;gap:3px;
+}
+#deathStrip>div {gap:3px;border:0}
+#deathStrip img {border-radius:50%;box-sizing:border-box;width:var(--face);height:var(--face);border:1.5px solid #64b8ec;filter:none}
+#deathStrip .enemies img {border-color:#ea7778}
+#deathStrip .rosterToken {display:grid;gap:1px;width:var(--face);position:relative}
+#deathStrip .rosterToken small {position:absolute;top:0;left:-1px;padding:0 2px;border-radius:3px;background:#0c1c23ec;color:#fff1c1;font:700 clamp(8px,2.05vh,12px)/1.1 system-ui;font-variant-numeric:tabular-nums}
+#deathStrip .rosterToken b {top:0;right:0;bottom:auto;left:0;height:var(--face);text-shadow:0 1px 3px #000}
+#deathStrip .rosterToken b[hidden]{display:none}
+#deathStrip .rosterToken[data-ult=dead] img {filter:grayscale(1) brightness(.45)}
+#deathStrip .ultMark {position:absolute;right:-1px;top:0;display:grid;place-items:center;width:clamp(8px,2.25vh,13px);aspect-ratio:1;background:#10202bea;border-radius:50%;color:#ffdc73}
+#deathStrip .ultMark:after {content:'';background:currentColor;width:70%;height:88%;clip-path:polygon(55% 0,100% 0,67% 40%,93% 40%,25% 100%,41% 55%,8% 55%)}
+#deathStrip [data-ult=passive] .ultMark:after {background:#9ce8b3;clip-path:polygon(50% 0,95% 50%,50% 100%,5% 50%)}
+#deathStrip [data-ult=cooldown] .ultMark:after {background:none;border:1px solid #bfc9cf;border-right-color:transparent;border-radius:50%;width:50%;height:50%;clip-path:none}
+#deathStrip [data-ult=mana] .ultMark {color:#65bdf2}
+#deathStrip :is([data-ult=dead],[data-ult=unknown],[data-ult=unlearned]) .ultMark {display:none}
+#deathStrip .rosterMeter {display:block;height:2px;overflow:hidden;border-radius:1px;background:#17212b;box-shadow:0 0 0 .5px #081217}
+#deathStrip .rosterMeter>i {display:block;height:100%;transform-origin:left;background:#80ca81}
+#deathStrip .rosterMeter.mana>i {background:#67b8e4}
+#deathStrip [data-ult=unknown] .rosterMeter {background:repeating-linear-gradient(90deg,#576064 0 2px,#15212a 2px 4px)}
+#arenaHud #arenaReadout {left:calc(var(--hud-left) + var(--mini) + 5px);top:calc(var(--hud-top) + 2 * var(--face) + 20px)}
+#arenaHud #matchVitals {border-radius:4px;background:#0a19287d;gap:4px;padding:1px 4px 1px 1px}
+#arenaHud #matchVitals img {width:var(--face);height:var(--face);border:1px solid #77c8e5;border-radius:50%}
+#arenaHud .combatPortrait b {background:#13202b;border:0;font:700 9px system-ui}
+#arenaHud .combatResources {width:clamp(72px,10.6vw,146px);gap:1px}
+#arenaHud .combatResources .combatName {display:none}
+#arenaHud #matchVitals .resourceBar {display:block;height:clamp(12px,2.85vh,18px);min-height:0;border:0;border-radius:2px;background:#101923eb}
+#arenaHud .resourceBar.health i {background:#378157}
+#arenaHud .resourceBar.mana i {background:#2e6997}
+#arenaHud .resourceBar.xp i {background:#916728}
+#arenaHud .resourceBar[data-value]:after {
+  display:grid;place-items:center;white-space:nowrap;color:#fff;
+  font:700 clamp(10px,2.45vh,15px)/1 system-ui;font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 2px #061019,0 0 1px #061019;
+}
+#arenaHud #battleBar {position:absolute;top:var(--hud-top);right:var(--hud-right);display:flex;gap:clamp(2px,.45vw,8px);align-items:flex-start;pointer-events:none;text-shadow:0 1px 3px #071019}
+#arenaHud #battleBar :is(#arenaShop,#hudSettings,#hudScoreStrip,#arenaClock,#personalKda) {position:static;top:auto;right:auto;bottom:auto;left:auto;transform:none;margin:0}
+#arenaHud #hudScoreStrip {display:flex;align-items:center;gap:2px}
+#arenaHud #hudScoreStrip #arenaClock {
+  display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:1fr 1fr;align-items:center;justify-items:center;
+  border:0;border-radius:4px;background:#10212a66;padding:1px 5px;min-width:13vh;height:var(--bar-key);
+  color:#eef2ef;font:600 clamp(11px,3.3vh,21px)/1 system-ui;
+}
+#arenaHud #arenaClock time {grid-column:1/-1;grid-row:1;font-size:.74em;color:#e4e9eb}
+#arenaHud #arenaClock b:first-child {grid-column:1;grid-row:2;color:#7dd6fa!important}
+#arenaHud #arenaClock b:last-child {grid-column:3;grid-row:2;color:#ff8c8a!important}
+#arenaClock:after {content:'vs';grid-column:2;grid-row:2;color:#bccbd1;font:500 .72em system-ui}
+#arenaHud #battleBar #hudSettings {width:var(--bar-key);height:var(--bar-key);background:#0e1e294d;border-radius:4px}
+#battleBar #hudSettings::before {content:"";display:block;width:72%;height:72%;margin:auto;background:#e9c88a;-webkit-mask:var(--hud-gear) center/contain no-repeat;mask:var(--hud-gear) center/contain no-repeat}
+#arenaHud #personalKda {
+  display:grid;align-content:center;justify-items:center;gap:2px;pointer-events:auto;touch-action:manipulation;
+  min-width:44px;height:var(--bar-key);box-sizing:border-box;padding:1px 5px;border:0;border-radius:4px;
+  background:#10212a66;color:white;font:650 clamp(10px,2.8vh,17px)/1 system-ui;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+#personalKda span {color:#bbccd7;font-size:.76em;letter-spacing:.08em}
+#arenaHud #personalKda:active {background:#284454}
+#arenaHud #battleBar #arenaShop {width:clamp(43px,7vw,92px);height:var(--bar-key);min-height:0;padding:2px;gap:3px;background:#10222db3;border:1px solid #b8a37155;border-radius:3px;color:#ffda80;font:750 clamp(12px,3.2vh,21px)/1 system-ui}
+#fieldTarget {display:flex;align-items:center;gap:4px;align-self:center;color:white;min-width:0}
+#fieldTarget img {width:var(--face);height:var(--face);object-fit:cover;border-radius:50%;border:2px solid #f07772;background:#1d2731}
+#fieldTarget strong {display:block;font:600 clamp(9px,2.35vh,14px)/1.1 system-ui}
+.targetMeter {position:relative;margin-top:2px;width:clamp(62px,9vw,160px);height:clamp(10px,2.8vh,16px);background:#141c22d9;border:1px solid #17252a;border-radius:2px;overflow:hidden}
+.targetMeter i {display:block;height:100%;transform-origin:left;background:#c95352}
+.targetMeter b {position:absolute;top:0;right:0;bottom:0;left:0;text-align:center;font:700 clamp(9px,2.35vh,14px)/1.15 system-ui;font-variant-numeric:tabular-nums}
+#arenaReadout #shopShortcuts {position:fixed;left:auto;right:var(--hud-right);top:calc(var(--hud-top) + var(--bar-key) + 5px);max-width:28vw;flex-direction:row-reverse;align-items:center}
+#arenaReadout #shopShortcuts #quickBuy {max-width:18vw;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;justify-items:end;align-items:end;border:none;border-radius:4px;background:#10232b85;padding:2px 3px 2px 6px;color:#ffdc90;font:650 clamp(10px,2.7vh,16px)/1.2 system-ui;text-shadow:0 1px 2px #07151a}
+#arenaReadout #quickBuy span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#arenaReadout #quickBuy img,#arenaReadout #quickParts img {grid-column:2;grid-row:1/3;width:clamp(27px,8vh,50px);height:auto;border-radius:50%;border:2px solid #edc56c}
+#arenaReadout #quickBuy small {grid-column:1;align-self:start;color:white}
+#arenaReadout #quickParts button {display:block;padding:0;border:0;border-radius:50%;min-height:0;background:transparent}
+#arenaReadout #quickParts span {display:none}
+#arenaReadout #quickParts button {position:relative;padding-bottom:9px}
+#arenaReadout #quickParts small {position:absolute;bottom:0;left:50%;transform:translateX(-50%);border-radius:3px;padding:0 3px;background:#10232bec;color:#ffdc90;white-space:nowrap;font:650 clamp(9px,2.4vh,13px)/1.2 system-ui}
+#arenaHud #enemyPortraits {top:calc(var(--hud-top) + var(--bar-key) + 11vh);right:var(--hud-right);grid-template-columns:repeat(5,clamp(27px,7.7vh,46px))}
+#arenaHud #killFeed {top:calc(var(--hud-top) + var(--bar-key) + 5px);left:50%}
+#arenaHud:has(#deathStrip:not(:empty)) #arenaFeed {top:24vh;right:var(--hud-right);max-width:28vw}
+/* Coordinates are measured left and up from the attack button's centre.
+   The orders, spells and upgrade controls sit on three concentric quarter arcs. */
+#arenaHud #arenaActions.battlePad {
+  --cx:7.8em;--cy:5.4em;width:32em;height:30em;
+  right:calc(var(--hud-right) + var(--padInset,0vw));
+  bottom:calc(max(2.5vh,env(safe-area-inset-bottom)) + var(--padLift,0vh));
+}
+#arenaActions.battlePad #arenaSkills>div {
+  position:absolute;top:auto;left:auto;
+  width:6.5em;height:6.5em;
+  right:calc(var(--cx) + var(--sx) - 3.25em);bottom:calc(var(--cy) + var(--sy) - 3.25em);
+}
+/* The slot receives a hold even when its cast button is disabled. */
+#arenaActions #arenaSkills>div {pointer-events:auto;touch-action:none;border-radius:50%}
+#arenaActions #arenaSkills button:first-child:disabled {pointer-events:none}
+#skillTooltip {
+  position:absolute;z-index:6;pointer-events:none;left:50%;transform:translateX(-50%);
+  top:calc(var(--hud-top) + var(--bar-key) + 8px);width:min(46vw,360px);box-sizing:border-box;
+  display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 9px;
+  padding:9px 12px;border:1px solid #a68d5e;border-radius:5px;background:#101c24f5;color:#f0eadb;
+  box-shadow:0 2px 8px #07101880;text-align:left;
+}
+#skillTooltip img {grid-row:span 2;width:clamp(28px,8vh,42px);aspect-ratio:1;border:1px solid #8d805f;border-radius:4px}
+#skillTooltip strong {font:700 clamp(14px,3.4vh,19px)/1.15 system-ui}
+#skillTooltip small {color:#cfbf9d;font:600 clamp(11px,2.5vh,14px)/1.25 system-ui}
+#skillTooltip p {grid-column:1/-1;margin:3px 0 0;font:500 clamp(12px,2.9vh,16px)/1.45 system-ui}
+#arenaActions #arenaSkills>div:nth-child(1) {--sx:16.80em;--sy:0.00em;--ux:22.26em;--uy:3.92em}
+#arenaActions #arenaSkills>div:nth-child(2) {--sx:14.09em;--sy:9.15em;--ux:18.74em;--uy:12.64em}
+#arenaActions #arenaSkills>div:nth-child(3) {--sx:8.14em;--sy:14.69em;--ux:12.31em;--uy:18.95em}
+#arenaActions #arenaSkills>div:nth-child(4) {--sx:0.00em;--sy:16.80em;--ux:4.70em;--uy:22.11em}
+#arenaHud #arenaSkills>div>button:first-child {border:2px solid #85bfc9;box-shadow:0 0 0 1px #132c37,inset 0 0 4px #07131d}
+#arenaHud #arenaSkills button[data-cool=true] {filter:none;opacity:1}
+#arenaHud #arenaSkills button[data-cool=true] small {top:0;right:0;bottom:0;left:0;display:grid;place-content:center;transform:none;border-radius:50%;font:650 2.65em/1 system-ui;color:white;text-shadow:0 1px 4px #000;background:conic-gradient(#09182487 var(--cool-angle),#08142122 0)}
+/* Keep state labels inside the artwork and the level arcs around its edge. */
+:is(#arenaHud #arenaSkills,#lane #spells) button:is([data-state=unlearned],[data-state=mana]) {
+  opacity:1;filter:none;
+}
+:is(#arenaHud #arenaSkills,#lane #spells) button:is([data-state=unlearned],[data-state=mana]) small {
+  position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;transform:none;padding:0;border-radius:50%;
+  pointer-events:none;font:700 clamp(10px,2.6vh,15px)/1 system-ui;white-space:nowrap;text-shadow:0 1px 3px #060d14;
+}
+:is(#arenaHud #arenaSkills,#lane #spells) button[data-state=unlearned] {
+  filter:grayscale(.65);
+}
+:is(#arenaHud #arenaSkills,#lane #spells) button[data-state=unlearned] small {
+  background:#14191f4d;color:#ffffff;
+}
+:is(#arenaHud #arenaSkills,#lane #spells) button[data-state=mana] small {
+  background:linear-gradient(165deg,#10264343,#082c5294);color:#e2f6ff;
+}
+#arenaSkills .manaTag {left:50%;right:auto;top:calc(100% + 4px);bottom:auto;transform:translateX(-50%);white-space:nowrap;font-size:clamp(9px,2.05vh,13px)}
+#arenaHud .battlePad #arenaAttack {
+  width:9em;height:9em;right:calc(var(--cx) - 4.5em);bottom:calc(var(--cy) - 4.5em);
+  border:2px solid #77b3d2;background-color:#18394acc;
+}
+#arenaHud .battlePad #arenaCreep {
+  width:4.5em;height:4.5em;right:calc(var(--cx) + 8.25em - 2.25em);bottom:calc(var(--cy) - 2.05em - 2.25em);
+  color:#eff7ed;border-color:#9fc4b8;
+}
+#arenaCreep span {font:650 1.45em/1 system-ui}
+#arenaHud .battlePad #arenaDeny {right:calc(var(--cx) + 7.88em - 2.25em);bottom:calc(var(--cy) + 3.18em - 2.25em)}
+#arenaHud .battlePad #arenaTower {
+  right:calc(var(--cx) + 4.25em - 2.25em);bottom:calc(var(--cy) + 7.36em - 2.25em);
+  background-image:url(hud-icons/target-tower.png);background-size:83%;background-repeat:no-repeat;
+}
+#arenaHud .battlePad #arenaTower::after {content:none}
+#arenaHud .battlePad #arenaStop {right:calc(var(--cx) - 2.2em - 2.25em);bottom:calc(var(--cy) + 8.21em - 2.25em)}
+#itemDock {
+  position:absolute;left: max(28vw,env(safe-area-inset-left));right:calc(max(3.5vw,env(safe-area-inset-right)) + var(--padInset,0vw) + 32 * clamp(6px,min(2.12vh,1.12vw),14px));
+  bottom:max(3vh,env(safe-area-inset-bottom));display:grid;justify-items:end;gap:4px;pointer-events:none;
+}
+#itemDock #arenaTake,#itemDock #arenaStatuses,#itemDock #useItems {position:static;top:auto;right:auto;bottom:auto;left:auto;transform:none;width:fit-content;max-width:100%;max-height:none;justify-content:flex-end}
+#itemDock #arenaTake {max-height:23vh}
+#itemDock #useItems:empty {display:none}
+#itemDock #useItems button {width:clamp(36px,9vh,54px);padding:2px;border:2px solid #82bdce;border-radius:50%;background:#102431;box-shadow:0 1px 3px #08141a}
+#itemDock #useItems button:disabled {border-color:#637884}
+#itemDock #useItems img {display:block;border-radius:50%}
+#itemDock #useItems small:not(:empty) {bottom:1px;right:0;border-radius:4px;color:#f6f1df;font:700 clamp(9px,2.2vh,14px)/1.1 system-ui}
+#itemDock .statusRail>div {position:relative;display:block;padding:0;border:1px solid #8ad2ac;border-radius:2px;overflow:hidden}
+#itemDock .statusRail>.harmful {border-color:#fb9690}
+#itemDock .statusRail img {display:block;width:clamp(21px,5.8vh,32px);height:auto;aspect-ratio:1}
+#itemDock .statusRail span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#itemDock .statusRail b {position:absolute;bottom:0;right:0;padding:0 1px;color:white;background:#0b1821d9;font:700 clamp(8px,2vh,12px)/1 system-ui}
+#arenaHud #arenaMove i {width:17vh;height:17vh;left:38%;top:67%;border-color:#8acadb77;background:#173c4a70}
+#arenaHud #arenaMove b {background:#7bbccd99}
+#arenaHud #fieldTarget[hidden],#arenaReadout #shopShortcuts button[hidden] {display:none}
+@media(max-aspect-ratio:17/10) {
+  #arenaHud {--hud-left:max(5px,env(safe-area-inset-left));--hud-right:max(5px,env(safe-area-inset-right));--mini:max(104px,min(24vh,15vw))}
+  #arenaHud #battleBar {gap:2px}
+  #arenaHud #enemyPortraits {top:19vh}
+}
+#arenaActions #arenaGrowth {
+  position:absolute;right:calc(var(--cx) - 5.47em - 2.35em);bottom:calc(var(--cy) + 21.93em - 2.35em);
+  width:4.7em;height:4.7em;padding:0;border:1.5px solid #b8b18c;border-radius:50%;
+  background:#152936cc url(hud-icons/hero-growth.png) center/86% no-repeat;color:#f6e2a9;font:inherit;touch-action:none;pointer-events:auto;
+}
+#arenaGrowth::before {display:none}
+#arenaGrowth::after {right:-2px;top:-3px;min-width:12px;padding:0 2px;font-size:9px}
+#arenaHud #arenaSkills>div>.up {
+  top:auto;left:auto;right:calc(var(--ux) - var(--sx) + .8em);bottom:calc(var(--uy) - var(--sy) + .8em);
+  width:4.9em;height:4.9em;display:grid;place-items:center;padding:0;border:0;
+  background:transparent url(hud-icons/skill-plus.svg) center/contain no-repeat;
+  box-shadow:none;border-radius:50%;font:inherit;color:transparent;text-shadow:none;
+}
+#arenaHud #arenaSkills>div>.up[hidden] {display:none}
+#arenaSkills .rankLearned::before {
+  position:absolute;top:-.85em;right:-.85em;bottom:-.85em;left:-.85em;content:'';border-radius:50%;pointer-events:none;
+  background:url(hud-icons/skill-learn-flare.png) center/contain no-repeat;
+  animation:confirmRank .48s ease-out forwards;z-index:4;
+}
+@keyframes confirmRank {
+  0% {opacity:0;transform:rotate(-70deg) scale(.88)}
+  40% {opacity:1;transform:rotate(12deg) scale(1)}
+  100% {opacity:0;transform:rotate(100deg) scale(1.08)}
+}
+@media(prefers-reduced-motion:reduce){#arenaSkills .rankLearned::before{animation:none;opacity:0}}
+#arenaModal[data-panel=hero] {align-items:end;justify-items:end;padding:0 max(3.5vw,env(safe-area-inset-right)) max(2.5vh,env(safe-area-inset-bottom)) 0}
+#arenaModal[data-panel=hero] article {margin:0;max-height:88vh;overflow:auto}
+#arenaModal .skillChoices button:enabled span {
+  width:32px;height:32px;padding:0;justify-self:end;border:0;color:transparent;
+  background:transparent url(hud-icons/skill-plus.svg) center/contain no-repeat;text-shadow:none;
+}
+/* One clockwise sector per learnable rank, starting at twelve o'clock. */
+:is(#arenaSkills,#spells) .ranks {
+  --step:90deg;position:absolute;top:-3px;right:-3px;bottom:-3px;left:-3px;display:block;transform:none;
+  border-radius:50%;padding:0;background:none;pointer-events:none;z-index:3;
+}
+:is(#arenaSkills,#spells)>div:nth-child(4) .ranks {--step:120deg}
+:is(#arenaSkills,#spells) .ranks i {
+  --part:0;--arc-color:#506a78;position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;border-radius:50%;
+  transform:rotate(calc(var(--part) * var(--step)));
+  background:conic-gradient(#17252b 0 2.5deg,var(--arc-color) 2.5deg calc(var(--step) - 2.5deg),#17252b 0 var(--step),transparent 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),black calc(100% - 3px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),black calc(100% - 3px));
+}
+:is(#arenaSkills,#spells) .ranks i:nth-child(2) {--part:1}
+:is(#arenaSkills,#spells) .ranks i:nth-child(3) {--part:2}
+:is(#arenaSkills,#spells) .ranks i:nth-child(4) {--part:3}
+:is(#arenaSkills,#spells) .ranks i.lit {--arc-color:#ffe292}
+
+/* Keep the settings frame inside the safe area; only the active page scrolls. */
+#arenaModal[data-panel=settings] {
+  box-sizing:border-box;place-items:center;
+  padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+}
+#arenaModal[data-panel=settings] article {
+  box-sizing:border-box;width:min(94%,840px);height:min(100%,88vh,460px);max-height:100%;
+  display:grid;grid-template-rows:auto minmax(0,1fr) 0;padding:0 clamp(5px,1.3vw,15px) 6px;
+  overflow:hidden;
+}
+#arenaModal[data-panel=settings] #modalTitle {
+  width:auto;max-width:65%;height:auto;margin:0 auto;padding:4px 20px 7px;
+  background:none;border:0;font:650 clamp(17px,4.5vh,24px)/1.25 var(--classic-type);color:#f3dfae;
+}
+#arenaModal[data-panel=settings] #modalBody {height:100%;max-height:none;overflow:hidden}
+#arenaModal[data-panel=settings] #modalActions button:last-child {
+  right:0;top:0;width:clamp(30px,8vh,40px);height:clamp(30px,8vh,40px);background-size:contain;
+}
+#arenaModal .settingsConsole {height:100%;min-height:0;grid-template-columns:clamp(82px,16%,140px) minmax(0,1fr);gap:clamp(6px,1.4vw,16px)}
+#arenaModal .settingsConsole nav {
+  display:flex;flex-direction:column;gap:4px;min-height:0;padding:0 6px 0 0;overflow-y:auto;
+}
+#arenaModal .settingsConsole nav button {
+  flex:none;min-height:30px;height:clamp(30px,8.2vh,42px);margin:0;padding:1px 5px;
+  font:600 clamp(12px,3.1vh,16px)/1.2 system-ui;
+}
+#arenaModal .settingsConsole nav .settingsExit {margin-top:auto;color:#ffccc0;border-color:#93665b}
+#arenaModal .settingsPage {min-width:0;min-height:0;overflow:auto;padding:0 4px 2px 0;overscroll-behavior:contain;touch-action:pan-y}
+#arenaModal .settingsPage>section {
+  box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);align-items:center;
+  gap:8px;min-height:40px;padding:5px 9px;margin:0 0 4px;
+}
+#arenaModal .settingsPage>section b {font:600 clamp(12px,3vh,16px)/1.25 system-ui}
+#arenaModal .settingsPage>section small {font:400 clamp(10px,2.4vh,13px)/1.3 system-ui}
+#arenaModal .settingsPage .settingOptions {width:100%;min-width:0}
+#arenaModal .settingsPage .settingOptions button,#arenaModal .settingsPage>section>button {
+  min-height:30px;height:auto;margin:0;padding:3px 2px;font:550 clamp(11px,2.8vh,15px)/1.2 system-ui;
+}
+#arenaModal .practiceValues {grid-column:1/-1;color:#eddaaa;font:600 clamp(12px,3vh,16px)/1.4 system-ui}
+#arenaModal .settingsPage .trainGrid {grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px}
+#arenaModal .settingsPage .trainGrid section {display:block;margin:0;padding:0;min-width:0;border:none;background:none}
+#arenaModal .settingsPage .trainGrid button {min-height:32px;padding:4px 7px;font:550 clamp(11px,2.7vh,15px)/1.2 system-ui}
+#arenaModal .settingsPage .trainGrid h3 {display:block;font-size:12px;margin:3px 0}
+
+/* The supply counter stays in reach while the catalogue and recipe scroll independently. */
+#shopPanel {
+  --shop-line:#42504c;--shop-gold:#efd097;
+  top:max(6px,env(safe-area-inset-top));right:max(2.5vw,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));left:max(2.5vw,env(safe-area-inset-left));
+  max-width:1170px;max-height:640px;background:#101c23;border-color:#887653;color:#e7ece8;
+}
+#shopPanel header,#shopPanel footer {background:#17272c;gap:clamp(6px,1vw,14px);padding:4px clamp(7px,1.3vw,18px);border-color:var(--shop-line)}
+#shopPanel header strong {font:650 clamp(14px,3.8vh,23px)/1.15 system-ui;color:#f6e4c3}
+#shopPanel #shopSearch {margin:0;min-width:0;width:clamp(95px,24vw,230px);font-size:12px;border-radius:4px;background:#101d23;border-color:#405353;color:#e7f1ec}
+#shopPanel #shopFunds {white-space:nowrap;font-weight:700;color:var(--shop-gold)}
+#shopClose {width:clamp(34px,8vh,48px);height:clamp(32px,7.5vh,44px);line-height:1;background-color:#26383a!important;border-color:#63716b!important}
+#shopPanel .shopBody {grid-template-columns:clamp(45px,7.7vw,82px) minmax(0,1.35fr) minmax(0,1fr)}
+#shopPanel #shopTabs {background:#101d23;padding:4px 0}
+#shopPanel #shopTabs button {min-height:clamp(34px,8.4vh,49px);font:600 clamp(12px,2.9vh,17px)/1 system-ui;background:transparent;border:0;border-left:3px solid transparent;color:#abbcb9}
+#shopPanel #shopTabs button[aria-pressed=true] {border-color:#f0c783;background:linear-gradient(90deg,#4b4533,#252c29);color:#ffe5ae}
+.shopCatalog {min-width:0;min-height:0;display:flex;flex-direction:column;background:#15252a;border-inline:1px solid var(--shop-line)}
+.supplyShelf {flex:none;padding:5px clamp(6px,1vw,12px) 7px;background:linear-gradient(115deg,#30352e,#1e3030);border-bottom:1px solid #635b45}
+.supplyShelf h4,#shopPanel #shopList h4 {margin:0 0 4px;color:#edcf98;font:650 clamp(11px,2.6vh,15px)/1.3 system-ui;letter-spacing:.035em}
+#shopSupplies {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#shopSupplies button {position:relative;display:grid;justify-items:center;align-content:center;gap:1px;min-height:45px;padding:3px 1px;border:1px solid #586050;border-radius:4px;background:#273833;color:#f4e9cb}
+#shopSupplies button:first-child {border-color:#bf9751;background:#3c3b2c}
+#shopSupplies img {width:clamp(24px,6.8vh,39px);aspect-ratio:1;border-radius:3px}
+#shopSupplies b {font:650 clamp(10px,2.65vh,15px)/1.12 system-ui;white-space:nowrap}
+#shopSupplies small {font:600 clamp(10px,2.5vh,14px)/1.12 system-ui;color:#f3cf8a;font-variant-numeric:tabular-nums}
+#shopSupplies [data-available=false] small {color:#b8c5c0}
+#shopSupplies button.soldOut {filter:grayscale(.9) brightness(.72)}
+#shopSupplies button.soldOut small {color:#d98a76}
+#shopSupplies i {position:absolute;right:2px;top:1px;padding:0 2px;color:#d4edcf;background:#17251e;font:700 10px/1.3 system-ui}
+#shopPanel #shopList {flex:1;min-height:0;background:transparent;grid-template-columns:repeat(auto-fill,minmax(clamp(68px,9vw,100px),1fr));gap:4px;padding:6px clamp(6px,1vw,12px)}
+#shopPanel #shopList h4 {margin:1px 0;color:#c9d7ce}
+#shopPanel #shopList h4:after {background:#45564f}
+#shopPanel #shopList button {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:2px;align-content:center;justify-items:center;min-height:clamp(58px,15vh,86px);padding:3px 2px;background:#203237;border:1px solid #344849;border-radius:4px}
+#shopPanel #shopList button[aria-pressed=true] {border-color:#d0b27c;background:#384139}
+#shopPanel #shopList img {grid-row:auto;width:clamp(26px,7.5vh,43px);border-color:#647269}
+#shopPanel #shopList b {font:600 clamp(11px,2.7vh,15px)/1.2 system-ui}
+#shopPanel #shopList small {font:600 clamp(10px,2.5vh,13px)/1.15 system-ui;color:#e8c890}
+#shopPanel #itemDetail {background:#112027;border:0}
+#shopPanel #itemScroll {padding:clamp(6px,1.2vw,15px)}
+#shopPanel #shopOrder {gap:5px;padding:5px;background:#182a2e;border-color:var(--shop-line)}
+#shopPanel #shopOrder button {min-height:clamp(35px,9vh,50px);border-color:#596d69;background:#283d40}
+#shopPanel #shopOrder .purchase {background:#e4bf7a;color:#302915;border-color:#f2d9a4}
+#shopPanel #shopOrder .purchase:disabled {background:#34403e;color:#bcc5bb;border-color:#57605a;opacity:1}
+#shopPanel footer {min-height:0}
+#shopPanel #bag button {position:relative;width:clamp(29px,8vh,47px);background:#0e1b20;border-color:#49594e;color:#ffe4b2}
+#shopPanel #bag img {width:100%;height:100%}
+#shopPanel #bag small {position:absolute;right:0;bottom:0;background:#0e181dd9;line-height:1;padding:1px 2px}
+#shopPanel #undoPurchase {margin-left:auto;min-height:32px;padding:3px 8px;white-space:nowrap;color:var(--shop-gold);font-variant-numeric:tabular-nums}
+#shopList .shopEmpty {grid-column:1/-1;margin:8px 0;color:#c9d7ce}
+#shopList .queueRow {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+#shopPanel #shopList .queueRow button {min-height:42px;padding:4px 7px}
+#shopPanel #shopList .queueRow [data-item] {grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;justify-items:start;text-align:left;column-gap:7px}
+#shopPanel #shopList .queueRow img {grid-row:span 2}
+#shopPanel #shopList .queueRow button:last-child {display:block;color:#f0cbb2}
+
+@media(min-height:450px) and (min-width:850px) {
+  #shopSupplies button {grid-template-columns:auto auto;grid-template-rows:auto auto;align-items:center;justify-content:center;gap:2px 6px;padding:6px}
+  #shopSupplies img {grid-row:span 2}
+}
+
+#runeTake{position:absolute;left:50%;bottom:max(16%,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:8px;min-height:48px;padding:5px 14px 5px 6px;border:1px solid #ccb77d;border-radius:8px;background:#132c32f2;color:#fff0c2;font-weight:700;pointer-events:auto;touch-action:manipulation}
+#runeTake[hidden]{display:none}
+#runeTake img{width:32px;height:32px;border-radius:4px}
+
+/* Both the editor and live item use the visual viewport as their coordinate space. */
+#itemDock #useItems .placedItem,#arenaModal .gearLayoutKey {
+  --gear-d:calc(clamp(36px,9vh,54px) * var(--gear-scale,1));
+  position:fixed;box-sizing:border-box;width:var(--gear-d);height:var(--gear-d);margin:0;
+  left:clamp(calc(env(safe-area-inset-left) + var(--gear-d)/2 + 3px),var(--gear-x),calc(100vw - env(safe-area-inset-right) - var(--gear-d)/2 - 3px));
+  top:clamp(calc(env(safe-area-inset-top) + var(--gear-d)/2 + 3px),var(--gear-y),calc(100vh - env(safe-area-inset-bottom) - var(--gear-d)/2 - 3px));
+  right:auto;bottom:auto;transform:translate(-50%,-50%);
+}
+#arenaModal[data-panel=gearLayout] {background:#0819233b}
+#arenaModal[data-panel=gearLayout]:not([hidden]) article {animation:none}
+#arenaModal[data-panel=gearLayout] article,#arenaModal[data-panel=gearLayout] #modalBody {
+  position:absolute;top:0;right:0;bottom:0;left:0;width:auto;height:auto;max-width:none;max-height:none;padding:0;margin:0;overflow:hidden;background:none;border:0;
+}
+#arenaModal[data-panel=gearLayout] :is(h2,footer){display:none}
+.gearLayoutStage {position:absolute;top:0;right:0;bottom:0;left:0;touch-action:none}
+#arenaModal .gearLayoutKey {border-radius:50%;border:2px solid #83bac7;padding:2px;background:#102431;touch-action:none}
+#arenaModal .gearLayoutKey[aria-pressed=true]{border-color:#ffe09a;outline:2px solid #ae8639;outline-offset:2px}
+.gearLayoutKey img {display:block;width:100%;height:100%;border-radius:50%;pointer-events:none}
+.gearLayoutBar {position:absolute;top:max(4px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:96vw;display:grid;grid-template-columns:minmax(82px,180px) repeat(4,max-content);align-items:center;gap:4px;padding:5px 7px;background:#10212bf2;border:1px solid #8e774f;border-radius:5px;}
+#arenaModal .gearLayoutBar :is(button,select){box-sizing:border-box;margin:0;min-width:0;max-width:100%;min-height:32px;padding:3px 7px;color:#efe3c9;background:#172e39;border:1px solid #547080;border-radius:3px;font:600 clamp(12px,2.8vh,15px)/1.2 system-ui}
+#arenaModal .gearLayoutBar button:last-of-type{color:#302117;background:#e2c48a}
+.gearLayoutBar output{grid-column:1/-1;text-align:center;color:#f4dfb2;font:12px/1.2 system-ui}
+
+#arenaModal .gearLayoutKey:active {transform:translate(-50%,-50%)}
+body:has(#arenaModal[data-panel=gearLayout]:not([hidden])) #itemDock #useItems button {visibility:hidden}
+
+/* Landscape tablets have much more vertical room than the painted phone layout. */
+@media (orientation:landscape) and (min-height:600px) and (max-aspect-ratio:17/10){
+  #arenaHome .hallDock{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,.9fr) minmax(0,1.2fr);padding-bottom:max(3vh,env(safe-area-inset-bottom))}
+  #arenaHome .hallLocked,#arenaHome #soloRoom{height:auto;aspect-ratio:385/132;background-size:contain}
+  #arenaHome .hallLocked{aspect-ratio:290/129}
+  #arenaHome .hallLibrary img{width:5.6vw;height:5.6vw;object-fit:contain}
+  #arenaHome .hallParty{margin-right:0}
+  #arenaHome .hallParty strong,#arenaHome .hallLibrary button{font-size:2.1vw}
+  #arenaHome .hallParty button{padding-inline:.45vw;font-size:1.8vw}
+  #arenaHome #hallFaces img{width:4.8vw;aspect-ratio:1;object-fit:cover}
+  #arenaHome .hallFeature h1{font-size:6.3vw}
+}
+
+/* The battlefield is a touch surface; text editing belongs to form fields. */
+html,body,body *{
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+body :is(input,textarea,[contenteditable="true"]){
+  -webkit-user-select:text;
+  user-select:text;
+  -webkit-touch-callout:default;
+}
+body img{-webkit-user-drag:none}
+
+/* Preserve painted artwork and size each portrait against both grid axes. */
+#loadingScreen{background-size:cover;background-position:35% center}
+#arenaModal[data-panel=trial] footer button:last-child,
+#arenaLobby:has(#draftTimer[data-timed=true]) #roomAction{background-size:contain;background-repeat:no-repeat}
+#arenaModal .trialRoster,
+#arenaLobby #draftHeroes{
+  grid-template-rows:none;grid-auto-rows:max-content;
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y;
+}
+#arenaModal .trialRoster button,
+#arenaLobby #draftHeroes button{
+  box-sizing:border-box;width:100%;height:auto;max-height:none;aspect-ratio:1;
+  align-self:start;touch-action:pan-y;
+}
+#arenaModal .trialRoster button img,
+#arenaLobby #draftHeroes button img{position:absolute;top:0;right:0;bottom:0;left:0;object-fit:cover}
+#matchEntry .entryCard{align-self:center;height:min(100%,calc(var(--card-width)*1.65))}
+#itemDock #useItems button:not(.placedItem){
+  flex:none;box-sizing:border-box;aspect-ratio:1;height:auto;
+}
+#itemDock #useItems img,.pickSkills img,.scoreGear img,#statGear img{object-fit:contain}
+#statsPanel[data-tab="总览"] #statGear>*{
+  width:min(100%,10.5vh);height:auto;aspect-ratio:1;justify-self:center;
+}
+
+#unitOrders{position:absolute;z-index:5;left:32%;bottom:12%;display:flex;gap:4px;align-items:center;pointer-events:none}
+#unitOrders button{min-width:68px;min-height:44px;padding:0 10px;border:1.5px solid #d4b46a;background:#11222bf0;color:#fff3d2;font:700 12px system-ui;border-radius:10px;pointer-events:auto;touch-action:none}
+#unitOrders [aria-pressed=true]{border-color:#ffe59a;background:#61502d}
+#unitOrders small{position:absolute;bottom:100%;white-space:nowrap;color:#fff;text-shadow:0 1px 3px #000}
+
+#shopPanel #shopList button[data-unimplemented] {filter:grayscale(1);color:#abb2b1}
+#shopPanel #shopList button[data-unimplemented] img {opacity:.55}
+
+/* WebViews without CSS math or :is() lose both the anchor and absolute slots. */
+@supports not (width:clamp(1px,2vw,3px)) {
+  #arenaHud {
+    --hud-right:3.5vw;--hud-left:3.5vw;--hud-top:5px;
+    --pad-unit:2vh;--mini:26vh;--face:5vh;--bar-key:7vh;
+  }
+  #arenaHud #arenaActions.battlePad {
+    position:absolute;top:auto;left:auto;font-size:var(--pad-unit);
+    right:calc(var(--hud-right) + var(--padInset,0vw));
+    bottom:calc(2.5vh + var(--padLift,0vh));
+  }
+  #arenaHud #arenaActions.battlePad #arenaSkills>div {
+    position:absolute;top:auto;left:auto;width:6.5em;height:6.5em;
+  }
+  #arenaHud #arenaSkills>div>button:first-child {
+    position:absolute;top:0;left:0;width:100%;height:100%;border-radius:50%;
+  }
+}
+/* Toggle state is part of the button, never a second touch target. */
+#arenaSkills button[data-switch-state]::after {
+  content:attr(data-switch-state);position:absolute;right:0;top:0;z-index:4;
+  font:700 clamp(10px,2.5vh,14px)/1.3 system-ui;padding:0 .32em;
+  color:#f3ede0;background:#29313c;border:1px solid #a7acb3;border-radius:5px;pointer-events:none;
+}
+#arenaSkills button[data-switch-state][aria-pressed=true]::after {background:#116446;color:#fff6c1;border-color:#ffdf84}
+
+/* A0SX shares A0SW's map icon. The exit action stays on the ultimate key. */
+#arenaSkills button[data-consume=true] {
+  background-color:#963326;background-blend-mode:luminosity;
+  box-shadow:0 0 0 2px #ffdf95,inset 0 0 10px #ff6f2b;
+}
+#arenaSkills button[data-consume=true]::after {
+  content:"出体";position:absolute;inset:0;display:grid;place-items:center;
+  z-index:4;color:white;font:bold clamp(13px,3.4vh,20px)/1 system-ui;
+  text-shadow:0 1px 4px #240300,0 0 6px #240300;pointer-events:none;
+}
+img.armletLit {filter:sepia(1) saturate(5) hue-rotate(315deg) brightness(1.28)}
+#itemDock #useItems [data-use=armletOn] {box-shadow:0 0 0 2px #ffb85e,0 0 9px #e94329}
+#itemDock #useItems [data-use=armletOn] small {background:#9e2312;color:#fff1ba}
+
+/* Give both Firebolts a column, clear of Ignite and its learn button. */
+#arenaActions #arenaSkills.hasBlast>div:nth-child(1) {--sx:21.6em;--ux:27em}
+#arenaActions #arenaSkills.hasBlast>div:nth-child(2) {--ux:17em;--uy:14.6em}
+#arenaActions #arenaSkills>div:nth-child(5) {--sx:21.6em;--sy:8.6em}
+#arenaActions #arenaSkills>div[hidden] {display:none}
+#arenaHud #arenaSkills>div>#unrefinedBlast {border-color:#58daff;box-shadow:0 0 0 1px #09243d,0 0 .55em #1496e6}
+#arenaHud #arenaSkills #unrefinedBlast::after {content:'A';background:#064577;color:#c8f7ff}
+#arenaHud #arenaSkills #unrefinedBlast .ranks {display:none}
+
+#quickSignals{position:absolute;left:calc(var(--hud-left) + var(--mini) + 5px);top:calc(var(--hud-top) + var(--mini));display:flex;gap:3px;z-index:4;pointer-events:auto}
+#quickSignals button{display:grid;place-content:center;justify-items:center;gap:1px;width:clamp(30px,7.3vh,44px);height:clamp(34px,8vh,46px);padding:0;border:1px solid #788f9277;border-radius:8px;background:linear-gradient(#263d49ed,#0b1823eb);color:#f5f1e8;font:600 10px/1 system-ui;touch-action:none;user-select:none;-webkit-user-select:none}
+#quickSignals b{font:800 clamp(14px,3.1vh,20px)/1 system-ui;color:var(--ping-color)}
+#quickSignals button:active{transform:scale(.95);border-color:var(--ping-color)}
+#arenaHud:has(#quickSignals.aiming) #arenaMini{border-color:#fae1a1}
+
+#quickSignals button:last-child{color:#f7d691;font-weight:800}
+#skillReportMenu,#skillReportNotice{position:absolute;left:calc(var(--hud-left) + var(--mini) + 5px);top:calc(var(--hud-top) + var(--mini) + clamp(34px,8vh,46px) + 3px);z-index:5}
+#skillReportMenu:not([hidden]){display:grid;grid-template-columns:repeat(2,auto);padding:3px;gap:2px;background:#10232cf5;border:1px solid #60777c;border-radius:6px;pointer-events:auto}
+#skillReportMenu button{padding:5px 7px;min-height:30px;color:#f1ebdb;background:#273c48;border:0;font:600 clamp(10px,2.4vh,14px)/1.1 system-ui}
+#skillReportNotice:not(:empty){padding:4px 8px;border-left:2px solid #7ee2c9;background:#10232cee;color:#d9fff3;font:600 clamp(10px,2.6vh,15px)/1.2 system-ui;pointer-events:none}
+#skillReportMenu:not([hidden])+#skillReportNotice{visibility:hidden}
+
+#focusMenu,#focusNotice{position:absolute;left:calc(var(--hud-left) + var(--mini) + 5px);top:calc(var(--hud-top) + var(--mini) + clamp(34px,8vh,46px) + 3px);z-index:6}
+#focusMenu:not([hidden]){display:grid;grid-template-columns:repeat(3,auto);gap:2px;padding:3px;background:#10232cfa;border:1px solid #ad8653;border-radius:6px;pointer-events:auto}
+#focusMenu button{display:flex;align-items:center;gap:3px;min-height:32px;padding:3px 5px;background:#293c47;color:#fff1d6;border:0;font:600 clamp(10px,2.3vh,14px)/1.1 system-ui}
+#focusMenu img,#focusNotice img{width:22px;height:22px;border-radius:50%}
+#focusNotice:not(:empty){display:flex;align-items:center;gap:5px;top:calc(var(--hud-top) + var(--mini) + clamp(34px,8vh,46px) + 28px);padding:3px 7px;background:#28201bf0;border-left:2px solid #ffba70;color:#ffdeaa;font:600 12px system-ui;pointer-events:none}
+#arenaHud:has(:is(#focusMenu,#skillReportMenu):not([hidden])) #focusNotice{visibility:hidden}
+
+/* Keep both teams anchored against the clock, including uneven lobbies. */
+#arenaHud {--strip:min(54vw,122vh,860px,calc(100vw - 2 * (var(--hud-left) + var(--mini) + var(--bar-key) + 7px)));--score-width:calc(var(--strip)*.17)}
+#arenaHud #battleBar #hudSettings {
+  position:fixed;left:calc(var(--hud-left) + var(--mini) + 5px);top:var(--hud-top);
+  border:1px solid #b39557;background:#0b1823db;pointer-events:auto
+}
+#arenaHud #battleBar #personalKda {
+  grid-template-columns:1em auto;align-items:center;justify-items:start;gap:1px 4px;
+  font-size:clamp(9px,min(1.35vw,2.95vh),17px);min-height:0;padding:0 3px;
+  font-weight:700;background-color:#081721a8
+}
+#personalKda svg {width:1em;height:1em;fill:#f6d38c}
+#personalKda svg:nth-of-type(2) {fill:#97d9ec}
+#arenaHud #farmValues {font:inherit;color:#c2e7f3;letter-spacing:0}
+#arenaHud #battleBar #fieldTarget {position:absolute;right:0;top:calc(100% + 5px);white-space:nowrap}
+@media (max-width: 680px) {
+  #arenaHud #battleBar #personalKda {column-gap:2px;padding:0 1px;word-spacing:-1px}
+}
+@media (max-width: 529px) {
+  #arenaHud #battleBar #personalKda {position:absolute;right:0;top:calc(100% + 3px)}
+  #arenaHud #battleBar #fieldTarget {top:calc(100% + var(--bar-key) + 8px)}
+}
+/* Reference sprite crop: (55,23) to (881,99). Preserve the gilded
+   silhouette and crossed swords, mask all sample data behind live controls. */
+#arenaHud #deathStrip {
+  --face:calc(var(--strip)*.0505);
+  position:absolute;left:50%;transform:translateX(-50%);top:var(--hud-top);
+  width:var(--strip);height:calc(var(--strip)*.092);display:block;
+  pointer-events:auto;cursor:pointer;background:none;border:none
+}
+#arenaHud #deathStrip:before {
+  content:"";position:absolute;inset:0;
+  background:url(hud-icons/score-source.png) 45.082% 63.889% / 114.77% 147.37% no-repeat;
+  clip-path:polygon(0 0,100% 0,97% 27%,95% 38%,97.4% 45%,94% 59%,92% 81%,58% 81%,59% 85%,56% 80%,51.5% 90%,50% 100%,48.5% 90%,44% 80%,41% 85%,42% 81%,9% 81%,7% 60%,2.6% 45%,5% 38%,3% 27%)
+}
+#arenaHud #deathStrip>div {
+  position:absolute;top:3%;height:68%;width:30.6%;display:flex;align-items:center;
+  justify-content:center;gap:calc(var(--strip)*.011);background:#08121c;border:0
+}
+#arenaHud #deathStrip .allies {left:9.05%}
+#arenaHud #deathStrip .enemies {right:9.05%}
+#arenaHud #deathStrip .rosterToken {gap:2px}
+#arenaHud #deathStrip img {height:var(--face);border-radius:3px;border-width:1px}
+#arenaHud #deathStrip .mana {display:none}
+#arenaHud #deathStrip small {font-size:clamp(8px,calc(var(--face)*.38),13px);padding:0 1px}
+#arenaHud #deathStrip .ultMark {width:clamp(8px,calc(var(--face)*.38),14px);height:clamp(8px,calc(var(--face)*.38),14px)}
+#arenaHud #deathStrip .health {height:max(2px,calc(var(--strip)*.005))}
+#arenaHud #deathStrip .health i {background:#78e75e}
+#arenaHud #deathStrip .enemies .health i {background:#ff7040}
+#arenaHud #battleBar #hudScoreStrip {
+  position:fixed;left:50%;top:var(--hud-top);transform:translateX(-50%);z-index:5;pointer-events:auto
+}
+#arenaHud #battleBar #hudScoreStrip #arenaClock {
+  width:var(--score-width);min-width:0;min-height:0;height:calc(var(--strip)*.092);
+  padding:0;box-sizing:border-box;border:0;background:none;box-shadow:none;
+  display:block;font:800 calc(var(--strip)*.039)/1 system-ui
+}
+#arenaHud #battleBar #arenaClock b {
+  position:absolute;top:1%;width:35%;height:45%;display:grid;place-items:center;
+  background:#0b1721;text-shadow:0 0 .4em currentColor
+}
+#arenaHud #battleBar #arenaClock b:first-child {left:5%;color:#32edff!important}
+#arenaHud #battleBar #arenaClock b:last-child {right:5%;color:#ff7067!important}
+#arenaHud #battleBar #arenaClock:after {content:none}
+#arenaHud #battleBar #arenaClock time {
+  position:absolute;top:44%;height:25%;width:77%;left:11.5%;
+  display:grid;place-items:center;background:#0a141d;color:#fff5db;
+  font:600 max(8px,calc(var(--strip)*.021))/1 system-ui;white-space:nowrap
+}
+#itemDock #arenaStatuses {min-width:0;flex-wrap:wrap}
+#itemDock #arenaStatuses>div {min-width:22px;min-height:22px}
+#itemDock #arenaStatuses span:first-child {position:static;clip-path:none;width:auto;height:auto;padding:2px 2px 10px;font-size:9px}
+
+/* Stack vitals and pings from the map's bottom edge. */
+#arenaHud {--ping-height:clamp(28px,calc(var(--mini)*.29),46px)}
+#arenaHud #quickSignals {top:calc(var(--hud-top) + var(--mini) - var(--ping-height))}
+#arenaHud #quickSignals button {box-sizing:border-box;height:var(--ping-height);min-height:0}
+#arenaHud #arenaReadout {
+  top:auto;bottom:calc(100% - var(--hud-top) - var(--mini) + var(--ping-height) + 3px);
+  height:auto
+}
+#arenaHud #matchVitals .resourceBar {height:clamp(12px,calc(var(--mini)*.1),18px)}
+#arenaHud .resourceBar[data-value]:after {font-size:clamp(9px,calc(var(--mini)*.087),15px)}
+/* Timed stacks keep the remaining duration in the lower right. */
+.statusRail [data-stack]:not([data-stack=""])::before {
+  content:attr(data-stack);color:#fff1b3;background:#07131ee6;
+  font:700 9px/1.15 system-ui;padding:0 1px;border-radius:2px
+}
+#itemDock .statusRail [data-stack]::before {position:absolute;top:0;left:0}
+
+#arenaHud #teamVote:not([hidden]) {
+  position:absolute;right:var(--hud-right,3vw);top:14%;z-index:6;
+  display:flex;align-items:center;gap:5px;padding:4px 6px;
+  background:#091622ee;border:1px solid #a98c56;border-radius:6px;
+  color:#ffe9b6;font:600 clamp(11px,2.4vh,16px) system-ui;pointer-events:auto;
+}
+#arenaHud #teamVote button {min-height:34px;min-width:48px;padding:4px;color:#a5ffd5;font:inherit}
+#arenaHud #teamVote button:last-child {color:#ffb8ac}
+
+/* Anchor active slots at the thumb side, filling the bottom row first. */
+#itemDock #useItems:not(:empty) {
+  --active-size:clamp(38px,min(10vh,7.2vw),58px);
+  display:grid;grid-template-columns:repeat(3,var(--active-size));gap:4px;
+  align-items:end;justify-content:end;pointer-events:none;
+}
+#itemDock #useItems button:not(.placedItem) {
+  width:var(--active-size);height:var(--active-size);pointer-events:auto;
+}
+#itemDock #useItems button.placedItem {grid-area:auto!important;pointer-events:auto}
+#itemDock #useItems button.gearLowMana small {color:#95d9ff;background:#071631e8}
+#itemDock #useItems button[data-aim=true] {border-color:#bcffe9;box-shadow:0 0 9px #4eeaca}
+
+/* Extend touch targets into the gaps without enlarging artwork. */
+#arenaHud #arenaSkills>div::before,
+#arenaHud #arenaAttack::before,
+#itemDock #useItems button::before {
+  content:"";position:absolute;top:-5px;bottom:-5px;left:-5px;right:-5px;
+  border-radius:50%;touch-action:none;pointer-events:auto;
+}
+#itemDock #useItems button::before {top:-4px;bottom:-4px;left:-4px;right:-4px}
+
+#castWheel {
+  pointer-events:none;position:fixed;z-index:18;transform:translate(-50%,-50%);
+  border:1.5px solid #99e4ffbb;box-sizing:border-box;border-radius:50%;
+  background:radial-gradient(circle,transparent 28%,#277eab2b 66%,#65cbff55);
+  box-shadow:inset 0 0 9px #8cdfff66;color:#b3efff;
+}
+#castWheel i {
+  position:absolute;left:50%;top:50%;width:30%;height:30%;margin:-15%;
+  border:2px solid currentColor;box-sizing:border-box;border-radius:50%;
+  background:#7fdcff66;box-shadow:0 0 8px #132935;
+}
+#castWheel.cancel {color:#ffc0ad;border-color:#ff8977;background:#86242955}
+#castWheel.cancel i {background:#ee604a99}
+
+#stepRing10{pointer-events:none;position:fixed;z-index:9000;width:26px;height:14px;border:2px solid #b3f889;box-shadow:0 0 5px #172917,inset 0 0 4px #172917;transform:translate(-50%,-50%);border-radius:50%}
+#stepRing10[hidden]{display:none}
+#arenaHud .battlePad #arenaCreep[data-mode="camp"]{color:#ffe5ac!important;border-color:#e4b958!important;box-shadow:0 0 7px #b88632aa!important}
+
+/* Lightweight battle chrome. All touch zones retain the pad coordinates above. */
+#arenaHud #deathStrip::before {
+  inset:0 6.5% 8%;
+  clip-path:polygon(0 0,100% 0,97% 87%,62% 87%,60% 100%,40% 100%,38% 87%,3% 87%);
+  background:linear-gradient(90deg,#309785,#112e32 28%,#ac8953 50%,#391f26 72%,#bf5544);
+}
+#arenaHud #deathStrip>div {
+  top:0;height:76%;gap:calc(var(--strip)*.009);
+  background:linear-gradient(#0a1921f7,#0a1118ee);
+}
+#arenaHud #deathStrip .health {background:#191c21}
+#arenaHud #deathStrip .health i {background:#56e8b4}
+#arenaHud #deathStrip .enemies .health i {background:#ff7655}
+#arenaHud #battleBar #hudScoreStrip #arenaClock {
+  background:linear-gradient(180deg,#26303c,#0b1016 78%)!important;
+  clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%);
+  font-variant-numeric:tabular-nums;
+}
+#arenaHud #battleBar #arenaClock b {
+  background:none;text-shadow:0 1px 2px #000;top:0
+}
+#arenaHud #battleBar #arenaClock b:first-child {color:#79ffce!important}
+#arenaHud #battleBar #arenaClock b:last-child {color:#ff8e72!important}
+#arenaHud #battleBar #arenaClock time {
+  background:none;color:#ffe6ae;width:100%;left:0;top:47%;
+  font-size:clamp(9px,calc(var(--strip)*.023),14px);
+}
+#arenaHud #battleBar #arenaClock::before {
+  content:"";position:absolute;width:.28em;height:.28em;top:16%;left:50%;
+  transform:translateX(-50%) rotate(45deg);background:#e5bf7b
+}
+#arenaHud #arenaMini {outline:1px solid #b78d59;outline-offset:-1px}
+#arenaHud #quickSignals button {
+  background:linear-gradient(#233643ec,#0b151ee8);border-color:#697983;border-radius:4px;
+}
+#arenaHud #arenaReadout #matchVitals .resourceBar.health i {background:linear-gradient(#47b28b,#20765b)!important}
+#arenaHud #arenaReadout #matchVitals .resourceBar.mana i {background:linear-gradient(#4389ca,#245790)!important}
+#arenaHud #arenaReadout #matchVitals .resourceBar.xp i {background:#c39c5e!important}
+#arenaHud #arenaSkills>div>button:first-child[data-state=unlearned] {
+  filter:none;border-color:#797871;box-shadow:inset 0 0 .45em #06090c,0 1px 2px #000
+}
+#arenaHud #arenaSkills>div>button:first-child:is([data-state=unlearned],[data-state=mana])>small {
+  inset:auto 10% 9%;height:29%;width:auto;min-width:0;
+  font-size:clamp(9px,2.1vh,13px);background:#0b111de6;color:#f5e5c0;border-radius:2px 2px 60% 60%;
+}
+#arenaHud #arenaSkills>div>button:first-child[data-state=mana]>small {background:#0a2c58e8;color:#96ddff}
+#arenaHud #arenaSkills>div>button:first-child[data-state=normal] {border-color:#d7ba7d}
+#arenaHud #arenaSkills>div>button:first-child[data-cast=windup],
+#arenaHud #arenaSkills>div>button:first-child[data-cast=channel] {
+  outline:2px solid #8cf2ff;outline-offset:1px;
+}
+#arenaHud #arenaSkills>div>button:first-child[data-cast=release] {
+  outline:2px solid #ffdc8d;outline-offset:1px;
+}
+#arenaHud #arenaActions.battlePad #arenaAttack {
+  border-color:#efd08a;box-shadow:0 0 0 2px #15232c,0 0 0 3px #876538,inset 0 0 10px #060c14;
+}
+#arenaHud #arenaActions.battlePad #arenaAttack:active,
+#arenaHud #arenaSkills>div>button:first-child:active {
+  box-shadow:inset 0 0 12px #ffdc8f;outline:1px solid #fff0ca
+}
