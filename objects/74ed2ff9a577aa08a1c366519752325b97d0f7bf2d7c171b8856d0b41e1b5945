@@ -591,6 +591,8 @@ img.armletLit {filter:sepia(1) saturate(5) hue-rotate(315deg) brightness(1.28)}
   position:absolute;top:3%;height:68%;width:30.6%;display:flex;align-items:center;
   justify-content:center;gap:calc(var(--strip)*.011);background:#08121c;border:0
 }
+#arenaHud #deathStrip .allies {left:9.05%}
+#arenaHud #deathStrip .enemies {right:9.05%}
 #arenaHud #deathStrip .rosterToken {gap:2px}
 #arenaHud #deathStrip img {height:var(--face);border-radius:3px;border-width:1px}
 #arenaHud #deathStrip .mana {display:none}
@@ -598,6 +600,7 @@ img.armletLit {filter:sepia(1) saturate(5) hue-rotate(315deg) brightness(1.28)}
 #arenaHud #deathStrip .ultMark {width:clamp(8px,calc(var(--face)*.38),14px);height:clamp(8px,calc(var(--face)*.38),14px)}
 #arenaHud #deathStrip .health {height:max(2px,calc(var(--strip)*.005))}
 #arenaHud #deathStrip .health i {background:#78e75e}
+#arenaHud #deathStrip .enemies .health i {background:#ff7040}
 #arenaHud #battleBar #hudScoreStrip {
   position:fixed;left:50%;top:var(--hud-top);transform:translateX(-50%);z-index:5;pointer-events:auto
 }
@@ -680,36 +683,6 @@ img.armletLit {filter:sepia(1) saturate(5) hue-rotate(315deg) brightness(1.28)}
 #arenaHud .battlePad #arenaCreep[data-mode="camp"]{color:#ffe5ac!important;border-color:#e4b958!important;box-shadow:0 0 7px #b88632aa!important}
 
 /* Lightweight battle chrome. All touch zones retain the pad coordinates above. */
-#arenaHud #deathStrip::before {
-  inset:0 6.5% 8%;
-  clip-path:polygon(0 0,100% 0,97% 87%,62% 87%,60% 100%,40% 100%,38% 87%,3% 87%);
-  background:linear-gradient(90deg,#309785,#112e32 28%,#ac8953 50%,#391f26 72%,#bf5544);
-}
-#arenaHud #deathStrip>div {
-  top:0;height:76%;gap:calc(var(--strip)*.009);
-  background:linear-gradient(#0a1921f7,#0a1118ee);
-}
-#arenaHud #deathStrip .health {background:#191c21}
-#arenaHud #deathStrip .health i {background:#56e8b4}
-#arenaHud #deathStrip .enemies .health i {background:#ff7655}
-#arenaHud #battleBar #hudScoreStrip #arenaClock {
-  background:linear-gradient(180deg,#26303c,#0b1016 78%)!important;
-  clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%);
-  font-variant-numeric:tabular-nums;
-}
-#arenaHud #battleBar #arenaClock b {
-  background:none;text-shadow:0 1px 2px #000;top:0
-}
-#arenaHud #battleBar #arenaClock b:first-child {color:#79ffce!important}
-#arenaHud #battleBar #arenaClock b:last-child {color:#ff8e72!important}
-#arenaHud #battleBar #arenaClock time {
-  background:none;color:#ffe6ae;width:100%;left:0;top:47%;
-  font-size:clamp(9px,calc(var(--strip)*.023),14px);
-}
-#arenaHud #battleBar #arenaClock::before {
-  content:"";position:absolute;width:.28em;height:.28em;top:16%;left:50%;
-  transform:translateX(-50%) rotate(45deg);background:#e5bf7b
-}
 #arenaHud #arenaMini {outline:1px solid #b78d59;outline-offset:-1px}
 #arenaHud #quickSignals button {
   background:linear-gradient(#233643ec,#0b151ee8);border-color:#697983;border-radius:4px;
