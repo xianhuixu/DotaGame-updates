@@ -1,0 +1,508 @@
+/* Hall redesign: slim header bar, hero trial strip at the bottom-left, and the
+   practice panel on the right. The four rotating stage paintings stay behind. */
+#arenaShell #arenaHome.allstar,
+#arenaShell #starStage.allstar {
+  --hall-head: clamp(38px, 8.6vh, 64px);
+  --hall-left: max(2.6vw, calc(env(safe-area-inset-left, 0px) + 10px));
+  --hall-right: max(2.6vw, calc(env(safe-area-inset-right, 0px) + 10px));
+  --hall-gold: #e9cd92;
+  --hall-gold-hi: #fff1c6;
+  --hall-line: rgb(217 184 119 / 36%);
+  --head: var(--hall-head);
+}
+
+/* ------------------------------------------------------------ header bar */
+#arenaShell #arenaHome.allstar header {
+  height: calc(var(--hall-head) + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: var(--hall-left);
+  padding-right: var(--hall-right);
+  gap: clamp(6px, 1vw, 18px);
+  background: linear-gradient(180deg, #0b1a30f7, #0a1729f2 78%, #0b1a30e6);
+  box-shadow: 0 1px 0 #d9b87755, 0 8px 22px #02070f88;
+}
+#arenaShell #arenaHome.allstar header:after {
+  background: linear-gradient(90deg, #b6915466, #f0cf8fa8 22%, #b6915466 50%, #f0cf8fa8 82%, #b6915444);
+}
+#arenaShell #arenaHome.allstar header #changeAlias {
+  gap: clamp(5px, .7vw, 12px);
+  padding-right: clamp(8px, 1.4vw, 26px);
+  max-width: 24vw;
+}
+#arenaShell #arenaHome.allstar .starPortrait {
+  height: clamp(30px, 6.6vh, 48px);
+  aspect-ratio: 1;
+  padding: 2px;
+  border-radius: 5px;
+  clip-path: none;
+  background: linear-gradient(145deg, #f8e3ad, #9a7436 45%, #f2d391 76%, #7d5a28);
+  box-shadow: 0 0 0 1px #3b2a12, 0 2px 6px #000a;
+}
+#arenaShell #arenaHome.allstar .starPortrait img {
+  border-radius: 3px;
+  clip-path: none;
+}
+#arenaShell #arenaHome.allstar .starProfile small {
+  display: none;
+}
+#arenaShell #arenaHome.allstar #battleName {
+  max-width: 12vw;
+  font: 700 clamp(13px, 2.9vh, 22px) / 1.1 var(--serif);
+  letter-spacing: .08em;
+  color: #f4e6c6;
+}
+#arenaShell #arenaHome.allstar #changeAlias svg {
+  width: clamp(10px, 1.1vw, 16px);
+  height: clamp(10px, 1.1vw, 16px);
+}
+#arenaShell #arenaHome.allstar nav button {
+  padding: 0 clamp(8px, 1.35vw, 24px);
+  font-size: clamp(11px, min(1.42vw, 2.9vh), 21px);
+  letter-spacing: .08em;
+  color: #f2e2c2;
+}
+#arenaShell #arenaHome.allstar nav button svg {
+  width: 1.34em;
+  height: 1.34em;
+}
+#arenaShell #arenaHome.allstar #hallBar3 {
+  gap: clamp(2px, .4vw, 8px);
+}
+#arenaShell #arenaHome.allstar header :is(#hallBuild3, #hallPlay3, #hallNext3, #hallSettings, #hallExit) {
+  width: clamp(28px, 3vw, 46px);
+  color: #ecd39b;
+}
+#arenaShell #arenaHome.allstar header #hallNext3 {
+  width: clamp(22px, 2.2vw, 34px);
+  opacity: .7;
+}
+#arenaShell #arenaHome.allstar header :is(#hallBuild3, #hallPlay3, #hallNext3, #hallSettings, #hallExit) svg {
+  width: clamp(15px, 1.5vw, 24px);
+  height: clamp(15px, 1.5vw, 24px);
+}
+#arenaShell #arenaHome.allstar #hallPlay3 span {
+  display: none;
+}
+#arenaShell #arenaHome.allstar #hallPlay3[data-state='playing'] svg {
+  stroke: #ffe6a4;
+  filter: drop-shadow(0 0 5px #ffb647aa);
+}
+#arenaShell #arenaHome.allstar #hallSettings:after {
+  content: none;
+}
+#arenaShell #arenaHome.allstar #hallSettings {
+  background: none;
+  border: none;
+  min-width: 0;
+  min-height: 0;
+}
+#arenaShell #arenaHome.allstar #hallSettings > * {
+  display: block;
+}
+#arenaShell #arenaHome.allstar nav {
+  margin-left: clamp(8px, 5.5vw, 110px);
+}
+
+/* ------------------------------------------- stage: logo + carousel reel */
+#arenaShell #starStage:not(.login) .starShade {
+  background:
+    linear-gradient(90deg, #051322cc 0%, #06162770 18%, #0614210a 44%, #06101e3d 58%, #05101f9c 76%, #051120e6 90%, #040e1cf2 100%),
+    linear-gradient(0deg, #030913e6 0%, #05101d80 16%, transparent 34%, transparent 78%, #050e1a88 90%, #040b15e0),
+    linear-gradient(180deg, #050d1a66 0%, transparent 12%);
+}
+#arenaShell #starStage:not(.login) .starBrand {
+  left: var(--hall-left);
+  top: calc(var(--hall-head) + 3.4vh);
+  width: clamp(132px, min(17vw, 32vh), 330px);
+  transform: none;
+  text-align: left;
+  filter: drop-shadow(0 4px 10px #000c);
+}
+#arenaShell #starStage:not(.login) .starSub {
+  justify-content: flex-start;
+  margin-top: .18em;
+  font-size: clamp(10px, min(1.6vw, 2.7vh), 26px);
+  letter-spacing: .3em;
+  color: #f3d79b;
+}
+#arenaShell #starStage:not(.login) .starSub:before,
+#arenaShell #starStage:not(.login) .starSub:after {
+  display: none;
+}
+#arenaShell #starStage:not(.login) .starSubtitle {
+  display: none;
+}
+#arenaShell #starStage:not(.login) .starReel {
+  left: var(--hall-left);
+  bottom: auto;
+  top: calc(var(--hall-head) + 3.4vh + clamp(132px, min(17vw, 32vh), 330px) * .46 + 1.8vh);
+  transform: none;
+  gap: clamp(4px, .7vw, 12px);
+}
+#arenaShell #starStage:not(.login) .starReel button {
+  width: clamp(22px, 2.6vw, 42px);
+  height: clamp(22px, 3.6vh, 38px);
+}
+#arenaShell #starStage:not(.login) .starReel [data-chart]:before {
+  width: clamp(6px, 1vh, 11px);
+  height: clamp(6px, 1vh, 11px);
+  background: transparent;
+  border: 1px solid #f5e3b8;
+  box-shadow: 0 1px 4px #0008;
+}
+#arenaShell #starStage:not(.login) .starReel [aria-pressed='true']:before {
+  width: clamp(9px, 1.5vh, 16px);
+  height: clamp(9px, 1.5vh, 16px);
+  background: #ffd87e;
+  border-color: #ffe8a7;
+  outline: 1px solid #e5b663;
+  outline-offset: 2px;
+  box-shadow: 0 0 10px 2px #ff9a2288;
+}
+#arenaShell #starStage:not(.login) #starPause svg {
+  width: clamp(12px, 1.7vh, 20px);
+  height: clamp(12px, 1.7vh, 20px);
+}
+
+/* ---------------------------------------- left bottom: hero trial strip */
+#arenaShell #arenaHome.allstar article {
+  left: var(--hall-left);
+  bottom: calc(max(2.8vh, env(safe-area-inset-bottom, 0px) + 8px));
+  transform: none;
+  width: min(46vw, 820px);
+  align-items: stretch;
+  gap: clamp(3px, 1vh, 10px);
+}
+#arenaShell #arenaHome.allstar .hallTrialHead {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, .9vw, 16px);
+  min-width: 0;
+}
+#arenaShell #arenaHome.allstar #hallTrial {
+  display: inline-flex;
+  align-items: center;
+  gap: .42em;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  color: #f8e8c8;
+  font: 700 clamp(12px, min(1.62vw, 3vh), 23px) / 1 var(--serif);
+  letter-spacing: .06em;
+}
+#arenaShell #arenaHome.allstar #hallTrial:before {
+  content: none;
+}
+#arenaShell #arenaHome.allstar #hallTrial svg {
+  width: 1.18em;
+  height: 1.18em;
+  stroke: #f0d190;
+}
+#arenaShell #arenaHome.allstar .hallModeTag {
+  padding-left: clamp(6px, .9vw, 16px);
+  border-left: 1px solid var(--hall-line);
+  color: #cbb689;
+  font: 500 clamp(9px, min(1.05vw, 1.9vh), 15px) / 1 var(--serif);
+  letter-spacing: .1em;
+  white-space: nowrap;
+}
+#arenaShell #arenaHome.allstar #hallAllHeroes {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: .24em;
+  padding: 0;
+  color: #e9d3a3;
+  font: 500 clamp(9px, min(1.05vw, 1.9vh), 15px) / 1 var(--serif);
+  letter-spacing: .08em;
+}
+#arenaShell #arenaHome.allstar #hallAllHeroes svg {
+  width: .95em;
+  height: .95em;
+}
+#arenaShell #arenaHome.allstar #hallFaces {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(5px, 1.15vw, 22px);
+  width: 100%;
+  padding: 0;
+  align-items: start;
+}
+#arenaShell #arenaHome.allstar #hallFaces button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(3px, .7vh, 8px);
+  width: 100%;
+  aspect-ratio: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+#arenaShell #arenaHome.allstar #hallFaces img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 2px solid #d8b471;
+  border-radius: 6px;
+  background: #0b1524;
+  box-shadow:
+    0 0 0 2px #15100a,
+    0 0 0 3px #7d6234,
+    0 3px 9px #000c;
+  transition: filter .15s, transform .15s, box-shadow .15s;
+}
+#arenaShell #arenaHome.allstar #hallFaces button[aria-pressed='true'] img {
+  border-color: #ffe3a0;
+  box-shadow:
+    0 0 0 2px #15100a,
+    0 0 0 3px #e6bd6e,
+    0 0 12px #ffb445aa;
+}
+#arenaShell #arenaHome.allstar #hallFaces button:active img {
+  filter: brightness(1.25);
+  transform: scale(.96);
+}
+#arenaShell #arenaHome.allstar #hallFaces span {
+  max-width: none;
+  overflow: visible;
+  white-space: nowrap;
+  color: #f4e8cf;
+  font: 600 clamp(9px, min(1.02vw, 1.85vh), 15px) / 1.15 var(--serif);
+  letter-spacing: .02em;
+  text-shadow: 0 1px 3px #000, 0 0 6px #000a;
+  pointer-events: none;
+}
+
+/* ----------------------------------------- right: practice match panel */
+#arenaShell #arenaHome.allstar .hallPractice {
+  position: absolute;
+  top: var(--hall-head);
+  right: var(--hall-right);
+  bottom: 0;
+  width: clamp(218px, 30vw, 560px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, .9vh, 10px);
+  text-align: center;
+  pointer-events: none;
+}
+#arenaShell #arenaHome.allstar .hallPracticeCrest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.2vw, 20px);
+  width: 100%;
+  color: #e8c47d;
+}
+#arenaShell #arenaHome.allstar .hallPracticeCrest:before,
+#arenaShell #arenaHome.allstar .hallPracticeCrest:after {
+  content: '';
+  height: 1px;
+  flex: 0 1 26%;
+  background: linear-gradient(90deg, transparent, #d2ae6a);
+}
+#arenaShell #arenaHome.allstar .hallPracticeCrest:after {
+  transform: scaleX(-1);
+}
+#arenaShell #arenaHome.allstar .hallPracticeCrest svg {
+  width: clamp(22px, 3.2vw, 46px);
+  height: auto;
+  fill: none;
+  stroke: #eac681;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 3px #000a);
+}
+#arenaShell #arenaHome.allstar .hallPracticeTitle {
+  margin: 0;
+  font: 700 clamp(24px, min(5.3vw, 9.8vh), 88px) / 1.08 var(--serif);
+  letter-spacing: .08em;
+  text-indent: .08em;
+  background: linear-gradient(180deg, #fff6d8 0%, #f3d79a 36%, #cf9f52 54%, #f6dd9f 76%, #bd8a41 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 4px #000c);
+}
+#arenaShell #arenaHome.allstar .hallPracticeFormat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .9em;
+  margin: 0;
+  color: #f0d69c;
+  font: 600 clamp(11px, min(1.8vw, 3.2vh), 26px) / 1 Georgia, var(--serif);
+  letter-spacing: .16em;
+}
+#arenaShell #arenaHome.allstar .hallPracticeFormat:before,
+#arenaShell #arenaHome.allstar .hallPracticeFormat:after {
+  content: '';
+  height: 1px;
+  width: clamp(18px, 4.4vw, 84px);
+  background: linear-gradient(90deg, transparent, #cfa967);
+}
+#arenaShell #arenaHome.allstar .hallPracticeFormat:after {
+  transform: scaleX(-1);
+}
+#arenaShell #arenaHome.allstar .hallPracticeLabel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .8em;
+  margin: clamp(1px, .5vh, 6px) 0 0;
+  color: #e6d2a6;
+  font: 500 clamp(9px, min(1.3vw, 2.2vh), 17px) / 1 var(--serif);
+  letter-spacing: .14em;
+}
+#arenaShell #arenaHome.allstar .hallPracticeLabel:before,
+#arenaShell #arenaHome.allstar .hallPracticeLabel:after {
+  content: '';
+  height: 1px;
+  width: clamp(14px, 3vw, 54px);
+  background: linear-gradient(90deg, transparent, #b99a62);
+}
+#arenaShell #arenaHome.allstar .hallPracticeLabel:after {
+  transform: scaleX(-1);
+}
+#arenaShell #arenaHome.allstar #hallDifficulty {
+  display: flex;
+  width: 100%;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #c9a35e;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #13253df0, #0a1628f2);
+  box-shadow: inset 0 0 0 1px #081120, 0 3px 10px #000a;
+  pointer-events: auto;
+}
+#arenaShell #arenaHome.allstar #hallDifficulty button {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: clamp(22px, 4.6vh, 46px);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: #eadcbe;
+  font: 600 clamp(10px, min(1.42vw, 2.5vh), 20px) / 1 var(--serif);
+  letter-spacing: .12em;
+  text-shadow: 0 1px 3px #000;
+  transition: background .15s, box-shadow .15s, color .15s;
+}
+#arenaShell #arenaHome.allstar #hallDifficulty button[aria-pressed='true'] {
+  color: #fff9e6;
+  border-color: #f6d98f;
+  background: linear-gradient(180deg, #3a86e6 0%, #1c5cc0 48%, #0e3d8c 100%);
+  box-shadow: inset 0 1px 0 #c4e2ff99, inset 0 -1px 0 #082a5c, 0 0 12px #3f92ff88;
+  text-shadow: 0 1px 3px #061a3a;
+}
+#arenaShell #arenaHome.allstar #soloRoom {
+  --cut: polygon(0 50%, 3.2% 20%, 6.6% 8%, 10% 0, 90% 0, 93.4% 8%, 96.8% 20%, 100% 50%, 96.8% 80%, 93.4% 92%, 90% 100%, 10% 100%, 6.6% 92%, 3.2% 80%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 100%;
+  height: clamp(42px, 10.4vh, 96px);
+  min-height: 0;
+  margin: clamp(5px, 1.4vh, 14px) 0 0;
+  padding: 0;
+  isolation: isolate;
+  clip-path: var(--cut);
+  background: linear-gradient(180deg, #fbeab6 0%, #b9853d 20%, #ffe08c 46%, #8f5c24 68%, #f7d68b 86%, #a06d30 100%);
+  text-shadow: none;
+  pointer-events: auto;
+}
+#arenaShell #arenaHome.allstar #soloRoom:before {
+  inset: clamp(2px, .45vh, 4px) clamp(3px, .55vw, 6px);
+  clip-path: var(--cut);
+  background:
+    radial-gradient(ellipse at 50% 0%, #2c6fd4aa, transparent 62%),
+    linear-gradient(180deg, #163263 0%, #0c2348 48%, #0a1c3c 100%);
+  z-index: -1;
+}
+#arenaShell #arenaHome.allstar #soloRoom:after {
+  inset: 8% 5%;
+  background: linear-gradient(105deg, transparent 36%, #ffffff40 48%, transparent 62%) -130% 0 / 50% 100% no-repeat;
+  animation: starShine 6s infinite;
+  z-index: 0;
+}
+#arenaShell #arenaHome.allstar #soloRoom span {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: .46em;
+  font: 900 clamp(18px, min(3.5vw, 7vh), 62px) / 1 var(--serif);
+  letter-spacing: .1em;
+  color: #ffe6a2;
+  text-shadow: 0 2px 3px #3a1a00, 0 0 14px #ffb84a88;
+}
+#arenaShell #arenaHome.allstar #soloRoom span:before,
+#arenaShell #arenaHome.allstar #soloRoom span:after {
+  content: '';
+  flex: none;
+  width: .24em;
+  height: .24em;
+  transform: rotate(45deg);
+  border: 1px solid #f0cf88;
+  background: #12305f;
+  box-shadow: 0 0 0 2px #0b1c3a, 0 0 8px #e9c37466;
+}
+#arenaShell #arenaHome.allstar .hallMore {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.4vw, 24px);
+  margin-top: clamp(1px, .4vh, 6px);
+  pointer-events: auto;
+}
+#arenaShell #arenaHome.allstar .hallMore #trainingRoom,
+#arenaShell #arenaHome.allstar .hallMore #customRoom {
+  flex: none;
+  min-height: 0;
+  padding: .18em .3em;
+  color: #cdb98f;
+  font: 500 clamp(9px, min(1.1vw, 1.8vh), 14px) / 1 var(--serif);
+  letter-spacing: .08em;
+  opacity: .86;
+}
+
+/* ----------------------------------------------- notice + small screens */
+#arenaShell #arenaHome.allstar aside {
+  left: 50%;
+  right: auto;
+  bottom: calc(1.4vh + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  max-width: 56vw;
+  text-align: center;
+}
+@media (max-width: 760px) {
+  #arenaShell #arenaHome.allstar header {
+    gap: 3px;
+  }
+  #arenaShell #arenaHome.allstar nav button {
+    padding: 0 6px;
+  }
+  #arenaShell #arenaHome.allstar nav button svg {
+    display: none;
+  }
+}
+@media (max-height: 430px) {
+  #arenaShell #arenaHome.allstar .hallPractice {
+    gap: 2px;
+  }
+  #arenaShell #arenaHome.allstar .hallMore {
+    margin-top: 0;
+  }
+}

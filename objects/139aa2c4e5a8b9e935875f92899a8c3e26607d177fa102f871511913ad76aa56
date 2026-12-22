@@ -118,7 +118,7 @@ button{background:#272820;color:#ebdec4;border:1px solid #605d4d;border-radius:2
       <path fill="#fff9c9" d="M215 74L218 85 225 87 217 90 214 101 212 90 205 88 213 86Z"/>
       <path class="starGlint" fill="white" d="M96 0L99 16 127 18 99 20 96 38 93 20 70 18 93 16Z"/>
     </svg>
-    <div class="starSub">ALL-STAR</div>
+    <div class="starSub">ALL-STARS</div>
     <div class="starSubtitle">远古遗迹之战</div>
   </div>
   <div class="starReel" role="group" aria-label="大厅画卷">
@@ -143,25 +143,37 @@ button{background:#272820;color:#ebdec4;border:1px solid #605d4d;border-radius:2
     </nav>
     <div id="hallBar3">
       <button id="hallBuild3" aria-label="热更新"><svg viewBox="0 0 24 24"><path d="M12 2V15M7 10L12 15 17 10M3 14V20H21V14"/></svg></button>
-      <button id="hallPlay3" aria-live="polite"><i class="starEq"><i></i><i></i><i></i><i></i><i></i></i><span>播放音乐</span></button>
+      <button id="hallPlay3" aria-live="polite"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg><span>播放音乐</span></button>
       <button id="hallNext3" aria-label="切换音乐"><svg viewBox="0 0 24 24"><path d="M5 5L15 12 5 19ZM18 5V19"/></svg></button>
     </div>
     <button id="hallSettings" aria-label="设置"><svg viewBox="0 0 24 24"><path d="M10 2H14L15 5 18 6 21 6 23 10 20.5 12 21 14 22 16 19 20 16 19 14 20 14 22 10 22 9 19 6 18 3 19 1 15 3 12 1 9 3 5 6 6 9 5Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
     <button id="hallExit" aria-label="退出"><svg viewBox="0 0 24 24"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></svg></button>
   </header>
   <article>
-    <button id="hallTrial">英雄试玩<svg viewBox="0 0 20 20"><path d="M4 4l6 6-6 6M10 4l6 6-6 6"/></svg></button>
+    <div class="hallTrialHead">
+      <button id="hallTrial"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4.5V9h-4.5"/></svg>英雄试玩</button>
+      <span class="hallModeTag">SOLO · 中路 1V1</span>
+      <button id="hallAllHeroes">全部英雄<svg viewBox="0 0 20 20"><path d="M7 4l6 6-6 6"/></svg></button>
+    </div>
     <div id="hallFaces" aria-label="快捷试玩英雄"></div>
   </article>
   <aside><p id="homeNotice" role="status"></p></aside>
-  <footer>
-    <button id="trainingRoom"><svg viewBox="0 0 40 40"><path d="M22 4A16 16 0 1 0 36 18M19 11A9 9 0 1 0 29 21M20 20L33 7M27 13L28 7 34 1 34 6 39 6 33 12Z"/><circle cx="20" cy="20" r="2"/></svg>训练模式</button>
-    <button id="customRoom"><svg viewBox="0 0 24 24"><path d="M4 6H20M4 12H20M4 18H20"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>自定义人机</button>
-    <button id="soloRoom" class="starStart">
-      <svg class="starBlades" viewBox="0 0 64 64"><path d="M5 3L17 7 45 39 39 45 7 17ZM59 3L47 7 34 22 41 29 57 17ZM22 33L18 39 25 46 30 41ZM35 48L48 35 55 32 51 40 40 51 32 55ZM29 48L16 35 9 32 13 40 24 51 32 55ZM46 50L50 46 59 55 55 59ZM18 50L14 46 5 55 9 59Z"/><path d="M6 5L42 42M58 5L38 25" stroke="#9e4e1a" stroke-width="1.5"/></svg>
-      <span>快速开始<small>5 V 5　·　AI 11</small></span>
-    </button>
-  </footer>
+  <section class="hallPractice" aria-label="人机练习">
+    <div class="hallPracticeCrest" aria-hidden="true"><svg viewBox="0 0 64 44"><path d="M10 37L48 6M54 37L16 6"/><path d="M13 28l8 8M51 28l-8 8"/><path d="M11 36l4-4M53 36l-4-4"/></svg></div>
+    <h1 class="hallPracticeTitle">人机练习</h1>
+    <p class="hallPracticeFormat">5 V 5</p>
+    <p class="hallPracticeLabel">电脑难度</p>
+    <div id="hallDifficulty" role="group" aria-label="电脑难度">
+      <button type="button" data-difficulty="easy" aria-pressed="false">简单</button>
+      <button type="button" data-difficulty="normal" aria-pressed="true">普通</button>
+      <button type="button" data-difficulty="hard" aria-pressed="false">疯狂</button>
+    </div>
+    <button id="soloRoom" class="starStart"><span>开始对战</span></button>
+    <div class="hallMore">
+      <button id="trainingRoom" type="button">训练模式</button>
+      <button id="customRoom" type="button">自定义人机</button>
+    </div>
+  </section>
 </section>
 <section id="historyPage" aria-label="历史战绩" hidden>
   <header class="historyHead">
@@ -207,4 +219,4 @@ button{background:#272820;color:#ebdec4;border:1px solid #605d4d;border-radius:2
 <section id="arenaTools" hidden><button id="runeTake" hidden><img alt=""><span></span></button><div id="itemDock"><div id="arenaTake" role="group" aria-label="附近可拾取物品" hidden></div><div id="arenaStatuses" class="statusRail" aria-label="英雄状态"></div></div><button id="arenaStatsShade" aria-label="关闭属性面板"></button></section><button id="practiceExit" hidden>大厅</button>
 <section id="arenaModal" hidden role="dialog" aria-modal="true"><article><h2 id="modalTitle"></h2><div id="modalBody"></div><footer id="modalActions"></footer></article></section>
 <link rel="stylesheet" href="match-ui.css"><link rel="stylesheet" href="combat-chrome.css"><link rel="stylesheet" href="home-hall.css"><link rel="stylesheet" href="classic-ui.css"><link rel="stylesheet" href="mobile-battle.css"><link rel="stylesheet" href="moonlit-hall.css"><link rel="stylesheet" href="moonlit-draft.css">
-  <link rel="stylesheet" href="dota2-theme.css"><link rel="stylesheet" href="kill-callout.css"><link rel="stylesheet" href="allstar/hall.css"><link rel="stylesheet" href="hud-redesign.css"></html>
+  <link rel="stylesheet" href="dota2-theme.css"><link rel="stylesheet" href="kill-callout.css"><link rel="stylesheet" href="allstar/hall.css"><link rel="stylesheet" href="hud-redesign.css"><link rel="stylesheet" href="hall-redesign.css"></html>
