@@ -426,8 +426,6 @@
 #arenaModal .gearLayoutBar :is(button,select){box-sizing:border-box;margin:0;min-width:0;max-width:100%;min-height:32px;padding:3px 7px;color:#efe3c9;background:#172e39;border:1px solid #547080;border-radius:3px;font:600 clamp(12px,2.8vh,15px)/1.2 system-ui}
 #arenaModal .gearLayoutBar button:last-of-type{color:#302117;background:#e2c48a}
 .gearLayoutBar output{grid-column:1/-1;text-align:center;color:#f4dfb2;font:12px/1.2 system-ui}
-#arenaModal .cancelMarker{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;box-sizing:border-box;border-radius:50%;background:#53252ce6;color:#fff;border:2px solid #fa9187;padding:0;pointer-events:none;font:600 clamp(11px,2.6vh,15px)/1 system-ui}
-#arenaModal .gearLayoutBar.cancelBar{display:flex;align-items:center;color:#fae7bf;white-space:nowrap;font-size:clamp(11px,2.8vh,16px)}
 
 #arenaModal .gearLayoutKey:active {transform:translate(-50%,-50%)}
 body:has(#arenaModal[data-panel=gearLayout]:not([hidden])) #itemDock #useItems button {visibility:hidden}
