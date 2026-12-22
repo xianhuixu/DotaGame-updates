@@ -1,0 +1,762 @@
+/* Battle HUD redesign.
+
+   Layout and styling are mirrored from the Godot build of this game
+   (APK "安卓卡顿测试版 2.0", decompiled battle_ui.gd):
+   - header():      5v5 roster hugging the score plate, ringed portraits,
+                    level badge bottom-left, ultimate dot top-right, hp/mp meters.
+   - focus_card():  gear + fortify pill in a column right of the minimap,
+                    fps strip under the minimap, hero card under the strip.
+   - readout.gd:    minimap = 31.5% of the viewport height.
+   This sheet loads last, so it wins over the earlier HUD sheets. */
+
+#arenaHud {
+  --roster-face: clamp(26px, min(6.4vh, 3.4vw), 40px);
+  --roster-h: calc(var(--roster-face) + 13px);
+  --score-h: calc(var(--roster-face) * 1.5);
+  --dial: calc(var(--score-h) * 1.22);
+  --score-num: clamp(24px, 3vw, 46px);
+  --score-width: calc(var(--dial) + 2 * var(--score-num) + 8px);
+  --score-blade: clamp(5px, 1.1vh, 8px);
+  --gear: clamp(26px, 5vh, 34px);
+  --card-w: var(--mini);
+  --ally: #71daff;
+  --foe: #ff7775;
+  --ink: #050e1eec;
+}
+
+/* ---------------------------------------------------------------- roster */
+#arenaHud #deathStrip {
+  --face: var(--roster-face);
+  position: absolute;
+  left: 50%;
+  top: var(--hud-top);
+  width: 0;
+  height: var(--roster-h);
+  display: block;
+  border: 0;
+  background: none;
+  isolation: isolate;
+  z-index: 5;
+}
+/* Soft top shade behind the whole strip, as in battle_ui.gd header(). */
+#arenaHud #deathStrip::before {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--hud-top));
+  bottom: -5px;
+  left: calc(-1 * (var(--score-width) / 2 + 5 * (var(--face) + 4px) + 16px));
+  right: calc(-1 * (var(--score-width) / 2 + 5 * (var(--face) + 4px) + 16px));
+  background: linear-gradient(90deg, #04132600, #061830bd 17%, #061830c9 50%, #061830bd 83%, #04132600);
+  z-index: -1;
+  pointer-events: none;
+}
+#arenaHud #deathStrip > div {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: auto;
+  padding: 0;
+  gap: 4px;
+  display: flex;
+  align-items: flex-start;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+/* Both teams hug the score plate instead of the screen edges. */
+#arenaHud #deathStrip > div.allies {
+  right: calc(var(--score-width) / 2 + 12px);
+  --team: var(--ally);
+}
+#arenaHud #deathStrip > div.enemies {
+  left: calc(var(--score-width) / 2 + 12px);
+  --team: var(--foe);
+}
+#arenaHud #deathStrip .rosterToken {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  width: var(--face);
+}
+#arenaHud #deathStrip img {
+  display: block;
+  box-sizing: border-box;
+  width: var(--face);
+  height: var(--face);
+  aspect-ratio: 1;
+  border: 0 !important;
+  border-radius: 50% !important;
+  /* ink disc, then the team ring, exactly like the two draw_circle calls */
+  box-shadow: 0 0 0 1.6px var(--team), 0 0 0 3.4px var(--ink);
+  filter: none;
+}
+/* Level badge sits on the portrait's lower-left corner. dota2-theme.css pins
+   this node with !important, so the badge has to out-specify it the same way. */
+#arenaHud #deathStrip .rosterToken small {
+  position: absolute;
+  left: -4px;
+  top: calc(var(--face) - 15px);
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  padding: 0;
+  border: 0;
+  border-radius: 50% !important;
+  background: var(--ink) !important;
+  color: #fff !important;
+  font: 700 clamp(9px, calc(var(--face) * 0.33), 13px) / 1 system-ui;
+  font-variant-numeric: tabular-nums;
+}
+/* Ultimate readiness dot on the upper-right corner. */
+#arenaHud #deathStrip .ultMark {
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  display: grid;
+  place-items: center;
+  width: clamp(11px, calc(var(--face) * 0.36), 15px);
+  height: clamp(11px, calc(var(--face) * 0.36), 15px);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+}
+#arenaHud #deathStrip .ultMark::after {
+  content: '';
+  width: 70%;
+  height: 70%;
+  border: 0;
+  border-radius: 50%;
+  background: #61ebb4;
+  clip-path: none;
+}
+#arenaHud #deathStrip [data-ult='ready'] .ultMark::after {
+  background: radial-gradient(circle, #fff 0 34%, #61ebb4 36%);
+}
+#arenaHud #deathStrip [data-ult='mana'] .ultMark::after {
+  background: #71daff;
+}
+#arenaHud #deathStrip :is([data-ult='passive'], [data-ult='cooldown']) .ultMark::after {
+  background: #617487;
+}
+#arenaHud #deathStrip :is([data-ult='dead'], [data-ult='unknown'], [data-ult='unlearned']) .ultMark {
+  display: none;
+}
+/* Death timer covers the portrait with a dim disc. */
+#arenaHud #deathStrip .rosterToken b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--face);
+  height: var(--face);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #071023c9;
+  color: #fff;
+  font: 700 clamp(11px, calc(var(--face) * 0.5), 20px) / 1 system-ui;
+  text-shadow: 0 1px 2px #000;
+}
+#arenaHud #deathStrip .rosterToken b[hidden] {
+  display: none;
+}
+#arenaHud #deathStrip .rosterMeter {
+  display: block;
+  height: 5px;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 1px;
+  background: #17212b;
+  box-shadow: none;
+}
+#arenaHud #deathStrip .rosterMeter.mana {
+  display: block;
+  height: 4px;
+}
+#arenaHud #deathStrip .rosterMeter > i {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+}
+#arenaHud #deathStrip .allies .rosterMeter.health > i {
+  background: #74e84e;
+}
+#arenaHud #deathStrip .enemies .rosterMeter.health > i {
+  background: var(--foe);
+}
+#arenaHud #deathStrip .rosterMeter.mana > i {
+  background: #39acff;
+}
+#arenaHud #deathStrip [data-ult='unknown'] .rosterMeter {
+  background: repeating-linear-gradient(90deg, #576064 0 2px, #15212a 2px 4px);
+}
+
+/* ----------------------------------------------------------------- score */
+/* Dota 2's top-centre block: a round day/night dial with the clock inside it,
+   the two kill counts flanking the dial on a dark banner, and a faction
+   chevron under the dial. Team colours replace the day/night blue/gold so the
+   plate still reads as two armies meeting. The dial replaces the Godot build's
+   tapered plate, which squeezed the "出兵 27秒" line. */
+#arenaHud #battleBar #hudScoreStrip {
+  position: fixed;
+  left: 50%;
+  top: var(--hud-top);
+  transform: translateX(-50%);
+  width: var(--score-width);
+  height: var(--score-h);
+  z-index: 6;
+  pointer-events: auto;
+  background: linear-gradient(90deg, #070d1800, #070d18d9 16%, #070d18f2 50%, #070d18d9 84%, #070d1800);
+  border-radius: 2px;
+}
+/* Dial: brass-and-iron ring around the two-sided field. */
+#arenaHud #battleBar #hudScoreStrip::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--dial);
+  height: var(--dial);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  /* Dota 2's day/night dial: night blue against day gold. --split moves the
+     seam so the current half of the cycle owns more of the face. */
+  --split: 50%;
+  --blue: #2a7fd0;
+  --blue-deep: #124a82;
+  --gold: #f2c94c;
+  --gold-deep: #b98a22;
+  background: linear-gradient(
+    115deg,
+    var(--blue) 0%,
+    var(--blue-deep) calc(var(--split) - 4%),
+    var(--gold-deep) calc(var(--split) + 4%),
+    var(--gold) 100%
+  );
+  box-shadow:
+    0 0 0 2px #1b222c,
+    0 0 0 4px #8b95a3,
+    0 0 0 5px #121820,
+    0 3px 10px #000d,
+    inset 0 2px 6px #000c,
+    inset 0 -2px 5px #ffffff2e;
+  z-index: 0;
+}
+/* Faction chevron hanging under the dial. */
+#arenaHud #battleBar #hudScoreStrip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(50% + var(--dial) / 2 - 1px);
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border-style: solid;
+  border-width: 0 var(--score-blade) calc(var(--score-blade) * 1.7) var(--score-blade);
+  border-color: transparent transparent #2a7fd0 transparent;
+  filter: drop-shadow(0 0 3px #71daffaa);
+  animation: hudTick 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+#arenaHud #hudScoreStrip #arenaClock,
+#arenaHud #battleBar #hudScoreStrip #arenaClock {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: visible;
+  clip-path: none;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: #f4ead2 !important;
+  font: 800 calc(var(--roster-face) * 0.72) / 1 system-ui;
+  font-variant-numeric: tabular-nums;
+}
+/* Day pushes the seam left, night pushes it right. */
+#arenaHud #battleBar #hudScoreStrip:has(#arenaClock[data-day='1'])::before {
+  --split: 34%;
+}
+#arenaHud #battleBar #hudScoreStrip:has(#arenaClock[data-day='0'])::before {
+  --split: 66%;
+}
+/* The side that is ahead burns brighter inside the dial. */
+#arenaHud #battleBar #hudScoreStrip:has(#arenaClock[data-lead='ally'])::before {
+  --blue: #4ea6f0;
+  --blue-deep: #1c62a6;
+}
+#arenaHud #battleBar #hudScoreStrip:has(#arenaClock[data-lead='foe'])::before {
+  --gold: #ffe07a;
+  --gold-deep: #d6a52e;
+}
+/* Seam light along the dial's split. */
+#arenaHud #battleBar #arenaClock::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: calc(var(--dial) * 0.86);
+  transform: translate(-50%, -50%) skewX(-25deg);
+  background: linear-gradient(180deg, transparent 0%, #ffe9b0 22%, #ffffff 50%, #ffe9b0 78%, transparent 100%);
+  box-shadow: 0 0 6px 1px #ffcf7ab3;
+  animation: hudBlade 2.4s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+/* Rim highlight on the dial's upper arc. */
+#arenaHud #battleBar #arenaClock::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--dial) * 0.78);
+  height: calc(var(--dial) * 0.78);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid #ffffff2e;
+  border-bottom-color: transparent;
+  pointer-events: none;
+  z-index: 1;
+}
+/* Kill counts sit outside the dial, one per side. */
+#arenaHud #battleBar #arenaClock b {
+  position: absolute;
+  top: 12%;
+  width: var(--score-num);
+  height: 76%;
+  display: grid;
+  place-items: center;
+  background: none;
+  z-index: 2;
+}
+/* Dota 2 keeps both counts white; the halo carries the side instead. */
+#arenaHud #battleBar #arenaClock b:first-child {
+  right: calc(50% + var(--dial) / 2 + 4px);
+  color: #fff !important;
+  text-shadow: 0 1px 2px #000, 0 0 9px #2a7fd0cc;
+}
+#arenaHud #battleBar #arenaClock b:last-child {
+  left: calc(50% + var(--dial) / 2 + 4px);
+  color: #fff !important;
+  text-shadow: 0 1px 2px #000, 0 0 9px #f2c94ccc;
+}
+/* A kill lands: the digit punches out and the dial flares. */
+#arenaHud #battleBar #arenaClock b.scoreHit {
+  animation: hudScoreHit 0.75s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+#arenaHud #battleBar #arenaClock.scoreFlash::after {
+  animation: hudDialFlash 0.6s ease-out;
+}
+/* Clock text lives inside the dial. */
+#arenaHud #battleBar #arenaClock time {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--dial);
+  height: var(--dial);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  background: none;
+  color: #fff;
+  font-size: clamp(8px, calc(var(--dial) * 0.2), 15px);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.08;
+  text-align: center;
+  white-space: pre-line;
+  text-shadow: 0 1px 3px #000, 0 0 6px #000c;
+  z-index: 2;
+}
+@keyframes hudBlade {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translate(-50%, -50%) skewX(-25deg) scaleY(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) skewX(-25deg) scaleY(1.04);
+  }
+}
+@keyframes hudTick {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0);
+  }
+  50% {
+    transform: translateX(-50%) translateY(1.5px);
+  }
+}
+@keyframes hudScoreHit {
+  0% {
+    transform: scale(1);
+  }
+  18% {
+    transform: scale(1.8);
+    filter: brightness(1.9);
+  }
+  45% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+    filter: none;
+  }
+}
+@keyframes hudDialFlash {
+  0% {
+    border-color: #ffffff2e;
+    box-shadow: 0 0 0 0 #fff3cf;
+  }
+  25% {
+    border-color: #fff;
+    box-shadow: 0 0 14px 3px #fff3cf99;
+  }
+  100% {
+    border-color: #ffffff2e;
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #arenaHud #battleBar #hudScoreStrip::after,
+  #arenaHud #battleBar #arenaClock::before,
+  #arenaHud #battleBar #arenaClock b.scoreHit,
+  #arenaHud #battleBar #arenaClock.scoreFlash::after {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------- gear + fortify column */
+#arenaHud #battleBar #hudSettings {
+  position: fixed;
+  left: calc(var(--hud-left) + var(--mini) + 9px);
+  top: calc(var(--hud-top) + 8px);
+  display: grid;
+  place-items: center;
+  width: var(--gear);
+  height: var(--gear);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  z-index: 6;
+  pointer-events: auto;
+  background: rgba(8, 20, 29, 0.86) !important;
+  border: 1px solid #466783 !important;
+  border-radius: 50% !important;
+  box-shadow: none !important;
+}
+#battleBar #hudSettings::before {
+  width: 62%;
+  height: 62%;
+  margin: 0;
+}
+/* Anchored to the rail box (which starts under the minimap), so the pill lands
+   in the gutter right of the map on wide screens. */
+#arenaHud #arenaLeftRail #arenaGlyph,
+#arenaHud #arenaLeftRail #arenaBuyback:not([hidden]) {
+  position: absolute;
+  left: calc(var(--mini) + 9px);
+  top: calc(var(--gear) + 12px - var(--mini));
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: clamp(24px, 4.6vh, 30px);
+  min-height: 0;
+  margin: 0;
+  padding: 0 8px 0 6px;
+  border: 1px solid #c9a45c !important;
+  border-radius: 6px !important;
+  background: linear-gradient(180deg, #243744ee, #101b24ee) !important;
+  box-shadow: none !important;
+  color: #ffe29b !important;
+  font: 700 clamp(10px, 2.2vh, 13px) / 1 system-ui;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: auto;
+  z-index: 5;
+  text-shadow: 0 1px 2px #000;
+}
+#arenaHud #arenaLeftRail #arenaGlyph::before {
+  width: clamp(11px, 2.4vh, 15px);
+  height: clamp(12px, 2.6vh, 16px);
+}
+#arenaHud #arenaLeftRail #arenaGlyph:disabled {
+  border-color: #53636d !important;
+  background: #121b22dd !important;
+  color: #b8c4cb !important;
+}
+#arenaHud #arenaLeftRail #arenaGlyph[data-active='1'] {
+  border-color: #71daff !important;
+  background: linear-gradient(180deg, #28516ccd, #12283af2) !important;
+  color: #dff6ff !important;
+}
+#arenaHud #arenaLeftRail #arenaGlyph[data-arm='1'] {
+  border-color: #ffe29b !important;
+  background: linear-gradient(180deg, #6e5518f2, #2e2305f2) !important;
+  color: #fff3cc !important;
+}
+#arenaHud #arenaLeftRail #arenaBuyback:not([hidden]) {
+  top: calc(var(--gear) + 12px - var(--mini) + clamp(24px, 4.6vh, 30px) + 5px);
+  border-color: #e0b354 !important;
+  background: linear-gradient(180deg, #4d3516f2, #241809f2) !important;
+  color: #ffe8a3 !important;
+  padding: 0 10px;
+}
+
+/* ------------------------------------------- fps strip + hero card */
+#arenaHud #arenaLeftRail {
+  position: absolute;
+  left: var(--hud-left);
+  top: calc(var(--hud-top) + var(--mini) + 4px);
+  width: var(--card-w);
+  max-width: calc(100vw - 2 * var(--hud-left));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  pointer-events: none;
+  z-index: 4;
+}
+#arenaHud #arenaLeftRail > * {
+  position: static;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  transform: none;
+}
+#arenaHud #mapPerformance {
+  position: static;
+  align-self: flex-start;
+  width: var(--mini);
+  height: clamp(18px, 3.4vh, 25px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: #06192f66;
+  border: 0;
+  border-radius: 3px;
+  color: #61ebb4;
+  font: 600 clamp(10px, 2.2vh, 14px) / 1 system-ui;
+  font-variant-numeric: tabular-nums;
+}
+#arenaHud #arenaReadout {
+  position: static !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  justify-items: stretch;
+  gap: 3px;
+  width: 100%;
+  max-width: none;
+}
+#arenaHud #arenaReadout header {
+  position: static;
+  display: block;
+  width: 100%;
+}
+#arenaHud #matchVitals {
+  display: flex !important;
+  align-items: flex-start;
+  box-sizing: border-box;
+  width: 100% !important;
+  min-height: 0;
+  padding: 3px 6px 4px 3px;
+  gap: 5px;
+  background: #0213285a !important;
+  border: 1px solid #46678366 !important;
+  border-radius: 15px !important;
+  box-shadow: none !important;
+}
+#arenaHud #matchVitals img {
+  width: clamp(40px, calc(var(--mini) * 0.29), 53px);
+  height: clamp(40px, calc(var(--mini) * 0.29), 53px);
+  border: 1.6px solid #ffe29b;
+  border-radius: 50%;
+  box-shadow: none;
+}
+#arenaHud .combatPortrait b {
+  right: -6px;
+  bottom: -6px;
+  display: grid;
+  place-content: center;
+  width: 24px;
+  height: 24px;
+  min-width: 0;
+  padding: 0;
+  border: 1.6px solid #ffe29b;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font: 700 12px/1 system-ui;
+}
+#arenaHud .combatResources {
+  display: grid;
+  align-content: start;
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  gap: 3px;
+}
+#arenaHud #matchVitals .combatName {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 4px;
+  height: 15px;
+}
+#arenaHud #matchVitals .combatName strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #fff;
+  font: 600 clamp(11px, 2.3vh, 15px) / 1.15 system-ui;
+}
+#arenaHud #matchVitals .combatName small {
+  display: none;
+}
+#arenaHud #matchVitals .resourceBar {
+  position: relative;
+  display: block;
+  height: clamp(12px, 2.6vh, 16px);
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 2px;
+  background: #0c1a2a;
+  overflow: hidden;
+}
+#arenaHud #matchVitals .resourceBar.health i {
+  background: #31b782;
+}
+#arenaHud #matchVitals .resourceBar.mana i {
+  background: #408be8;
+}
+/* The xp meter stays a thin progress line; its number would crowd the card. */
+#arenaHud #matchVitals .resourceBar.meter.xp {
+  height: 4px;
+  border-radius: 2px;
+  background: #2b2416;
+}
+#arenaHud #matchVitals .resourceBar.meter.xp i {
+  background: #ffe29b;
+}
+#arenaHud #matchVitals .resourceBar.meter.xp::after {
+  content: none;
+}
+#arenaHud #matchVitals .resourceBar[data-value]::after {
+  content: attr(data-value);
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font: 700 clamp(9px, 2vh, 12px) / 1 system-ui;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px #061019, 0 0 1px #061019;
+}
+
+/* Narrow phones: the roster needs the gutter right of the minimap, so the gear
+   moves back onto the map's corner and the fortify pill joins the rail under
+   the hero card instead of competing with the roster for the top strip. */
+@media (max-width: 820px) {
+  #arenaHud #battleBar #hudSettings {
+    left: calc(var(--hud-left) + var(--mini) - var(--gear) - 3px);
+    top: calc(var(--hud-top) + 3px);
+  }
+  #arenaHud #arenaLeftRail #arenaGlyph,
+  #arenaHud #arenaLeftRail #arenaBuyback:not([hidden]) {
+    position: static;
+    align-self: flex-start;
+  }
+}
+
+/* Concentric liquid-glass ring around the attack key: bottom aligns with Skill 1
+   bottom tangent, right aligns with Skill 4 right tangent, with a clear gap
+   between the ring's inner edge and the attack button. */
+#arenaHud #arenaActions.battlePad {
+  --order-radius: 11.75em;
+  --attack-radius: max(4.5em, 32px);
+}
+#arenaHud #arenaActions.battlePad #arenaAttack {
+  right: calc(var(--cx) - var(--attack-radius));
+  bottom: calc(var(--cy) - var(--attack-radius));
+  z-index: 2;
+}
+#arenaHud #arenaActions.battlePad #arenaCreep {
+  clip-path: url(#farmArc);
+  --label-x: 71.8%;
+  --label-y: 22.5%;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1000 1000%27%3E%3Cdefs%3E%3ClinearGradient id=%27r%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23ffffff%27 stop-opacity=%27.41%27/%3E%3Cstop offset=%27.3%27 stop-color=%27%23ebd298%27 stop-opacity=%27.28%27/%3E%3Cstop offset=%27.68%27 stop-color=%27%239db2bf%27 stop-opacity=%27.18%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff4d4%27 stop-opacity=%27.34%27/%3E%3C/linearGradient%3E%3CradialGradient id=%27g%27 cx=%27783.3%27 cy=%27783.3%27 r=%27780%27 gradientUnits=%27userSpaceOnUse%27%3E%3Cstop offset=%27.42%27 stop-color=%27%230c2333%27 stop-opacity=%27.21%27/%3E%3Cstop offset=%27.68%27 stop-color=%27%231b5578%27 stop-opacity=%27.12%27/%3E%3Cstop offset=%27.9%27 stop-color=%27%232b7ca8%27 stop-opacity=%27.17%27/%3E%3Cstop offset=%27.98%27 stop-color=%27%239ae4ff%27 stop-opacity=%27.26%27/%3E%3C/radialGradient%3E%3ClinearGradient id=%27c%27 x1=%270%27 y1=%270%27 x2=%27.78%27 y2=%27.78%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.17%27/%3E%3Cstop offset=%27.32%27 stop-color=%27%23fff%27 stop-opacity=%27.065%27/%3E%3Cstop offset=%27.62%27 stop-color=%27%23fff%27 stop-opacity=%27.01%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%270%27/%3E%3C/linearGradient%3E%3ClinearGradient id=%27m%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.22%27/%3E%3Cstop offset=%27.5%27 stop-color=%27%23fff%27 stop-opacity=%27.06%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%27.12%27/%3E%3C/linearGradient%3E%3CradialGradient id=%27s%27 cx=%27718%27 cy=%27225%27 r=%27185%27 gradientUnits=%27userSpaceOnUse%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.07%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%270%27/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%27M360.51 125.1A782.33 782.33 0 0 1 999 31.31L999 502.19A354.33 354.33 0 0 0 592.29 484.91Z%27 fill=%27none%27 stroke=%27%23040a10%27 stroke-opacity=%27.21%27 stroke-width=%274%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M364.66 126.01A779.33 779.33 0 0 1 996 33.58L996 496.17A357.33 357.33 0 0 0 593.2 480.78Z%27 fill=%27url(%23g)%27/%3E%3Cpath d=%27M364.66 126.01A779.33 779.33 0 0 1 996 33.58L996 496.17A357.33 357.33 0 0 0 593.2 480.78Z%27 fill=%27url(%23c)%27/%3E%3Cpath d=%27M364.66 126.01A779.33 779.33 0 0 1 996 33.58L996 496.17A357.33 357.33 0 0 0 593.2 480.78Z%27 fill=%27url(%23s)%27/%3E%3Cpath d=%27M374.37 128.16A772.33 772.33 0 0 1 989 38.89L989 482.6A364.33 364.33 0 0 0 595.37 471.23Z%27 fill=%27none%27 stroke=%27url(%23m)%27 stroke-width=%273.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M364.66 126.01A779.33 779.33 0 0 1 996 33.58L996 496.17A357.33 357.33 0 0 0 593.2 480.78Z%27 fill=%27none%27 stroke=%27url(%23r)%27 stroke-width=%275.5%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center / 100% 100% no-repeat !important;
+}
+#arenaHud #arenaActions.battlePad #arenaCreep[data-mode='camp'] {
+  background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1000 1000%27%3E%3Cdefs%3E%3ClinearGradient id=%27r%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23ffffff%27 stop-opacity=%27.41%27/%3E%3Cstop offset=%27.3%27 stop-color=%27%23ebd298%27 stop-opacity=%27.28%27/%3E%3Cstop offset=%27.68%27 stop-color=%27%239db2bf%27 stop-opacity=%27.18%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff4d4%27 stop-opacity=%27.34%27/%3E%3C/linearGradient%3E%3CradialGradient id=%27g%27 cx=%27783.3%27 cy=%27783.3%27 r=%27780%27 gradientUnits=%27userSpaceOnUse%27%3E%3Cstop offset=%27.42%27 stop-color=%27%230b2620%27 stop-opacity=%27.21%27/%3E%3Cstop offset=%27.68%27 stop-color=%27%231b594b%27 stop-opacity=%27.12%27/%3E%3Cstop offset=%27.9%27 stop-color=%27%23297d6a%27 stop-opacity=%27.17%27/%3E%3Cstop offset=%27.98%27 stop-color=%27%239bf2ca%27 stop-opacity=%27.26%27/%3E%3C/radialGradient%3E%3ClinearGradient id=%27c%27 x1=%270%27 y1=%270%27 x2=%27.78%27 y2=%27.78%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.17%27/%3E%3Cstop offset=%27.32%27 stop-color=%27%23fff%27 stop-opacity=%27.065%27/%3E%3Cstop offset=%27.62%27 stop-color=%27%23fff%27 stop-opacity=%27.01%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%270%27/%3E%3C/linearGradient%3E%3ClinearGradient id=%27m%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.22%27/%3E%3Cstop offset=%27.5%27 stop-color=%27%23fff%27 stop-opacity=%27.06%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%27.12%27/%3E%3C/linearGradient%3E%3CradialGradient id=%27s%27 cx=%27718%27 cy=%27225%27 r=%27185%27 gradientUnits=%27userSpaceOnUse%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.07%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%270%27/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%27M360.51 125.1A782.33 782.33 0 0 1 999 31.31L999 502.19A354.33 354.33 0 0 0 592.29 484.91Z%27 fill=%27none%27 stroke=%27%23040a10%27 stroke-opacity=%27.21%27 stroke-width=%274%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M364.66 126.01A779.33 779.33 0 0 1 996 33.58L996 496.17A357.33 357.33 0 0 0 593.2 480.78Z%27 fill=%27url(%23g)%27/%3E%3Cpath d=%27M364.66 126.01A779.33 779.33 0 0 1 996 33.58L996 496.17A357.33 357.33 0 0 0 593.2 480.78Z%27 fill=%27url(%23c)%27/%3E%3Cpath d=%27M364.66 126.01A779.33 779.33 0 0 1 996 33.58L996 496.17A357.33 357.33 0 0 0 593.2 480.78Z%27 fill=%27url(%23s)%27/%3E%3Cpath d=%27M374.37 128.16A772.33 772.33 0 0 1 989 38.89L989 482.6A364.33 364.33 0 0 0 595.37 471.23Z%27 fill=%27none%27 stroke=%27url(%23m)%27 stroke-width=%273.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M364.66 126.01A779.33 779.33 0 0 1 996 33.58L996 496.17A357.33 357.33 0 0 0 593.2 480.78Z%27 fill=%27none%27 stroke=%27url(%23r)%27 stroke-width=%275.5%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center / 100% 100% no-repeat !important;
+}
+#arenaHud #arenaActions.battlePad #arenaTower {
+  clip-path: url(#towerArc);
+  --label-x: 37.8%;
+  --label-y: 37.8%;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1000 1000%27%3E%3Cdefs%3E%3ClinearGradient id=%27r%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23ffffff%27 stop-opacity=%27.41%27/%3E%3Cstop offset=%27.3%27 stop-color=%27%23ebd298%27 stop-opacity=%27.28%27/%3E%3Cstop offset=%27.68%27 stop-color=%27%239db2bf%27 stop-opacity=%27.18%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff4d4%27 stop-opacity=%27.34%27/%3E%3C/linearGradient%3E%3CradialGradient id=%27g%27 cx=%27783.3%27 cy=%27783.3%27 r=%27780%27 gradientUnits=%27userSpaceOnUse%27%3E%3Cstop offset=%27.42%27 stop-color=%27%23241809%27 stop-opacity=%27.21%27/%3E%3Cstop offset=%27.68%27 stop-color=%27%23694c24%27 stop-opacity=%27.12%27/%3E%3Cstop offset=%27.9%27 stop-color=%27%23946b32%27 stop-opacity=%27.17%27/%3E%3Cstop offset=%27.98%27 stop-color=%27%23ffe59c%27 stop-opacity=%27.26%27/%3E%3C/radialGradient%3E%3ClinearGradient id=%27c%27 x1=%270%27 y1=%270%27 x2=%27.78%27 y2=%27.78%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.17%27/%3E%3Cstop offset=%27.32%27 stop-color=%27%23fff%27 stop-opacity=%27.065%27/%3E%3Cstop offset=%27.62%27 stop-color=%27%23fff%27 stop-opacity=%27.01%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%270%27/%3E%3C/linearGradient%3E%3ClinearGradient id=%27m%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.22%27/%3E%3Cstop offset=%27.5%27 stop-color=%27%23fff%27 stop-opacity=%27.06%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%27.12%27/%3E%3C/linearGradient%3E%3CradialGradient id=%27s%27 cx=%27378%27 cy=%27378%27 r=%27185%27 gradientUnits=%27userSpaceOnUse%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.07%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%270%27/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%27M126.19 358.83A782.33 782.33 0 0 1 358.83 126.19L590.61 486A354.33 354.33 0 0 0 486 590.61Z%27 fill=%27none%27 stroke=%27%23040a10%27 stroke-opacity=%27.21%27 stroke-width=%274%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M130.34 357.94A779.33 779.33 0 0 1 357.94 130.34L586.47 485.12A357.33 357.33 0 0 0 485.12 586.47Z%27 fill=%27url(%23g)%27/%3E%3Cpath d=%27M130.34 357.94A779.33 779.33 0 0 1 357.94 130.34L586.47 485.12A357.33 357.33 0 0 0 485.12 586.47Z%27 fill=%27url(%23c)%27/%3E%3Cpath d=%27M130.34 357.94A779.33 779.33 0 0 1 357.94 130.34L586.47 485.12A357.33 357.33 0 0 0 485.12 586.47Z%27 fill=%27url(%23s)%27/%3E%3Cpath d=%27M140.08 355.88A772.33 772.33 0 0 1 355.88 140.08L576.87 483.14A364.33 364.33 0 0 0 483.14 576.87Z%27 fill=%27none%27 stroke=%27url(%23m)%27 stroke-width=%273.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M130.34 357.94A779.33 779.33 0 0 1 357.94 130.34L586.47 485.12A357.33 357.33 0 0 0 485.12 586.47Z%27 fill=%27none%27 stroke=%27url(%23r)%27 stroke-width=%275.5%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center / 100% 100% no-repeat !important;
+}
+#arenaHud #arenaActions.battlePad #arenaDeny {
+  clip-path: url(#denyArc);
+  --label-x: 22.5%;
+  --label-y: 71.8%;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1000 1000%27%3E%3Cdefs%3E%3ClinearGradient id=%27r%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23ffffff%27 stop-opacity=%27.41%27/%3E%3Cstop offset=%27.3%27 stop-color=%27%23ebd298%27 stop-opacity=%27.28%27/%3E%3Cstop offset=%27.68%27 stop-color=%27%239db2bf%27 stop-opacity=%27.18%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff4d4%27 stop-opacity=%27.34%27/%3E%3C/linearGradient%3E%3CradialGradient id=%27g%27 cx=%27783.3%27 cy=%27783.3%27 r=%27780%27 gradientUnits=%27userSpaceOnUse%27%3E%3Cstop offset=%27.42%27 stop-color=%27%23240c12%27 stop-opacity=%27.21%27/%3E%3Cstop offset=%27.68%27 stop-color=%27%2366252f%27 stop-opacity=%27.12%27/%3E%3Cstop offset=%27.9%27 stop-color=%27%238a3642%27 stop-opacity=%27.17%27/%3E%3Cstop offset=%27.98%27 stop-color=%27%23ffad99%27 stop-opacity=%27.26%27/%3E%3C/radialGradient%3E%3ClinearGradient id=%27c%27 x1=%270%27 y1=%270%27 x2=%27.78%27 y2=%27.78%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.17%27/%3E%3Cstop offset=%27.32%27 stop-color=%27%23fff%27 stop-opacity=%27.065%27/%3E%3Cstop offset=%27.62%27 stop-color=%27%23fff%27 stop-opacity=%27.01%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%270%27/%3E%3C/linearGradient%3E%3ClinearGradient id=%27m%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.22%27/%3E%3Cstop offset=%27.5%27 stop-color=%27%23fff%27 stop-opacity=%27.06%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%27.12%27/%3E%3C/linearGradient%3E%3CradialGradient id=%27s%27 cx=%27225%27 cy=%27718%27 r=%27185%27 gradientUnits=%27userSpaceOnUse%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.07%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%270%27/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%27M31.31 999A782.33 782.33 0 0 1 125.1 360.51L484.91 592.29A354.33 354.33 0 0 0 502.19 999Z%27 fill=%27none%27 stroke=%27%23040a10%27 stroke-opacity=%27.21%27 stroke-width=%274%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M33.58 996A779.33 779.33 0 0 1 126.01 364.66L480.78 593.2A357.33 357.33 0 0 0 496.17 996Z%27 fill=%27url(%23g)%27/%3E%3Cpath d=%27M33.58 996A779.33 779.33 0 0 1 126.01 364.66L480.78 593.2A357.33 357.33 0 0 0 496.17 996Z%27 fill=%27url(%23c)%27/%3E%3Cpath d=%27M33.58 996A779.33 779.33 0 0 1 126.01 364.66L480.78 593.2A357.33 357.33 0 0 0 496.17 996Z%27 fill=%27url(%23s)%27/%3E%3Cpath d=%27M38.89 989A772.33 772.33 0 0 1 128.16 374.37L471.23 595.37A364.33 364.33 0 0 0 482.6 989Z%27 fill=%27none%27 stroke=%27url(%23m)%27 stroke-width=%273.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M33.58 996A779.33 779.33 0 0 1 126.01 364.66L480.78 593.2A357.33 357.33 0 0 0 496.17 996Z%27 fill=%27none%27 stroke=%27url(%23r)%27 stroke-width=%275.5%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center / 100% 100% no-repeat !important;
+}
+#arenaHud #arenaActions.battlePad :is(#arenaCreep, #arenaDeny, #arenaTower) {
+  right: calc(var(--cx) - var(--slot) / 2);
+  bottom: calc(var(--cy) - var(--slot) / 2);
+  width: calc(var(--order-radius) + var(--slot) / 2);
+  height: calc(var(--order-radius) + var(--slot) / 2);
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.25);
+  backdrop-filter: blur(8px) saturate(1.25);
+  transform: none;
+  touch-action: none;
+  pointer-events: auto;
+  z-index: 1;
+}
+#arenaHud #arenaActions.battlePad :is(#arenaCreep, #arenaDeny) > span,
+#arenaHud #arenaActions.battlePad #arenaTower::after {
+  position: absolute;
+  inset: var(--label-y) auto auto var(--label-x);
+  transform: translate(-50%, -50%);
+  color: #faf7f0;
+  font: 800 max(20px, 2.5em)/1 system-ui;
+  text-shadow: 0 1px 4px #04080e, 0 0 12px #04080ecc;
+  pointer-events: none;
+}
+#arenaHud #arenaActions.battlePad #arenaTower::after {
+  content: '';
+  width: 21%;
+  height: 21%;
+  background: url(hud-icons/tower.png) center / contain no-repeat;
+  filter: drop-shadow(0 1px 4px #06090f);
+  opacity: 0.95;
+}
+/* Never scale the hit target under a held finger. */
+#arenaHud #arenaActions.battlePad :is(#arenaCreep, #arenaDeny, #arenaTower):active {
+  transform: none;
+  filter: brightness(1.45);
+}
