@@ -3,8 +3,9 @@
    Dota 2 eyebrow, a localized headline, and one meta/secondary line. A streak
    title stays primary when a multi-kill lands on the same kill; the multi-kill
    is appended as a secondary chip instead of replacing it.
-   The 6.83d HUD-safe top offsets are kept so the ribbon clears the minimap,
-   score cluster, enemy portraits and kill feed at all supported sizes. */
+   The ribbon hangs directly under the top roster band (its height is the
+   `--roster-h` variable published by hud-redesign.css), so the middle of the
+   battlefield stays clear at every supported size. */
 .killCalloutLayer {
   position: absolute;
   inset: 0;
@@ -12,7 +13,7 @@
   display: grid;
   align-items: start;
   justify-items: center;
-  padding-top: max(clamp(188px, 27vh, 300px), env(safe-area-inset-top, 0px) + 184px);
+  padding-top: calc(var(--hud-top, 0px) + var(--roster-h, 56px) + 6px);
   pointer-events: none;
   overflow: hidden;
 }
@@ -195,6 +196,15 @@
   background: var(--call-bg);
 }
 
+/* The ribbon already names the kill, so the small kill-feed card that repeats
+   it steps aside while the ribbon is on screen; objective rows stay. */
+#arenaHud #killFeed .killCard {
+  transition: opacity 140ms ease;
+}
+#arenaHud:has(.killCallout) #killFeed .killCard {
+  opacity: 0;
+}
+
 @keyframes killCalloutIn {
   from {
     opacity: 0;
@@ -209,20 +219,14 @@
 /* Portrait / square layouts (phones held upright, tablets): keep the ribbon
    narrow enough to leave the battlefield center visible. */
 @media (max-aspect-ratio: 1/1) {
-  .killCalloutLayer {
-    padding-top: max(clamp(120px, 22vh, 220px), env(safe-area-inset-top, 0px) + 108px);
-  }
   .killCallout {
     width: min(420px, 88vw);
   }
 }
 
-/* Phone landscape: the top HUD cluster occupies the first ~150px, so the
-   ribbon remains below it and only grows to a compact 340px band. */
+/* Phone landscape: the top HUD cluster is compact, so the ribbon shrinks to a
+   short 340px band right under the roster. */
 @media (orientation: landscape) and (max-height: 540px) and (max-width: 1100px) {
-  .killCalloutLayer {
-    padding-top: max(clamp(130px, 32vh, 160px), env(safe-area-inset-top, 0px) + 116px);
-  }
   .killCallout {
     width: min(340px, 88vw);
     gap: 10px;
