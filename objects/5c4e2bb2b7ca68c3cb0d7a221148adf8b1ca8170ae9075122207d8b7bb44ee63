@@ -88,7 +88,6 @@
 }
 #deathStrip>div {gap:3px;border:0}
 #deathStrip img {border-radius:50%;box-sizing:border-box;width:var(--face);height:var(--face);border:1.5px solid #64b8ec;filter:none}
-#deathStrip .enemies img {border-color:#ea7778}
 #deathStrip .rosterToken {display:grid;gap:1px;width:var(--face);position:relative}
 #deathStrip .rosterToken small {position:absolute;top:0;left:-1px;padding:0 2px;border-radius:3px;background:#0c1c23ec;color:#fff1c1;font:700 clamp(8px,2.05vh,12px)/1.1 system-ui;font-variant-numeric:tabular-nums}
 #deathStrip .rosterToken b {top:0;right:0;bottom:auto;left:0;height:var(--face);text-shadow:0 1px 3px #000}
@@ -238,7 +237,6 @@
 #itemDock #useItems img {display:block;border-radius:50%}
 #itemDock #useItems small:not(:empty) {bottom:1px;right:0;border-radius:4px;color:#f6f1df;font:700 clamp(9px,2.2vh,14px)/1.1 system-ui}
 #itemDock .statusRail>div {position:relative;display:block;padding:0;border:1px solid #8ad2ac;border-radius:2px;overflow:hidden}
-#itemDock .statusRail>.harmful {border-color:#fb9690}
 #itemDock .statusRail img {display:block;width:clamp(21px,5.8vh,32px);height:auto;aspect-ratio:1}
 #itemDock .statusRail span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #itemDock .statusRail b {position:absolute;bottom:0;right:0;padding:0 1px;color:white;background:#0b1821d9;font:700 clamp(8px,2vh,12px)/1 system-ui}
@@ -432,16 +430,11 @@
 #arenaModal .gearLayoutKey:active {transform:translate(-50%,-50%)}
 body:has(#arenaModal[data-panel=gearLayout]:not([hidden])) #itemDock #useItems button {visibility:hidden}
 
-/* Landscape tablets have much more vertical room than the painted phone layout. */
-@media (orientation:landscape) and (min-height:600px) and (max-aspect-ratio:17/10){
-  #arenaHome .hallDock{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,.9fr) minmax(0,1.2fr);padding-bottom:max(3vh,env(safe-area-inset-bottom))}
-  #arenaHome .hallLocked,#arenaHome #soloRoom{height:auto;aspect-ratio:385/132;background-size:contain}
-  #arenaHome .hallLocked{aspect-ratio:290/129}
-  #arenaHome .hallLibrary img{width:5.6vw;height:5.6vw;object-fit:contain}
-  #arenaHome .hallParty{margin-right:0}
+/* Landscape tablets have much more vertical room than the painted phone layout. r) minmax(0,.9fr) minmax(0,1.2fr);padding-bottom:max(3vh,env(safe-area-inset-bottom))}
+  #arenaHome .halio:290/129}
+  #arenaHome .hallLibrary imight:0}
   #arenaHome .hallParty strong,#arenaHome .hallLibrary button{font-size:2.1vw}
-  #arenaHome .hallParty button{padding-inline:.45vw;font-size:1.8vw}
-  #arenaHome #hallFaces img{width:4.8vw;aspect-ratio:1;object-fit:cover}
+  #arenaHome .hallParty button{padding-inline:.45vw;fonh:4.8vw;aspect-ratio:1;object-fit:cover}
   #arenaHome .hallFeature h1{font-size:6.3vw}
 }
 
@@ -450,8 +443,7 @@ html,body,body *{
   -webkit-user-select:none;
   user-select:none;
   -webkit-touch-callout:none;
-}
-body :is(input,textarea,[contenteditable="true"]){
+}body :is(input, [contenteditable="true"]) {
   -webkit-user-select:text;
   user-select:text;
   -webkit-touch-callout:default;
@@ -599,8 +591,6 @@ img.armletLit {filter:sepia(1) saturate(5) hue-rotate(315deg) brightness(1.28)}
   position:absolute;top:3%;height:68%;width:30.6%;display:flex;align-items:center;
   justify-content:center;gap:calc(var(--strip)*.011);background:#08121c;border:0
 }
-#arenaHud #deathStrip .allies {left:9.05%}
-#arenaHud #deathStrip .enemies {right:9.05%}
 #arenaHud #deathStrip .rosterToken {gap:2px}
 #arenaHud #deathStrip img {height:var(--face);border-radius:3px;border-width:1px}
 #arenaHud #deathStrip .mana {display:none}
@@ -608,7 +598,6 @@ img.armletLit {filter:sepia(1) saturate(5) hue-rotate(315deg) brightness(1.28)}
 #arenaHud #deathStrip .ultMark {width:clamp(8px,calc(var(--face)*.38),14px);height:clamp(8px,calc(var(--face)*.38),14px)}
 #arenaHud #deathStrip .health {height:max(2px,calc(var(--strip)*.005))}
 #arenaHud #deathStrip .health i {background:#78e75e}
-#arenaHud #deathStrip .enemies .health i {background:#ff7040}
 #arenaHud #battleBar #hudScoreStrip {
   position:fixed;left:50%;top:var(--hud-top);transform:translateX(-50%);z-index:5;pointer-events:auto
 }
@@ -649,15 +638,6 @@ img.armletLit {filter:sepia(1) saturate(5) hue-rotate(315deg) brightness(1.28)}
   font:700 9px/1.15 system-ui;padding:0 1px;border-radius:2px
 }
 #itemDock .statusRail [data-stack]::before {position:absolute;top:0;left:0}
-
-#arenaHud #teamVote:not([hidden]) {
-  position:absolute;right:var(--hud-right,3vw);top:14%;z-index:6;
-  display:flex;align-items:center;gap:5px;padding:4px 6px;
-  background:#091622ee;border:1px solid #a98c56;border-radius:6px;
-  color:#ffe9b6;font:600 clamp(11px,2.4vh,16px) system-ui;pointer-events:auto;
-}
-#arenaHud #teamVote button {min-height:34px;min-width:48px;padding:4px;color:#a5ffd5;font:inherit}
-#arenaHud #teamVote button:last-child {color:#ffb8ac}
 
 /* Anchor active slots at the thumb side, filling the bottom row first. */
 #itemDock #useItems:not(:empty) {

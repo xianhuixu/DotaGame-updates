@@ -14,7 +14,7 @@
 *{box-sizing:border-box}html,body,canvas{width:100%;height:100%;margin:0;overflow:hidden;background:#121916}
 #status{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-content:center;color:#e9d5ad;font:16px sans-serif;background:#141914}#status:empty{display:none}
 .catalogSkillIcon{display:inline-block;width:32px;height:32px;margin-right:6px;vertical-align:middle;background-image:url('hero-spell-icons.generated.webp');background-repeat:no-repeat}
-</style><canvas id="field"></canvas><link rel="stylesheet" href="arena.css">
+</style><canvas id="field"></canvas><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="arena.css">
 <section id="loadingScreen" class="battleBackdrop"><div class="loadCard"><small>DotA All-Star · 6.83d</small><h1>远古遗迹之战</h1><div class="loadingTrack"><i id="loadFill"></i></div><div class="loadLine"><span id="status">读取战场资源</span><b id="loadPercent">0%</b></div><button id="loadRetry" hidden onclick="location.reload()">重新载入</button></div></section><script defer src="viewer.min.js"></script><script defer src="./engine.bundle.js"></script>
 <style>
 #bars{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none}.life{position:absolute;width:38px;height:5px;border:1px solid #171510;background:#351a14;transform:translate(-50%,-100%)}.life i{display:block;height:100%;background:#67b435}.life.enemy i{background:#d14d39}
@@ -86,7 +86,6 @@ button{background:#272820;color:#ebdec4;border:1px solid #605d4d;border-radius:2
   <button id="sfMap" hidden aria-label="战术地图"><canvas id="mapUnits"></canvas><small id="mapLegend">轻点标记 · 拖动观察</small></button>
   <div id="mapTools" hidden><button data-ping="集合">集合</button><button data-ping="危险">危险</button><button data-ping="进攻">进攻</button><button data-travel="tp" hidden>卷轴传送</button><button data-travel="travel" hidden>飞鞋传送</button><button id="mapClose">关闭</button></div>
 <button id="panelBackdrop" hidden aria-label="关闭面板"></button></section>
-<div id="roomPresence" role="log" aria-live="polite"></div>
 <main id="arenaShell" class="battleBackdrop" hidden>
 <div id="starStage" class="allstar" hidden>
   <div class="starArt" aria-hidden="true">
@@ -130,19 +129,11 @@ button{background:#272820;color:#ebdec4;border:1px solid #605d4d;border-radius:2
     <button id="starPause" aria-label="暂停轮播"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   </div>
 </div>
-<section id="emberGate" class="allstar" aria-label="本机登录" hidden>
-  <form id="enterArena">
-    <label><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 21v-3c0-6 16-6 16 0v3M12 3a4 4 0 1 1-.01 0"/></svg><input id="battleAlias" aria-label="本机昵称" placeholder="输入昵称" maxlength="12" autocomplete="off" enterkeyhint="go"></label>
-    <button class="starStart" type="submit">进入大厅</button>
-    <small>本机登录　·　留空以游客身份进入</small>
-  </form>
-  <span class="starEdition">DotA　6.83d</span>
-</section>
 <section id="arenaHome" class="allstar" aria-label="对战大厅" hidden>
   <header>
-    <button id="changeAlias" aria-label="切换本机昵称">
+    <button id="changeAlias" aria-label="修改本机昵称">
       <span class="starPortrait"><img src="portraits/H001.png" alt=""></span>
-      <span class="starProfile"><strong id="battleName">游客</strong><small>DotA　6.83d</small></span>
+      <span class="starProfile"><strong id="battleName">玩家</strong><small>DotA　6.83d</small></span>
       <svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>
     </button>
     <nav>
@@ -162,17 +153,15 @@ button{background:#272820;color:#ebdec4;border:1px solid #605d4d;border-radius:2
     <button id="hallTrial">英雄试玩<svg viewBox="0 0 20 20"><path d="M4 4l6 6-6 6M10 4l6 6-6 6"/></svg></button>
     <div id="hallFaces" aria-label="快捷试玩英雄"></div>
   </article>
-  <aside><button id="resumeRoom" hidden>返回未完成对局 →</button><p id="homeNotice" role="status"></p></aside>
+  <aside><p id="homeNotice" role="status"></p></aside>
   <footer>
-    <button id="onlineRoom"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14"/><path d="M6 20H34M20 6Q6 20 20 34Q34 20 20 6M9 12Q20 18 31 12M9 28Q20 22 31 28M3 20H1M39 20H37M20 3V1M20 39V37"/></svg>公网对战</button>
-    <button id="hallLan"><svg viewBox="0 0 40 40"><path d="M20 2L27 9 20 16 13 9ZM9 20L16 27 9 34 2 27ZM31 20L38 27 31 34 24 27ZM24 13L29 21M16 13L11 21M16 27H24M9 24L12 27 9 30 6 27ZM31 24L34 27 31 30 28 27ZM20 6L23 9 20 12 17 9Z"/></svg>局域网对战</button>
     <button id="trainingRoom"><svg viewBox="0 0 40 40"><path d="M22 4A16 16 0 1 0 36 18M19 11A9 9 0 1 0 29 21M20 20L33 7M27 13L28 7 34 1 34 6 39 6 33 12Z"/><circle cx="20" cy="20" r="2"/></svg>训练模式</button>
+    <button id="customRoom"><svg viewBox="0 0 24 24"><path d="M4 6H20M4 12H20M4 18H20"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>自定义人机</button>
     <button id="soloRoom" class="starStart">
       <svg class="starBlades" viewBox="0 0 64 64"><path d="M5 3L17 7 45 39 39 45 7 17ZM59 3L47 7 34 22 41 29 57 17ZM22 33L18 39 25 46 30 41ZM35 48L48 35 55 32 51 40 40 51 32 55ZM29 48L16 35 9 32 13 40 24 51 32 55ZM46 50L50 46 59 55 55 59ZM18 50L14 46 5 55 9 59Z"/><path d="M6 5L42 42M58 5L38 25" stroke="#9e4e1a" stroke-width="1.5"/></svg>
-      <span>人机对战<small>5 V 5　·　AI 11</small></span>
+      <span>快速开始<small>5 V 5　·　AI 11</small></span>
     </button>
   </footer>
-  <div hidden><button id="hostRoom">创建房间</button><button id="joinRoom">加入房间</button></div>
 </section>
 <section id="historyPage" aria-label="历史战绩" hidden>
   <header class="historyHead">
@@ -190,18 +179,8 @@ button{background:#272820;color:#ebdec4;border:1px solid #605d4d;border-radius:2
     <button id="historyClearAll">全部清空</button>
   </footer>
 </section>
-<section id="cloudRooms" aria-label="公网房间" hidden>
-  <header class="cloudHead">
-    <button id="cloudBack" aria-label="返回大厅"></button><h1>公网房间</h1>
-    <label class="cloudSearch"><img src="ref-ui/cloud/search.webp" alt=""><input id="cloudQuery" placeholder="搜索房间" aria-label="搜索房名或房间号" type="search" maxlength="32"></label>
-    <button id="cloudRefresh" aria-label="刷新房间"></button>
-    <nav aria-label="房间筛选"><button id="cloudAll" aria-pressed="true">全部</button><button id="cloudClassic" aria-pressed="false">经典 5V5</button><button id="cloudSolo" aria-pressed="false">SOLO 1V1</button><button id="cloudAvailable" aria-pressed="false">可加入</button></nav>
-  </header>
-  <div class="cloudMiddle"><div id="cloudList" aria-label="房间列表"></div><p id="cloudEmpty" role="status"></p></div>
-  <footer class="cloudFoot"><div><span id="cloudHint">点击房间即可加入</span> <button id="cloudCode">凭码加入</button></div><button id="cloudCreate">创建房间</button><button id="cloudQuick">快速加入</button></footer>
-</section>
 <section id="arenaLobby" hidden><header class="arenaHeader"><div><img class="draftBrand" src="ref-ui/hall/hallTrial.webp" alt="DotA Allstars"><h2>选择英雄</h2><b class="draftMode" id="draftTimer" aria-label="选将状态"></b></div><div><span id="roomAddr"></span><button id="draftDifficulty"></button><button id="lobbyLeave">退出房间</button></div></header>
-<div class="draftBody"><div class="teamList"><h3>近卫军团</h3><div id="team0"></div></div><div class="pickList"><div id="draftStage"><img id="draftFigure" alt=""><div id="draftProfile"><small id="draftRole"></small><h2 id="draftName"></h2><div id="draftAttrs"></div><div id="draftKit"></div><select hidden id="draftSkin" aria-label="出战外观"></select></div></div></div><div class="teamList scourge"><h3>天灾军团</h3><div id="team1"></div></div></div><div id="draftFilters"></div><input id="draftSearch" type="search" placeholder="搜索英雄…" aria-label="搜索英雄" maxlength="48"><span id="draftEmpty" hidden>未找到英雄</span><div id="draftHeroes" aria-label="选择出战英雄"></div><footer class="arenaFooter"><span id="readyText"></span><button id="roomAction" class="goldButton"></button></footer></section>
+<div class="draftBody"><div class="teamList"><h3>近卫军团</h3><div id="team0"></div></div><div class="pickList"><div id="draftStage"><img id="draftFigure" alt=""><div id="draftProfile"><small id="draftRole"></small><h2 id="draftName"></h2><div id="draftAttrs"></div><div id="draftKit"></div><p id="draftBrief"></p><select hidden id="draftSkin" aria-label="出战外观"></select></div></div></div><div class="teamList scourge"><h3>天灾军团</h3><div id="team1"></div></div></div><div id="draftFilters"></div><div id="draftRoles"></div><input id="draftSearch" type="search" placeholder="搜索英雄…" aria-label="搜索英雄" maxlength="48"><span id="draftEmpty" hidden>未找到英雄</span><div id="draftHeroes" aria-label="选择出战英雄"></div><footer class="arenaFooter"><span id="readyText"></span><button id="roomAction" class="goldButton"></button></footer></section>
 <section id="matchEntry" hidden aria-label="对局加载">
   <header><img class="entryBrand" src="ref-ui/hall/hallTrial.webp" alt="DotA Allstars"><small id="entryFormat"></small></header>
   <div class="entryTeam" id="entry0" role="group" aria-label="近卫军团"></div>
@@ -215,8 +194,8 @@ button{background:#272820;color:#ebdec4;border:1px solid #605d4d;border-radius:2
 <style>
 #arenaHud #wavePrep4{position:absolute;z-index:12;top:calc(var(--hud-top,0px) + 14vh);left:50%;transform:translateX(-50%);padding:.28em 1.15em;pointer-events:none;color:#ffeaad;background:linear-gradient(90deg,transparent,#091729ed 12%,#091729ed 88%,transparent);text-shadow:0 1px 3px #000;white-space:nowrap;font:600 clamp(11px,2.95vh,19px)/1.35 system-ui;font-variant-numeric:tabular-nums}
 #arenaHud #wavePrep4[hidden]{display:none!important}
-</style><section id="arenaHud" hidden><output id="wavePrep4" aria-live="off" hidden></output><canvas id="arenaFogLayer" class="fieldFogLayer" aria-hidden="true" hidden></canvas><canvas id="arenaMarks"></canvas><div id="unitOrders" hidden><button id="stoneForm" type="button" hidden>石像形态</button><button id="petManaBurn" type="button">法力燃烧</button></div><aside id="skillTooltip" role="tooltip" hidden><img alt=""><strong></strong><small></small><p></p></aside><div id="arenaSkillCancel" hidden>拖至此处取消</div><div class="heroReadout" id="arenaReadout"><header><button id="matchVitals" aria-label="查看英雄属性与装备"></button></header></div><div id="battleBar"><div id="fieldTarget" hidden><img alt=""><div><strong></strong><div class="targetMeter"><i></i><b></b></div></div></div><div id="hudScoreStrip"><button id="arenaClock" aria-label="查看战绩"></button></div><button type="button" id="personalKda" aria-label="查看个人 KDA 和本局战绩" aria-describedby="kdaValues farmValues" aria-haspopup="dialog" aria-controls="arenaModal"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 2l5 1 11 12 2-2 2 2-3 3 3 3-1 1-3-3-3 3-2-2 2-2L3 7zm20 0-1 5-6 6-3-3 5-7zM8 13l3 3-2 2 2 2-2 2-3-3-3 3-1-1 3-3-3-3 2-2 2 2z"/></svg><b id="kdaValues">0 / 0 / 0</b><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 12Q2 3 12 2q10 1 10 10v8l-7 2v-6l4-4-7 2-7-2 4 4v6l-7-2zM11 5v6h2V5z"/></svg><span id="farmValues" aria-label="正补 / 反补">0 / 0</span></button><button id="hudSettings" aria-label="打开设置"></button><button id="arenaShop" aria-label="打开装备商店"></button></div><canvas id="arenaMini" width="180" height="180" aria-label="轻点展开地图，拖动观察战场"></canvas><div id="quickSignals" role="group" aria-label="队伍信号"></div><button id="arenaGlyph" aria-label="防御符文（塔防）" title="全队建筑无敌 5 秒"></button><div id="mapPerformance"><span id="mapRtt"></span><span id="mapFps">— FPS</span></div><button id="arenaFollow" hidden>回到英雄</button><div id="arenaFeed"></div><div id="deathStrip" aria-label="双方英雄与复活时间"></div><div id="killFeed" role="log" aria-label="击杀播报"></div><button id="arenaBuyback" hidden></button><div id="arenaMove"><i><b></b></i></div><div id="enemyPortraits" role="group" aria-label="敌方英雄锁定"></div><div id="arenaActions" class="battlePad"><div id="arenaSkills"></div><button id="arenaGrowth" class="growthKey" aria-label="打开技能成长" title="技能成长" hidden></button><button id="arenaTower" aria-label="点塔" title="攻击最近的敌方建筑"></button><button id="arenaCreep" aria-label="补兵" title="优先补兵，附近无敌兵时攻击野怪"><span>补兵</span></button><button id="arenaDeny" aria-label="反补"><span>反补</span></button><button id="arenaStop" aria-label="停止"><span>S</span></button><button id="arenaAttack" aria-label="普攻" title="优先攻击敌方英雄">普攻</button></div></section>
+</style><section id="arenaHud" hidden><output id="wavePrep4" aria-live="off" hidden></output><canvas id="arenaFogLayer" class="fieldFogLayer" aria-hidden="true" hidden></canvas><canvas id="arenaMarks"></canvas><div id="unitOrders" hidden><button id="stoneForm" type="button" hidden>石像形态</button><button id="petManaBurn" type="button">法力燃烧</button></div><aside id="skillTooltip" role="tooltip" hidden><img alt=""><strong></strong><small></small><p></p></aside><div id="arenaSkillCancel" hidden>拖至此处取消</div><div class="heroReadout" id="arenaReadout"><header><button id="matchVitals" aria-label="查看英雄属性与装备"></button></header></div><div id="battleBar"><div id="fieldTarget" hidden><img alt=""><div><strong></strong><div class="targetMeter"><i></i><b></b></div></div></div><div id="hudScoreStrip"><button id="arenaClock" aria-label="查看战绩"></button></div><button type="button" id="personalKda" aria-label="查看个人 KDA 和本局战绩" aria-describedby="kdaValues farmValues" aria-haspopup="dialog" aria-controls="arenaModal"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 2l5 1 11 12 2-2 2 2-3 3 3 3-1 1-3-3-3 3-2-2 2-2L3 7zm20 0-1 5-6 6-3-3 5-7zM8 13l3 3-2 2 2 2-2 2-3-3-3 3-1-1 3-3-3-3 2-2 2 2z"/></svg><b id="kdaValues">0 / 0 / 0</b><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 12Q2 3 12 2q10 1 10 10v8l-7 2v-6l4-4-7 2-7-2 4 4v6l-7-2zM11 5v6h2V5z"/></svg><span id="farmValues" aria-label="正补 / 反补">0 / 0</span></button><button id="hudSettings" aria-label="打开设置"></button><button id="arenaShop" aria-label="打开装备商店"></button></div><canvas id="arenaMini" width="180" height="180" aria-label="轻点展开地图，拖动观察战场"></canvas><div id="quickSignals" role="group" aria-label="队伍信号"></div><button id="arenaGlyph" aria-label="防御符文（塔防）" title="全队建筑无敌 5 秒"></button><div id="mapPerformance"><span id="mapFps">— FPS</span></div><button id="arenaFollow" hidden>回到英雄</button><div id="arenaFeed"></div><div id="deathStrip" aria-label="双方英雄与复活时间"></div><div id="killFeed" role="log" aria-label="击杀播报"></div><button id="arenaBuyback" hidden></button><div id="arenaMove"><i><b></b></i></div><div id="enemyPortraits" role="group" aria-label="敌方英雄锁定"></div><div id="arenaActions" class="battlePad"><div id="arenaSkills"></div><button id="arenaGrowth" class="growthKey" aria-label="打开技能成长" title="技能成长" hidden></button><button id="arenaTower" aria-label="点塔" title="攻击最近的敌方建筑"></button><button id="arenaCreep" aria-label="补兵" title="优先补兵，附近无敌兵时攻击野怪"><span>补兵</span></button><button id="arenaDeny" aria-label="反补"><span>反补</span></button><button id="arenaStop" aria-label="停止"><span>S</span></button><button id="arenaAttack" aria-label="普攻" title="优先攻击敌方英雄">普攻</button></div></section>
 <section id="arenaTools" hidden><button id="runeTake" hidden><img alt=""><span></span></button><div id="itemDock"><div id="arenaTake" role="group" aria-label="附近可拾取物品" hidden></div><div id="arenaStatuses" class="statusRail" aria-label="英雄状态"></div></div><button id="arenaStatsShade" aria-label="关闭属性面板"></button></section><button id="practiceExit" hidden>大厅</button>
 <section id="arenaModal" hidden role="dialog" aria-modal="true"><article><h2 id="modalTitle"></h2><div id="modalBody"></div><footer id="modalActions"></footer></article></section>
-<link rel="stylesheet" href="match-ui.css"><link rel="stylesheet" href="combat-chrome.css"><link rel="stylesheet" href="home-hall.css"><link rel="stylesheet" href="classic-ui.css"><link rel="stylesheet" href="mobile-battle.css"><link rel="stylesheet" href="cloud-rooms.css"><link rel="stylesheet" href="moonlit-hall.css"><link rel="stylesheet" href="moonlit-draft.css">
+<link rel="stylesheet" href="match-ui.css"><link rel="stylesheet" href="combat-chrome.css"><link rel="stylesheet" href="home-hall.css"><link rel="stylesheet" href="classic-ui.css"><link rel="stylesheet" href="mobile-battle.css"><link rel="stylesheet" href="moonlit-hall.css"><link rel="stylesheet" href="moonlit-draft.css">
   <link rel="stylesheet" href="dota2-theme.css"><link rel="stylesheet" href="kill-callout.css"><link rel="stylesheet" href="allstar/hall.css"></html>

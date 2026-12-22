@@ -33,7 +33,7 @@
   min-height: 64px;
   padding: 7px 16px 7px 10px;
   color: var(--call-text);
-  font-family: var(--d2-sans, system-ui, -apple-system, "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif);
+  font-family: var(--font-sans);
   text-align: left;
   background: var(--call-bg);
   border: 1px solid var(--call-border);
@@ -47,21 +47,21 @@
 }
 
 .killCallout.is-self {
-  --call-accent: var(--d2-brass, #c6a45d);
-  --call-accent-soft: var(--d2-brass-hi, #e3c888);
+  --call-accent: var(--brass);
+  --call-accent-soft: var(--brass-hi);
   --call-border: rgba(201, 170, 96, 0.5);
 }
 
 .killCallout.is-enemy {
-  --call-accent: var(--d2-dire, #c64736);
+  --call-accent: var(--dire);
   --call-accent-soft: #f3a392;
   --call-border: rgba(198, 71, 54, 0.52);
   --call-bg: linear-gradient(90deg, rgba(30, 19, 17, 0.97), rgba(20, 14, 13, 0.95) 58%, rgba(16, 12, 12, 0.93));
 }
 
 .killCallout.is-team:not(.is-enemy) {
-  --call-accent: var(--d2-brass, #c6a45d);
-  --call-accent-soft: var(--d2-brass-hi, #e3c888);
+  --call-accent: var(--brass);
+  --call-accent-soft: var(--brass-hi);
 }
 
 .killCallout.is-out {
@@ -103,7 +103,7 @@
   display: block;
   overflow: hidden;
   color: var(--call-accent-soft);
-  font-family: var(--d2-serif, "Cinzel", "Optima", "Songti SC", Georgia, serif);
+  font-family: var(--font-serif);
   font-size: 11px;
   font-weight: 600;
   line-height: 1;
@@ -155,7 +155,7 @@
 
 .killCallout.is-self .killCallout__role,
 .killCallout.is-team:not(.is-enemy) .killCallout__role {
-  color: var(--d2-brass-hi, #e3c888);
+  color: var(--brass-hi);
 }
 
 .killCallout__hero {

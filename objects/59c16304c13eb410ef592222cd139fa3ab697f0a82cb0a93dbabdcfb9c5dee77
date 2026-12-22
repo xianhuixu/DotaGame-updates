@@ -1,0 +1,32 @@
+/* The hall is one illustrated scene; the dock stays clear of the central character. */
+#arenaHome {
+  --hall-gold:#e3c48c;
+  --hall-line:rgb(222 206 167 / 30%);
+  --hall-left:max(4vw,env(safe-area-inset-left));
+  --hall-right:max(4vw,env(safe-area-inset-right));
+  --hall-bottom:max(12px,env(safe-area-inset-bottom));
+  --hall-dock:clamp(60px,16vh,100px);
+  background:#18262a url(hall-nevermore.webp) center 40% / cover no-repeat;
+  color:#f6f2e6; isolation:isolate;
+}
+#arenaHome::before {
+  content:"";position:absolute;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,#0a141ae8,rgba(12,25,30,.47) 23%,transparent 45%),
+    linear-gradient(0deg,#091318d9,transparent 36%,transparent 80%,#0c141951);
+}
+#arenaHome button {touch-action:manipulation;cursor:pointer}
+#arenaHome button:focus-visible {outline:2px solid ivory;outline-offset:3px}
+#arenaHome #hallSettings {display:flex;align-items:center;gap:8px;font-size:13px}
+#arenaHome #hallTrial {margin-top:8px;min-height:44px;padding:0;background:none;border:0;color:#f1d39a;font-size:13px}
+#hallTrial span {padding-left:8px}
+#homeNotice {position:absolute;bottom:calc(var(--hall-dock) + var(--hall-bottom) + 6px);left:var(--hall-left);max-width:90%;background:#0d1a20e8;color:#ffe4b3;padding:6px 12px;margin:0;font-size:13px}
+#homeNotice:empty {display:none}
+@media (max-height:345px){#arenaHome{--hall-dock:52px;--hall-bottom:max(4px,env(safe-area-inset-bottom))}#arenaHome #hallTrial{margin:0}}
+#hallFaces{display:flex;align-items:center;padding:8px 0 0}
+#hallFaces img{width:clamp(24px,6.8vh,44px);aspect-ratio:1;object-fit:cover;border:1px solid #a29679;border-radius:4px;background:#131d20;margin-right:4px}
+#arenaModal[data-panel=trial] article{width:min(800px,92vw)}
+.trialRoster{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#arenaModal .trialRoster button{display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:center;column-gap:8px;min-height:64px;padding:8px;text-align:left;background:#192c38;border:1px solid #435563;border-radius:4px;color:#f1e8d5}
+.trialRoster img{width:clamp(32px,8vh,54px);aspect-ratio:1;object-fit:cover;grid-row:span 2}
+.trialRoster strong,.trialRoster small{display:block;line-height:1.25}.trialRoster strong{font-size:13px}.trialRoster small{font-size:10px;color:#c0c8cc}
+@media(max-width:760px){#arenaModal .trialRoster button{display:flex;flex-direction:column;gap:3px;text-align:center;padding:5px}.trialRoster{gap:4px}}

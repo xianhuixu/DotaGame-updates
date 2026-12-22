@@ -21,8 +21,7 @@
   transition:filter .13s,transform .16s;-webkit-tap-highlight-color:transparent;
 }
 #arenaShell .allstar button:active:not(:disabled){filter:brightness(1.6);transform:scale(.94);transition-duration:40ms}
-@media(hover:hover){#arenaShell .allstar button:hover{filter:brightness(1.25);color:#fff8de}}
-.allstar button svg,.allstar form svg{display:block;width:1.42em;height:1.42em;fill:none;stroke:var(--rim);stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+@media(hover:hover){#arenaShell .allstar button:hover{filter:brightness(1.25);color:#fff8de}}.allstar button svg {display:block;width:1.42em;height:1.42em;fill:none;stroke:var(--rim);stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #arenaShell #starStage{background:#081622;isolation:isolate}
 .starArt,.starArt img,.starShade,.starEmbers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .starArt img{opacity:0;object-fit:cover;transition:opacity 0s 1.25s}
@@ -95,7 +94,7 @@
 #arenaShell #arenaHome.allstar #hallFaces button[aria-pressed=true]{background:#ffe4a1;outline:1px solid #e2aa55;outline-offset:2px;box-shadow:0 0 15px #ff972485}
 #arenaShell #arenaHome.allstar #hallFaces img{margin:0;width:100%;height:100%;object-fit:cover;border-radius:50%;border:1px solid #130f0a;background:#16273a;box-shadow:none}
 #arenaHome.allstar aside{position:absolute;right:var(--right);bottom:calc(var(--dock) + var(--safe) + 6vh);max-width:35vw;text-align:right}
-#arenaShell #arenaHome.allstar aside :is(#resumeRoom,#homeNotice){margin:0;padding:.65em 1em;position:static;background:#07131de6;color:#ffe0a5;font:clamp(12px,3vh,18px)/1.45 system-ui}
+#arenaShell #arenaHome.allstar aside :is(#homeNotice){margin:0;padding:.65em 1em;position:static;background:#07131de6;color:#ffe0a5;font:clamp(12px,3vh,18px)/1.45 system-ui}
 #arenaHome.allstar #homeNotice:empty{display:none}
 #arenaShell .allstar footer{
   bottom:0;height:calc(var(--dock) + var(--safe));padding-bottom:var(--safe);
@@ -103,7 +102,7 @@
 }
 .allstar footer:before{bottom:auto;top:0}
 #arenaShell .allstar footer button{height:90%;flex:1;gap:.85vw;font:600 clamp(13px,min(1.97vw,4.3vh),32px)/1.2 var(--serif);letter-spacing:.09em}
-#arenaShell .allstar footer button:nth-child(2){flex:1.14}
+#arenaShell .allstar footer #soloRoom{flex:1.14}
 .allstar footer button:not(:first-child,:last-child):before{content:"";position:absolute;left:0;width:1px;height:55%;background:linear-gradient(transparent,#cfb17f9e,transparent)}
 .allstar footer button:not(:last-child) svg{width:1.78em;height:1.78em;stroke-width:1.45;stroke:#f1cd87;filter:drop-shadow(0 0 .4em #f9b75443)}
 #arenaShell .allstar .starStart{
@@ -120,17 +119,12 @@
 #arenaShell .allstar .starStart:after{inset:7% 4%;background:linear-gradient(106deg,transparent 36%,#fff7c573,transparent 63%) -120% 0/45% 100% no-repeat;animation:starShine 6s infinite}
 @keyframes starShine{0%,68%{background-position:-120% 0}96%,100%{background-position:220% 0}}
 #arenaShell #arenaHome.allstar #soloRoom{flex:0 0 32%;height:96%;aspect-ratio:auto;margin:0 0 2vh 2vw;padding:0;font-size:clamp(19px,min(3.08vw,6.2vh),48px);gap:1vw}
+#arenaShell #arenaHome.allstar #customRoom{flex:0 1 auto;padding:0 1.4vw;color:#f1d39a;font-size:clamp(12px,min(1.7vw,3.4vh),24px)}
+#customRoom svg{width:1.5em;height:1.5em}
 #soloRoom.starStart>*{visibility:visible}
 #soloRoom.starStart small{display:block;font:600 max(10px,.39em)/1.15 Georgia,serif;color:#ffe7a2;letter-spacing:.18em;margin-top:.38em}
 #soloRoom.starStart .starBlades{width:1.58em;height:1.58em;fill:#ffe29b;stroke:#fff5cb;stroke-width:1;filter:drop-shadow(0 2px 2px #490900)}
 #starStage.login .starBrand{top:32%}
-#enterArena{position:absolute;top:54%;left:var(--center);width:calc(var(--brand) * .94);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2.3vh;pointer-events:auto}
-#enterArena label{display:flex;align-items:center;gap:1vw;padding:0 1em;width:90%;height:max(34px,9vh);color:var(--rim);background:linear-gradient(90deg,#071520ba,#081117e6,#071520ba);border:1px solid #cd995f96}
-#battleAlias{background:none;padding:0;min-width:0;width:100%;outline:0;border:none;color:var(--pale);font:500 clamp(13px,3.5vh,24px) var(--serif)}
-#battleAlias::placeholder{color:#c9bda3}
-#arenaShell #enterArena .starStart{font-size:min(3vw,5.2vh);width:100%;height:max(42px,13vh);letter-spacing:.24em;padding-left:.24em}
-#enterArena small,.starEdition{font:clamp(10px,min(1.45vw,2.6vh),18px) system-ui;color:#e1d4be;letter-spacing:.06em;text-shadow:0 1px 4px #000}
-.starEdition{position:absolute;left:var(--left);bottom:max(4vh,var(--safe));color:var(--rim)}
 #starStage.login .starReel{bottom:max(2vh,var(--safe))}
 @media(max-aspect-ratio:3/2){
   #arenaShell .allstar{--brand:38vw}
@@ -162,7 +156,7 @@
 }
 @media(max-height:320px){
   #arenaShell .allstar{--brand:51vh;--dock:52px}
-  #enterArena small,.starEdition,.starSubtitle{display:none}
+  .starSubtitle {display:none}
   #arenaShell #arenaHome.allstar article{bottom:calc(var(--dock) + var(--safe) + 2vh)}
 }
 @media(prefers-reduced-motion:reduce){

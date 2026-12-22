@@ -1,0 +1,199 @@
+#arenaHome{background:#09151c;overflow:hidden}
+#arenaHome::before,#arenaHome::after{display:none}
+#arenaHome{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#09151c url(ref-ui/hall-landscape.webp) center/cover}
+
+#homeNotice:empty{display:none}
+
+/* Hall guides: use percentages and viewport units throughout for older WebViews. */
+#arenaModal[data-panel=recipes]{padding:0;background:#081831 url(ref-ui/hall-landscape.webp) center/cover}
+#arenaModal[data-panel=recipes] article,#arenaModal[data-panel=recipes] #modalBody{
+  width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;background:none;overflow:hidden;border:0;box-shadow:none
+}
+#arenaModal[data-panel=recipes] #modalTitle,#arenaModal[data-panel=recipes] footer,.guide [hidden]{display:none!important}
+#catalog.guide,#modalBody .guide{
+  --pad:1.6vh;--edge:#6396cb;--cream:#ffdfa0;--size:3.3vh;
+  position:fixed;z-index:10;top:0;left:0;right:0;bottom:0;
+  top:env(safe-area-inset-top,0px);left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);
+  color:#fff5d9;font:14px/1.35 system-ui,sans-serif;font-size:var(--size);text-shadow:0 1px 3px #000;
+  -webkit-text-size-adjust:100%;background:linear-gradient(#021331cc,transparent 44%,#04143196)
+}
+@supports (font-size:clamp(11px,3.3vh,19px)){
+  #catalog.guide,#modalBody .guide{--size:clamp(11px,3.3vh,19px)}
+}
+.guide header,.guideShelf,.guideHero,.guideRecipe{position:absolute;pointer-events:auto}
+.guide header{top:1.5%;height:12%;left:2%;right:2%;display:flex;align-items:center;justify-content:space-between}
+.guide header b{position:absolute;left:50%;transform:translateX(-50%);font:bold 6.1vh serif;letter-spacing:.08em;color:var(--cream)}
+.guide header b:before,.guide header b:after{position:absolute;top:50%;width:8vw;height:1px;content:'';background:linear-gradient(90deg,transparent,#ffe9aa)}
+.guide header b:before{right:110%}.guide header b:after{left:110%;transform:rotate(180deg)}
+#catalog.guide button,#modalBody .guide button,.guide #filter,#modalBody .guide input{
+  margin:0;min-width:0;min-height:0;padding:.32em .65em;border:1px solid var(--edge);border-radius:5px;
+  font:inherit;color:inherit;text-shadow:inherit;background:linear-gradient(#224675,#0b1e40 55%,#183c66);box-shadow:inset 0 1px 3px #9dcfff69
+}
+#catalog.guide header button,#modalBody .guide header button{width:14%;font-size:1.23em;color:var(--cream);height:95%}
+.guide #filter,#modalBody .guide input{width:23%;height:90%;background:#04152ee6;user-select:text;-webkit-user-select:text}
+.guide input::placeholder{color:#d3e0f4}
+.guideShelf,.guideRecipe, #motions,#skillSheet{
+  border:1px solid var(--edge);border-radius:9px;background:linear-gradient(145deg,#0a2345f7,#04142deb 70%,#11345aeb);
+  box-shadow:inset 0 1px 2px #b9edff,inset 0 0 12px #357ec466,0 3px 9px #0006
+}
+.guideShelf,.guideHero,.guideRecipe{top:15%;bottom:2.5%;padding:var(--pad);min-height:0}
+.guideShelf{left:2%;width:45%;display:flex;flex-direction:column}
+.guideShelf nav{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:1vh;height:13%;flex:none;margin-bottom:1vh}
+#catalog.guide nav button,#modalBody .guide nav button{padding:0;font-weight:bold;font-size:1.1em}
+#catalog.guide button[aria-pressed=true],#modalBody .guide button[aria-pressed=true],#catalog.guide #choose{
+  border-color:#ffdf82;background:linear-gradient(#9b5b1b,#5c320a 65%,#bd7319);box-shadow:inset 0 0 6px #ffc34a,0 0 5px #ffb03294;color:#fff6d7
+}
+.guideGrid,.guideRecipe, #motions,#skillSheet{overflow-x:hidden;overflow-y:auto;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#5881ad transparent}
+.guideGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.3vh;align-content:start;padding:1vh;flex:1}
+#modalBody .guide .guideGrid button{
+  display:block;position:relative;overflow:hidden;padding:0;height:20vh;background:#0b2142;border-radius:6px
+}
+.guideGrid img{display:block;width:100%;height:100%;object-fit:cover}
+.guideGrid span{position:absolute;bottom:0;left:0;right:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:.22em 1px;background:#061328e8;font-size:.95em}
+.guideGrid button[aria-pressed=true] span{background:#633705ef;color:#ffe7a9}
+.guideGrid button[aria-pressed=true]:after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;box-shadow:inset 0 0 7px 2px #ffbe40;border:1px solid #ffdc74}
+.guideShelf p{text-align:center;position:absolute;top:40%;width:95%}
+.guideRecipe{left:48.5%;right:2%}
+.recipeInfo strong{display:block;font:bold 5.2vh/1.15 serif;color:var(--cream)}
+.recipeInfo{min-height:25vh;padding:1vh;line-height:1.55}
+.recipeInfo img{float:right;height:20vh;width:20vh;margin:0 0 1vh 2vh;border:1px solid #dba954;border-radius:7px;box-shadow:0 0 12px #2478cd}
+.recipeInfo p{margin:.4em 0;color:#deebff}
+.guideRecipe b{display:block;color:var(--cream);margin-top:.25em}
+.guideRecipe h3{clear:both;border-top:1px solid #5784af;color:#ffe8ac;font-size:1.12em;padding:.6em 0;margin:.4em 0;text-align:center}
+.recipeParts{display:flex;flex-wrap:wrap;justify-content:center}
+#modalBody .guide .recipeParts button{width:31%;padding:.4em .2em;margin:1%;background:#091d38;font-size:.95em}
+.recipeParts img{display:block;width:11vh;height:11vh;margin:0 auto .3em;border:1px solid #edc17c;border-radius:4px}
+@media(max-width:700px),(max-aspect-ratio:3/2){
+  .guideGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .guide header b:before,.guide header b:after{display:none}
+  .guide header b{font-size:4.7vh}
+  #catalog.guide header button,#modalBody .guide header button{width:20%;padding:0}
+
+}
+
+.guideRecipe h3:first-of-type+.recipeParts{padding-top:1.5vh}
+.guideRecipe h3:first-of-type+.recipeParts button{position:relative}
+.guideRecipe h3:first-of-type+.recipeParts button:before{content:'';position:absolute;left:50%;bottom:100%;width:1px;height:2vh;background:#ddba73}
+.guideRecipe h3:first-of-type+.recipeParts button:after{content:'';position:absolute;left:-4%;width:108%;bottom:calc(100% + 2vh);height:1px;background:#ddba73}
+.guideRecipe h3:first-of-type+.recipeParts button:first-child:after{left:50%;width:54%}
+.guideRecipe h3:first-of-type+.recipeParts button:last-child:after{width:54%}
+.guideRecipe h3:first-of-type+.recipeParts button:only-child:after{display:none}
+/* Hero collection and full-screen model viewer */
+#catalog.guide{background:#061326;pointer-events:auto}
+#catalog.guide:before{content:'';position:fixed;top:0;right:0;bottom:0;left:0;background:linear-gradient(#03112355,#031329e8),url(ref-ui/hall-landscape.webp) center/cover;pointer-events:none}
+#catalog.guide header{height:13%;top:0;display:flex;justify-content:flex-start;align-items:center;border-bottom:1px solid #ebc37780}
+#catalog.guide #leave,#catalog.guide nav button{
+  border:0;border-radius:0;box-shadow:none;background:none;padding:0;height:100%;font:600 4.1vh serif
+}
+#catalog.guide #leave{font:7.5vh/1 serif;width:7vh;min-width:36px;color:#ffe1a0}
+#catalog.guide header b{position:static;transform:none;padding-left:1.8vh;border-left:1px solid #dba761;font:600 4.7vh/1.1 serif;white-space:nowrap}
+#catalog header b:before,#catalog header b:after{display:none}
+#catalog nav{display:flex;height:100%;flex:1;margin:0 4%}
+#catalog.guide nav button{flex:1;position:relative;color:#d4e0ed;white-space:nowrap}
+#catalog.guide nav button[aria-pressed=true]{color:#ffe5b8;background:linear-gradient(transparent,#dab27438);border-bottom:2px solid #ffe3a7;text-shadow:0 0 9px #ffb452}
+#catalog.guide nav button[aria-pressed=true]:after{content:'';position:absolute;bottom:-4px;left:48%;width:6px;height:6px;background:#ffe9c2;transform:rotate(45deg);box-shadow:0 0 8px #ffb94f}
+#catalog.guide #filter{width:18%;height:72%;border-radius:5vh;border-color:#bba073;font-size:.98em;padding:0 1em;box-shadow:none}
+#catalog .guideShelf{left:1%;right:1%;top:14%;width:auto;bottom:0;background:none;padding:0;border:0;box-shadow:none}
+#roster.guideGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:1.45vh;padding:1.5vh;grid-auto-rows:40vh;grid-auto-rows:calc(40vh - env(safe-area-inset-bottom,0px) * .44 - env(safe-area-inset-top,0px) * .44)}
+#catalog.guide #roster button{
+  --tint:#147898;position:relative;padding:0;border:1px solid #ba9960;border-radius:1.7vh;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 38%,var(--tint),transparent 73%),linear-gradient(155deg,#10243f,#050e22);
+  box-shadow:inset 0 0 10px #040d2380,0 3px 5px #0005
+}
+#catalog #roster button[data-attr=STR]{--tint:#ae4430}
+#catalog #roster button[data-attr=AGI]{--tint:#188580}
+#catalog #roster button:nth-child(4n){--tint:#654cb2}
+#catalog #roster button:nth-child(7n){--tint:#ad6e2d}
+#catalog #roster img:first-child{position:absolute;top:0;left:0;height:100%;width:100%;object-position:center top}
+#catalog #roster .guideBadge{position:absolute;left:4%;top:3%;height:6vh;width:6vh;object-fit:contain;background:#021027db;border:1px solid #f7d28b;border-radius:50%;padding:.55vh}
+#catalog #roster span{padding:6vh 0 1.8vh;background:linear-gradient(transparent,#091327f5 65%);font:bold 3.8vh/1.15 serif;color:#ffebc8}
+#catalog.guide #roster button:active{border-color:#ffebaa;transform:scale(.98)}
+#catalog.guide.inspecting{pointer-events:none;background:none}
+#catalog.inspecting header nav,#catalog.inspecting #filter{display:none}
+#catalog.inspecting header{right:auto;border:none}
+#catalog .guideHero{top:0;bottom:0;left:0;right:0;pointer-events:none}
+.guideBio,.guideSpells,#showMotions,#choose,#skillSheet,#motions{position:absolute;pointer-events:auto}
+.guideBio{left:5%;top:22%;width:29%}
+#heroName{font:bold 6.8vh/1.15 serif;color:var(--cream);display:block}
+#heroName small{display:block;font:normal 3.2vh/1.6 system-ui;color:#c5def5}
+#catalogStats p{margin:.35em 0 .55em;letter-spacing:.12em;color:#c7e3ff}
+#catalogStats span{display:flex;align-items:center;height:9vh;font-size:1.08em;border-top:1px solid #d8c29650}
+#catalogStats img{width:5vh;height:5vh;object-fit:contain;margin-right:.7em}
+#catalogStats .primary{color:#ffda84}
+#catalog.guide #showMotions{left:5%;bottom:7%;height:11vh;width:31vh;max-width:28%;min-height:36px}
+#motions{left:4%;bottom:20%;width:32%;max-height:60%;padding:.5em;z-index:2}
+#catalog.guide #motions button{margin:2px}
+.guideSpells{right:3%;width:28%;top:19%;bottom:6%;display:flex;flex-direction:column}
+.guideSpells h3{margin:0 0 2vh;color:var(--cream);font:600 4.3vh serif;display:flex;align-items:center}
+.guideSpells h3:after{content:'';margin-left:1em;height:1px;flex:1;background:linear-gradient(90deg,#cbab76,transparent)}
+#skillRow{display:flex;justify-content:space-between;flex:none;padding:1vh 0 2vh}
+#catalog.guide #skillRow button{width:11vh;height:11vh;max-width:23%;padding:0;border-radius:50%;overflow:hidden;border:1px solid #d1af78}
+#skillRow img{width:100%;height:100%;object-fit:cover;display:block}
+#skillRow .catalogSkillIcon{margin:0}
+#catalog.guide #skillRow button[aria-pressed=true]{box-shadow:0 0 0 2px #ffe8ab,0 0 12px #ffd16b}
+#skillBrief,#catalogSkills{min-height:0;flex:1;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;line-height:1.6}
+#skillBrief strong{display:block;font:bold 4.1vh/1.4 serif;color:#ffe8bb;border-bottom:1px solid #d8c29659;padding-bottom:.25em}
+#skillBrief small{margin-left:.6em;padding:.1em .4em;font:normal .72em system-ui;border:1px solid #b39359;border-radius:3px}
+#skillBrief p{margin:.45em 0;color:#d5e6fc}
+#catalog.guide #skillData{color:#9ccff8;background:none;box-shadow:none;border:0;align-self:flex-start;padding:.55em 0}
+#catalog.guide #choose{position:relative;flex:none;align-self:center;width:100%;height:11vh;min-height:36px;max-width:48vh}
+
+#skillSheet{right:2%;top:8%;bottom:6%;width:43%;padding:2vh;display:flex;flex-direction:column;z-index:3}
+#dismissSkills{align-self:flex-end}
+#catalogSkills{max-height:none;white-space:pre-line}
+#catalogSkills summary{cursor:pointer;padding:.4em;color:#ffde99}
+@media(max-width:650px),(max-aspect-ratio:3/2){
+  #roster.guideGrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #catalog.guide header b{font-size:3.7vh}
+  #catalog.guide nav button{font-size:3.3vh}
+  #catalog nav{margin:0 2%}
+  #catalog #roster span{font-size:3.2vh}
+  #heroName{font-size:5vh}
+  #catalog.guide #skillRow button{width:7.9vh;height:7.9vh}
+  .guideSpells{width:31%;right:2%}
+}
+
+#catalog.guide.inspecting:before{background:linear-gradient(90deg,#03142970,transparent 36%,transparent 63%,#03142959)}
+#catalog .guideBio,#catalog .guideSpells,#catalog header{z-index:1}
+#catalog #skillSheet{z-index:4}
+
+/* Artwork from the 1672×941 detail mockup. Keep native button hit boxes
+   independent of the cut corners and retain text for assistive technology. */
+#catalog.guide.artReady #leave,#catalog.guide.artReady #choose,#catalog.guide.artReady #showMotions{
+  color:transparent;text-shadow:none;background:none;border:none;box-shadow:none;padding:0
+}
+#catalog.guide.artReady #leave{position:relative;min-width:40px}
+#catalog.artReady #leave:before,#catalog.artReady #choose:before,#catalog.artReady #showMotions:before{
+  content:'';display:block;position:absolute;pointer-events:none;
+  background-image:url(ref-ui/guide/controls.webp);background-repeat:no-repeat
+}
+#catalog.artReady #leave:before{
+  width:4.4vh;height:6vh;top:50%;left:50%;transform:translate(-50%,-50%);
+  background-size:5573.33333% 2295.12195%;background-position:3.04507% 2.00000%;
+  -webkit-clip-path:polygon(2% 50%,99% 0,99% 26%,54% 50%,99% 81%,99% 100%);
+  clip-path:polygon(2% 50%,99% 0,99% 26%,54% 50%,99% 81%,99% 100%)
+}
+#catalog.artReady #choose:before{
+  width:100%;height:0;padding-top:20.98%;left:0;top:50%;transform:translateY(-50%);
+  background-size:433.16062% 1161.72840%;background-position:94.40124% 81.97674%;
+  -webkit-clip-path:polygon(0 50%,4% 36%,7% 5%,9% 1%,91% 1%,93% 5%,96% 36%,100% 50%,96% 64%,93% 95%,91% 99%,9% 99%,7% 95%,4% 64%);clip-path:polygon(0 50%,4% 36%,7% 5%,9% 1%,91% 1%,93% 5%,96% 36%,100% 50%,96% 64%,93% 95%,91% 99%,9% 99%,7% 95%,4% 64%)
+}
+#catalog.artReady #showMotions:before{
+  width:100%;height:0;padding-top:25%;left:0;top:50%;transform:translateY(-50%);
+  background-size:696.66667% 1568.33333%;background-position:5.72626% 85.81158%;
+  -webkit-clip-path:polygon(0 50%,8% 1%,92% 1%,100% 50%,92% 99%,8% 99%);clip-path:polygon(0 50%,8% 1%,92% 1%,100% 50%,92% 99%,8% 99%)
+}
+
+#catalog.guide.artReady #choose,#catalog.guide.artReady #showMotions{filter:drop-shadow(0 2px 4px #0008)}
+#catalog #catalogStats p{display:flex;align-items:center}
+#catalog #catalogStats p:after{content:'';margin-left:.7em;width:35%;height:1px;background:linear-gradient(90deg,#d6b471,transparent)}
+#catalog #skillRow button[aria-pressed=true]{position:relative;overflow:visible}
+#catalog #skillRow img{border-radius:50%}
+#catalog #skillRow button[aria-pressed=true]:after{content:'';position:absolute;top:108%;left:41%;border:1vh solid transparent;border-top:0;border-bottom:1.2vh solid #ffe7a8}
+#catalog #skillBrief{margin-top:1vh}
+#catalog #skillBrief small{background:#543b20bf;color:#ffe3ad}
+#catalog.guide #skillData{font-size:.93em;color:#ead6a5}
+
+#catalog #skillRow img{object-fit:cover;transform:scale(1.01)}
+#catalog.guide #showMotions[aria-expanded=true]{filter:drop-shadow(0 0 5px #ffe39a)}
+#catalog #heroName{text-shadow:0 2px 6px #020916}

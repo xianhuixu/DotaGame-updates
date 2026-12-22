@@ -1,0 +1,94 @@
+/* ==========================================================================
+   Design tokens — the single :root source for the whole scene.
+
+   Palette: dark-fantasy obsidian base + antique brass + ivory. Every other
+   stylesheet consumes these names instead of declaring its own :root block.
+   Layout tokens (--hud-*, --mini, --face, --pad-unit, --bar-key) stay in
+   mobile-battle.css because they are per-breakpoint geometry, not design
+   tokens; they are still expressed through the type and spacing scale here.
+
+   Performance contract: the in-game HUD (#arenaHud, #lane) and any component
+   refreshed every frame must not use backdrop-filter, large blurred shadows or
+   stacked translucent layers. Tokens below only provide flat fills, 1px
+   hairlines and short text shadows.
+   ========================================================================== */
+
+:root {
+  /* ---- Base surfaces (dark fantasy obsidian) ---- */
+  --void: #080b0e;
+  --surface: #0f141a;
+  --surface-raised: #171e27;
+  --surface-sunken: #0a0e13;
+  --scrim: rgba(8, 11, 14, 0.88);
+
+  /* ---- Accent: antique brass + ivory ---- */
+  --brass: #c6a45d;
+  --brass-hi: #e3c888;
+  --brass-deep: #8a6a34;
+  --ivory: #ede6d6;
+  --muted: #98a2ac;
+  --ink: #0b0e12;
+
+  /* ---- Semantic / faction colours ---- */
+  --radiant: #4fa686;
+  --dire: #c64736;
+  --health: #4fa35a;
+  --mana: #2f6fb8;
+  --xp: #b98a3a;
+  --warn: #e0a43a;
+  --danger: #d2553f;
+
+  /* ---- Hairlines ---- */
+  --line: rgba(204, 178, 124, 0.24);
+  --line-strong: rgba(204, 178, 124, 0.56);
+  --line-subtle: rgba(236, 232, 222, 0.11);
+
+  /* ---- Typography ---- */
+  --font-sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-serif: "Noto Serif CJK SC", "Songti SC", "STSong", Georgia, serif;
+
+  --fs-2xs: clamp(9px, 2.05vh, 12px);
+  --fs-xs: clamp(10px, 2.35vh, 13px);
+  --fs-sm: clamp(11px, 2.6vh, 15px);
+  --fs-md: clamp(12px, 3vh, 17px);
+  --fs-lg: clamp(14px, 3.6vh, 21px);
+  --fs-xl: clamp(17px, 4.5vh, 26px);
+  --fs-2xl: clamp(22px, 6vh, 40px);
+
+  /* ---- Corner radius ---- */
+  --radius-none: 0;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+
+  /* ---- Spacing scale ---- */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 12px;
+  --space-6: 16px;
+  --space-7: 20px;
+  --space-8: 28px;
+
+  /* ---- Layering ---- */
+  --z-hud: 4;
+  --z-shell: 7;
+  --z-guide: 10;
+  --z-modal: 12;
+  --z-loading: 14;
+  --z-cast: 18;
+  --z-debug: 9000;
+
+  /* ---- Touch targets ---- */
+  --touch-min: 44px;
+  --touch-combat: 48px;
+  --touch-gap: 8px;
+
+  /* ---- Safe area (notch / rounded corners) ---- */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}

@@ -1,0 +1,943 @@
+/* ==========================================================================
+   Dota 2 Source 2 / Reborn Editorial Theme + Xiaomi 18 Fold Ergonomics
+   Restrained Obsidian Slate, 1px Metallic Hairlines, Antique Aegis Brass
+
+   All values come from tokens.css; this file only maps them onto the
+   existing component classes.
+   ========================================================================== */
+
+/* Global Typography & Focus */
+#loadingScreen, #arenaShell, #arenaModal, #arenaHud, #catalog, #lane, #historyPage, #practiceExit {
+  font-family: var(--font-sans);
+  color: var(--ivory);
+}
+:is(#arenaShell, #arenaModal, #arenaHud, #catalog, #lane, #historyPage) :is(h1, h2, h3, #draftName, #heroName) {
+  font-family: var(--font-serif);
+  letter-spacing: 0.06em;
+  text-shadow: none !important;
+}
+button:focus-visible {
+  outline: 1px solid var(--brass-hi) !important;
+  outline-offset: -2px;
+}
+
+/* --------------------------------------------------------------------------
+   1. Loading Screen — Editorial Scrim & Hairline Brass Track
+   -------------------------------------------------------------------------- */
+#loadingScreen.battleBackdrop::before {
+  background:
+    linear-gradient(90deg, rgba(8, 11, 14, 0.96) 0%, rgba(8, 11, 14, 0.72) 45%, rgba(8, 11, 14, 0.18) 100%),
+    linear-gradient(0deg, rgba(8, 11, 14, 0.92) 0%, transparent 55%) !important;
+}
+#loadingScreen .loadCard small {
+  color: var(--brass) !important;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+#loadingScreen .loadCard h1 {
+  font-family: var(--font-serif);
+  color: var(--ivory);
+  font-weight: 700;
+}
+#loadingScreen .loadLine {
+  color: var(--ivory) !important;
+  text-shadow: none !important;
+  font-variant-numeric: tabular-nums;
+}
+#loadingScreen .loadingTrack, #matchEntry .loadingTrack {
+  background: rgba(255, 255, 255, 0.10) !important;
+  height: 3px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+#loadingScreen .loadingTrack::before, #loadingScreen .loadingTrack::after,
+#matchEntry .loadingTrack::before, #matchEntry .loadingTrack::after {
+  display: none !important;
+}
+#loadingScreen .loadingTrack i, #matchEntry .loadingTrack i {
+  background: var(--brass-hi) !important;
+  height: 100% !important;
+  top: 0 !important;
+  box-shadow: none !important;
+}
+
+#loadingScreen.battleBackdrop { background:#081317 var(--startup-art, url(allstar/dragons.webp)) 50% 38% / cover no-repeat !important; }
+/* --------------------------------------------------------------------------
+   3. Hero Draft & Match Entry (#arenaLobby, #matchEntry)
+   -------------------------------------------------------------------------- */
+#arenaLobby, #matchEntry {
+  background:
+    linear-gradient(180deg, rgba(8, 11, 14, 0.86) 0%, rgba(10, 14, 19, 0.82) 55%, rgba(8, 11, 14, 0.94) 100%),
+    url(hall-dota2-bg.webp) center/cover !important;
+}
+#arenaLobby .arenaHeader {
+  background: rgba(9, 12, 16, 0.92) !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+#arenaLobby .arenaHeader h2 {
+  color: var(--ivory) !important;
+  font-weight: 700;
+}
+#arenaLobby::before {
+  background: rgba(11, 15, 20, 0.92) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+#arenaLobby .teamList {
+  background: rgba(11, 16, 21, 0.92) !important;
+  border: 1px solid var(--line-subtle) !important;
+  border-top: 2px solid var(--radiant) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+#arenaLobby .teamList.scourge {
+  border-color: var(--line-subtle) !important;
+  border-top: 2px solid var(--dire) !important;
+  background: rgba(16, 12, 14, 0.92) !important;
+}
+#arenaLobby .teamList h3 {
+  color: var(--radiant) !important;
+  font-size: 3.1vh !important;
+  border-bottom: 1px solid var(--line-subtle);
+}
+#arenaLobby .teamList.scourge h3 {
+  color: var(--dire) !important;
+}
+#arenaLobby .teamList button {
+  border-radius: 2px !important;
+  border: 1px solid transparent !important;
+  border-bottom: 1px solid var(--line-subtle) !important;
+  background: transparent !important;
+}
+#arenaLobby .teamList button.mine {
+  background: rgba(198, 164, 93, 0.14) !important;
+  border-color: var(--brass) !important;
+  outline: none !important;
+}
+#arenaLobby #draftFilters button {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line-subtle) !important;
+  color: var(--muted) !important;
+  border-radius: 0 !important;
+}
+#arenaLobby #draftFilters button[aria-pressed="true"] {
+  background: rgba(198, 164, 93, 0.12) !important;
+  border-bottom: 2px solid var(--brass-hi) !important;
+  color: var(--brass-hi) !important;
+}
+#arenaLobby #draftFilters {
+  left: 21.5% !important;
+  right: 43% !important;
+  top: 11.5% !important;
+  height: 6% !important;
+  gap: 0 !important;
+}
+#arenaLobby #draftRoles {
+  position: absolute;
+  left: 21.5%;
+  right: 21.5%;
+  top: 18%;
+  height: 5.6%;
+  display: flex;
+  gap: 4px;
+  z-index: 1;
+}
+#arenaLobby #draftRoles button {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: var(--surface-sunken) !important;
+  border: 1px solid var(--line-subtle) !important;
+  border-radius: 2px !important;
+  color: var(--muted) !important;
+  font-size: clamp(11px, 2.5vh, 15px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#arenaLobby #draftRoles button[aria-pressed="true"] {
+  background: rgba(198, 164, 93, 0.16) !important;
+  border-color: var(--brass) !important;
+  color: var(--brass-hi) !important;
+}
+#draftSearch {
+  top: 11.5% !important;
+  height: 6% !important;
+  left: 60% !important;
+  width: 18.5% !important;
+  background: rgba(8, 11, 14, 0.90) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 2px !important;
+  color: var(--ivory) !important;
+}
+/* 96 heroes: let the grid pack as many columns as the width allows instead of
+   fixing a column count, so a phone shows more rows without shrinking below a
+   comfortable touch target. */
+#arenaLobby #draftHeroes {
+  top: 24.5% !important;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)) !important;
+  grid-template-rows: none !important;
+  grid-auto-rows: max-content !important;
+  gap: 4px !important;
+  padding: 4px !important;
+  align-content: start;
+}
+#arenaLobby #draftHeroes button {
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  font-size: 0;
+  overflow: hidden;
+}
+#arenaLobby #draftHeroes button.mine {
+  border: 2px solid var(--brass-hi) !important;
+  box-shadow: inset 0 0 0 1px rgba(8, 11, 14, 0.9) !important;
+}
+#arenaLobby #draftHeroes button:disabled {
+  opacity: 0.38;
+}
+#draftEmpty {
+  top: 45% !important;
+  left: 0 !important;
+  right: 0 !important;
+  text-align: center;
+  color: var(--muted) !important;
+}
+#arenaLobby #draftHeroes button {
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+#arenaLobby #draftHeroes button.mine {
+  border: 1.5px solid var(--brass-hi) !important;
+  box-shadow: none !important;
+}
+#arenaLobby .pickList {
+  background: rgba(11, 15, 20, 0.94) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+#arenaLobby #draftAttrs {
+  color: var(--brass-hi) !important;
+}
+#arenaLobby #roomAction,
+#arenaLobby:has(#draftTimer[data-timed="true"]) #roomAction,
+#arenaShell .goldButton,
+#arenaModal .goldButton {
+  background: var(--brass) !important;
+  color: #0b0e12 !important;
+  border: 1px solid var(--brass-hi) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  font-weight: 700 !important;
+  text-shadow: none !important;
+}
+#arenaLobby #draftDifficulty, #arenaLobby #aiMix {
+  background: var(--surface) !important;
+  border: 1px solid var(--line-strong) !important;
+  color: var(--brass-hi) !important;
+  border-radius: 2px !important;
+}
+
+#arenaLobby #draftKit {
+  grid-area: 1/3/4/4;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#arenaLobby #draftKit button {
+  min-width: 0;
+  padding: 0;
+  background: var(--surface-sunken) !important;
+  border: 1px solid var(--line-subtle) !important;
+  border-radius: 2px !important;
+  font-size: 0;
+  overflow: hidden;
+}
+#arenaLobby #draftKit button[aria-pressed="true"] {
+  border-color: var(--brass-hi) !important;
+}
+#arenaLobby #draftKit img {
+  display: block;
+  width: clamp(26px, 4.4vw, 44px);
+  height: clamp(26px, 4.4vw, 44px);
+  max-height: none;
+  margin: 0;
+  object-fit: cover;
+}
+#arenaLobby #draftBrief {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  min-height: 2.6em;
+  font-size: clamp(10px, 2.1vh, 13px);
+  line-height: 1.4;
+  color: var(--muted);
+  overflow: hidden;
+}
+#arenaLobby #draftBrief b {
+  display: block;
+  color: var(--brass-hi);
+  font-weight: 600;
+}
+#arenaLobby #draftBrief span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   3b. Custom Computer Match Panel (#arenaModal[data-panel=customRoom])
+   -------------------------------------------------------------------------- */
+#arenaModal[data-panel="customRoom"] article {
+  width: min(92vw, 560px);
+  max-height: 92vh;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+#arenaModal[data-panel="customRoom"] #modalTitle {
+  margin: 0;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--brass-hi);
+  font-size: 18px;
+}
+#arenaModal[data-panel="customRoom"] #modalBody {
+  padding: 8px 16px;
+  overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+#arenaModal[data-panel="customRoom"] footer {
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+  flex: none;
+}
+.customRoom {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+}
+/* Landscape phones are wide but short: two columns keep all six rows on screen
+   instead of hiding the map and training toggles behind a scroll. */
+@media (min-width: 640px) {
+  #arenaModal[data-panel="customRoom"] article {
+    width: min(94vw, 760px);
+  }
+  .customRoom {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 18px;
+    align-items: start;
+  }
+}
+.customRoom section {
+  display: grid;
+  gap: 4px;
+}
+.customRoom section > div:first-child {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.customRoom b {
+  color: var(--ivory);
+  font-size: 14px;
+  font-weight: 600;
+}
+.customRoom small {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0;
+}
+.customRoom .settingOptions {
+  flex-wrap: wrap;
+  border-color: var(--line);
+  border-radius: 2px;
+}
+#arenaModal .customRoom .settingOptions button {
+  flex: 1 1 auto;
+  min-height: 40px;
+  min-width: 64px;
+  padding: 4px 10px;
+  background: var(--surface-sunken);
+  color: var(--muted);
+  font-size: 13px;
+}
+#arenaModal .customRoom .settingOptions button[aria-pressed="true"] {
+  background: rgba(198, 164, 93, 0.16);
+  color: var(--brass-hi);
+  box-shadow: inset 0 -2px var(--brass);
+}
+
+/* --------------------------------------------------------------------------
+   4. In-Game Battle HUD (#arenaHud & #lane) — Source 2 Crisp Tactical Chrome
+
+   Layout contract: the minimap owns the top-left corner, the command pad owns
+   the bottom-right, and the centre stays clear for the fight. Every control
+   keeps a >=44px box (>=48px for the combat keys) with a gap between
+   neighbours. No backdrop-filter, no large blur shadows, no stacked
+   translucent layers — only flat fills, 1px hairlines and short text shadows.
+   -------------------------------------------------------------------------- */
+#arenaHud {
+  /* Keep the pad's own em scale so the command arc does not grow into the
+     centre of the screen; the per-key minimums below are what guarantee the
+     touch size. */
+  --touch-gap: 8px;
+}
+#arenaHud #arenaMini {
+  border: 1px solid var(--line-strong) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  background: #070a0d !important;
+}
+#arenaHud #arenaGlyph, #arenaHud #arenaBuyback {
+  background: rgba(10, 14, 18, 0.92) !important;
+  border: 1px solid var(--brass) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  color: var(--brass-hi) !important;
+  min-height: 44px;
+}
+#arenaHud #arenaGlyph:disabled {
+  border-color: var(--line-subtle) !important;
+  color: var(--muted) !important;
+  opacity: 0.72;
+}
+#arenaHud #hudScoreStrip #arenaClock {
+  background: rgba(9, 12, 16, 0.88) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line-strong) !important;
+  border-radius: 2px !important;
+  color: var(--ivory) !important;
+  min-width: 76px;
+}
+/* mobile-battle.css pins the scoreboard's height with a four-id selector and
+   a strip-relative length, so the floor has to match that specificity. */
+#arenaHud #battleBar #hudScoreStrip #arenaClock {
+  min-height: 44px;
+}
+#arenaHud #battleBar #arenaShop,
+#arenaHud #battleBar #hudSettings,
+#arenaHud #battleBar #personalKda {
+  background: rgba(9, 12, 16, 0.88) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  min-height: 44px;
+}
+#arenaHud #battleBar #hudSettings {
+  width: 44px;
+  min-width: 44px;
+}
+#arenaHud #battleBar #arenaShop {
+  min-width: 64px;
+}
+#arenaHud #battleBar #personalKda {
+  min-width: 56px;
+}
+#arenaHud #arenaShop b, #shopOpen b {
+  color: var(--brass-hi) !important;
+}
+/* Combat pad. The em arc shrinks on a short phone, so every key carries a px
+   floor — but a bigger key needs a wider ring or its neighbours touch. Both
+   rings are therefore derived from the key size instead of being written in
+   em, and the whole pad keeps its own em scale so nothing grows into the
+   centre of the screen. Unit vectors are the original arc angles. */
+#arenaHud #arenaActions.battlePad {
+  gap: var(--touch-gap);
+  --ord: max(4.5em, 48px);
+  /* Tightest neighbour pair (补兵/反补) subtends 35.9°, so 1.9 * key leaves
+     ~0.17 * key of clear space between the round hit areas, i.e. 8px at the
+     48px floor. */
+  --ord-r: max(8.5em, calc(var(--ord) * 1.9));
+  --slot: max(6.5em, 48px);
+  --slot-r: max(16.8em, calc(var(--ord-r) + var(--ord) / 2 + var(--touch-gap) + var(--slot) / 2));
+  --up: max(4.9em, 44px);
+  --up-r: max(22.6em, calc(var(--slot-r) + var(--slot) / 2 + var(--touch-gap) + var(--up) / 2));
+  --grow: max(4.7em, 44px);
+}
+#arenaHud #arenaActions.battlePad :is(#arenaCreep, #arenaDeny, #arenaTower, #arenaStop) {
+  width: var(--ord);
+  height: var(--ord);
+  right: calc(var(--cx) + var(--ord-r) * var(--kx) - var(--ord) / 2);
+  bottom: calc(var(--cy) + var(--ord-r) * var(--ky) - var(--ord) / 2);
+}
+#arenaHud #arenaActions.battlePad #arenaCreep { --kx: 0.9705; --ky: -0.2412; }
+#arenaHud #arenaActions.battlePad #arenaDeny { --kx: 0.9273; --ky: 0.3742; }
+#arenaHud #arenaActions.battlePad #arenaTower { --kx: 0.5001; --ky: 0.866; }
+#arenaHud #arenaActions.battlePad #arenaStop { --kx: -0.2588; --ky: 0.9659; }
+#arenaHud .battlePad #arenaAttack {
+  min-width: 64px;
+  min-height: 64px;
+}
+/* Spell slots and their level-up keys ride the same two derived rings. */
+#arenaHud #arenaActions.battlePad #arenaSkills > div {
+  width: var(--slot);
+  height: var(--slot);
+  right: calc(var(--cx) + var(--sx) - var(--slot) / 2);
+  bottom: calc(var(--cy) + var(--sy) - var(--slot) / 2);
+}
+#arenaHud #arenaActions.battlePad #arenaSkills > div > button:first-child {
+  min-width: 48px;
+  min-height: 48px;
+}
+#arenaHud #arenaActions.battlePad #arenaSkills > div:nth-child(1) {
+  --sx: var(--slot-r); --sy: 0px;
+  --ux: calc(var(--up-r) * 0.9849); --uy: calc(var(--up-r) * 0.1735);
+}
+#arenaHud #arenaActions.battlePad #arenaSkills > div:nth-child(2) {
+  --sx: calc(var(--slot-r) * 0.8387); --sy: calc(var(--slot-r) * 0.5446);
+  --ux: calc(var(--up-r) * 0.8292); --uy: calc(var(--up-r) * 0.5593);
+}
+#arenaHud #arenaActions.battlePad #arenaSkills > div:nth-child(3) {
+  --sx: calc(var(--slot-r) * 0.4845); --sy: calc(var(--slot-r) * 0.8744);
+  --ux: calc(var(--up-r) * 0.5447); --uy: calc(var(--up-r) * 0.8385);
+}
+#arenaHud #arenaActions.battlePad #arenaSkills > div:nth-child(4) {
+  --sx: 0px; --sy: var(--slot-r);
+  --ux: calc(var(--up-r) * 0.208); --uy: calc(var(--up-r) * 0.9783);
+}
+/* Heroes with a second Firebolt keep their extra column outside the ring. */
+#arenaHud #arenaActions.battlePad #arenaSkills.hasBlast > div:nth-child(1) {
+  --sx: calc(var(--slot-r) * 1.2857); --ux: calc(var(--up-r) * 1.1947);
+}
+#arenaHud #arenaActions.battlePad #arenaSkills.hasBlast > div:nth-child(2) {
+  --ux: calc(var(--up-r) * 0.7522); --uy: calc(var(--up-r) * 0.646);
+}
+#arenaHud #arenaActions.battlePad #arenaSkills > div:nth-child(5) {
+  --sx: calc(var(--slot-r) * 1.2857); --sy: calc(var(--slot-r) * 0.5119);
+}
+#arenaHud #arenaActions.battlePad #arenaSkills > div > .up {
+  width: var(--up);
+  height: var(--up);
+}
+#arenaHud #arenaActions.battlePad #arenaGrowth {
+  width: var(--grow);
+  height: var(--grow);
+  right: calc(var(--cx) - var(--up-r) * 0.242 - var(--grow) / 2);
+  bottom: calc(var(--cy) + var(--up-r) * 0.9704 - var(--grow) / 2);
+}
+/* Performance readout rides under the minimap, not over the play area. */
+#arenaHud #mapPerformance {
+  left: var(--hud-left);
+  top: calc(var(--hud-top) + var(--mini) + 4px);
+  padding: 1px 4px;
+  background: rgba(8, 11, 14, 0.72);
+  border-radius: 2px;
+  color: var(--muted);
+  font-size: clamp(9px, 2.2vh, 12px);
+}
+/* Top-left belongs to the minimap alone. The hero readout moves to the
+   bottom-left so the map's own corner and the left gutter stay uncluttered. */
+#arenaHud #arenaReadout {
+  top: auto !important;
+  left: var(--hud-left) !important;
+  bottom: calc(max(2.5vh, env(safe-area-inset-bottom)) + var(--padLift, 0vh)) !important;
+}
+#arenaHud #arenaReadout header {
+  position: static;
+}
+#arenaHud #matchVitals {
+  background: rgba(9, 12, 16, 0.88) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  min-height: 44px;
+}
+/* The pad is anchored bottom-right, so keep the readout clear of its arc. */
+#arenaHud #arenaReadout {
+  max-width: calc(100vw - 32em * var(--pad-unit) - var(--hud-right) - var(--hud-left));
+}
+#arenaHud #arenaGlyph,
+#arenaHud #arenaBuyback {
+  left: var(--hud-left);
+}
+#deathStrip img {
+  border-radius: 2px !important;
+  border-width: 1.5px !important;
+  border-color: var(--radiant) !important;
+}
+#deathStrip .rosterToken small {
+  border-radius: 0 !important;
+  background: rgba(8, 11, 14, 0.92) !important;
+}
+#killFeed .killCard {
+  background: rgba(9, 12, 16, 0.88) !important;
+  border: 0 !important;
+  border-left: 2px solid var(--brass) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+#arenaHud #matchVitals, #lane #vitals {
+  background: rgba(9, 12, 16, 0.88) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+/* HUD art comes from the selected hero, or the practice and upgrade styles. */
+#arenaHud #arenaSkills > div > button:first-child,
+#lane #spells .slot > button[data-spell] {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+#arenaHud #arenaSkills > div > button:first-child > small,
+#lane #spells .slot > button[data-spell] > small {
+  pointer-events: none;
+  text-shadow: 0 1px 3px #000, 0 0 3px #000;
+}
+#arenaHud #arenaSkills > div > button:first-child > small:empty,
+#lane #spells .slot > button[data-spell] > small:empty {
+  display: none;
+}
+#arenaSkills .manaTag {
+  background: rgba(12, 24, 40, 0.92) !important;
+  color: #8cc4ff !important;
+  border-radius: 1px !important;
+}
+#arenaMove b {
+  background: rgba(9, 12, 16, 0.65) !important;
+  border: 1px solid var(--line) !important;
+}/* --------------------------------------------------------------------------
+   5. Overlays: Shop, Stats, Settings Modal, Result, Cloud Rooms, History
+   -------------------------------------------------------------------------- */
+#shopPanel, #statsPanel, #learnPanel, #arenaModal article {
+  background: var(--surface) !important;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+#arenaModal #frameMeter, .settingsPage #frameMeter {
+  background: rgba(8, 11, 14, 0.96) !important;
+  border-left: 2px solid var(--brass) !important;
+  color: var(--radiant) !important;
+}
+#arenaModal .settingsConsole nav button {
+  border-left: 2px solid transparent !important;
+  color: var(--muted) !important;
+}
+#arenaModal .settingsConsole nav button[aria-pressed="true"] {
+  background: rgba(198, 164, 93, 0.12) !important;
+  border-left-color: var(--brass-hi) !important;
+  color: var(--brass-hi) !important;
+}
+#arenaResult {
+  background: rgba(8, 11, 14, 0.96) !important;
+  padding-top: max(2vh, env(safe-area-inset-top)) !important;
+  padding-right: max(3vw, env(safe-area-inset-right)) !important;
+  padding-bottom: max(2vh, env(safe-area-inset-bottom)) !important;
+  padding-left: max(3vw, env(safe-area-inset-left)) !important;
+  /* The board is taller than a short phone, and the vertical scrollbar it
+     brings would otherwise add a phantom horizontal one. */
+  overflow-x: hidden;
+}
+#arenaResult h2 {
+  color: var(--brass-hi) !important;
+}
+#arenaResult .arenaHeader {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+#arenaResult #winText[data-outcome="win"] {
+  color: var(--radiant) !important;
+}
+#arenaResult #winText[data-outcome="loss"] {
+  color: var(--dire) !important;
+}
+#arenaResult #winText[data-outcome="draw"] {
+  color: var(--muted) !important;
+}
+#arenaResult .arenaFooter {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+#arenaResult .arenaFooter button {
+  min-height: 44px;
+  min-width: 88px;
+}
+#arenaResult .scoreBoard section {
+  background: var(--surface);
+  border: 1px solid var(--line-subtle);
+  border-radius: 2px;
+  padding: 8px 10px;
+}
+#arenaResult .scoreBoard section[data-team="0"] {
+  border-top: 2px solid var(--radiant);
+}
+#arenaResult .scoreBoard section[data-team="1"] {
+  border-top: 2px solid var(--dire);
+}
+#arenaResult .scoreBoard header b {
+  color: var(--ivory);
+}
+#arenaResult .scoreRow.mine {
+  background: rgba(198, 164, 93, 0.12);
+  border-left: 2px solid var(--brass);
+}
+/* Dialogs and overlays respect the notch and the rounded corners. */
+#arenaModal {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+#arenaModal article {
+  background: var(--surface) !important;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  max-height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
+}
+#arenaModal h2 {
+  color: var(--brass-hi) !important;
+}
+#arenaModal footer {
+  border-top: 1px solid var(--line);
+}
+#arenaModal button {
+  min-height: 40px;
+}
+#arenaModal[data-panel="surrender"] article {
+  border-color: var(--danger) !important;
+}
+#arenaModal[data-panel="surrender"] h2 {
+  color: var(--danger) !important;
+}
+#shopPanel,
+#statsPanel {
+  top: max(3%, env(safe-area-inset-top)) !important;
+  bottom: max(3%, env(safe-area-inset-bottom)) !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+#historyPage {
+  background: var(--void) !important;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-shell);
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+#historyPage[hidden] {
+  display: none !important;
+}
+.historyHead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+#historyBack {
+  min-width: 44px;
+  min-height: 44px;
+  flex: none;
+  background: var(--surface-raised) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 2px !important;
+  color: var(--brass-hi) !important;
+}
+#historyBack::before {
+  content: "‹";
+  font-size: 20px;
+  line-height: 1;
+}
+#historyTitle {
+  margin: 0;
+  font-size: 18px;
+  color: var(--ivory);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#historySummary {
+  margin-left: auto;
+  flex: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+.historyMiddle {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 16px;
+}
+#historyListView {
+  display: grid;
+  gap: 8px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+#historyEmpty {
+  margin: 12vh auto 0;
+  max-width: 420px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.histCard {
+  display: grid;
+  grid-template-columns: 44px auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "face tag hero del"
+    "face score kda del"
+    "face date date del";
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 2px;
+  padding: 8px 12px;
+  min-height: 64px;
+  background: var(--surface);
+  border: 1px solid var(--line-subtle);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.histCard:hover,
+.histCard:focus-visible {
+  border-color: var(--line-strong);
+}
+.histFace {
+  grid-area: face;
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+.histTag {
+  grid-area: tag;
+  justify-self: start;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--ivory);
+}
+.histTag.win {
+  border-color: var(--radiant);
+  color: var(--radiant);
+}
+.histTag.loss {
+  border-color: var(--dire);
+  color: var(--dire);
+}
+.histTag.draw {
+  border-color: var(--muted);
+  color: var(--muted);
+}
+.histHero {
+  grid-area: hero;
+  font-size: 14px;
+  color: var(--ivory);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.histKda,
+.histScore,
+.histDate {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.histScore {
+  grid-area: score;
+}
+.histKda {
+  grid-area: kda;
+  justify-self: end;
+}
+.histDate {
+  grid-area: date;
+  font-size: 11px;
+  color: var(--line-strong);
+}
+.histDel {
+  grid-area: del;
+  align-self: center;
+  min-height: 36px;
+  padding: 2px 10px;
+  font-size: 12px;
+  background: transparent !important;
+  border: 1px solid var(--line-subtle) !important;
+  border-radius: 2px !important;
+  color: var(--muted) !important;
+}
+.histDel:hover {
+  border-color: var(--danger) !important;
+  color: var(--danger) !important;
+}
+.historyFoot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--muted);
+}
+#historyClearAll {
+  min-height: 40px;
+  padding: 4px 14px;
+  background: var(--surface-raised) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 2px !important;
+  color: var(--brass-hi) !important;
+}
+#historyClearAll[data-confirm="true"] {
+  border-color: var(--danger) !important;
+  color: var(--danger) !important;
+}
+#historyClearAll:disabled {
+  opacity: 0.45;
+}
+
+/* --------------------------------------------------------------------------
+   6. Xiaomi 18 Fold Inner & Outer Screen Ergonomics (sqrt(2):1 aspect)
+   -------------------------------------------------------------------------- */
+@media (min-aspect-ratio: 6/5) and (max-aspect-ratio: 8/5) {
+  #arenaHud {
+    --mini: clamp(92px, min(26vh, 17vw), 184px);
+    --face: clamp(20px, min(5vh, 3.2vw), 36px);
+    --pad-unit: clamp(7px, min(2.05vh, 1.25vw), 14px);
+  }
+  #arenaLobby #draftHeroes {
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  }
+}
+
+#arenaModal .settingsPage[data-tab="updates"]>section:not(:first-of-type) {
+  display:block; padding-block:8px;
+}
+#arenaModal .settingsPage[data-tab="updates"]>section small {
+  display:block; white-space:pre-line; margin-top:4px; line-height:1.5; overflow-wrap:anywhere;
+}
+#arenaModal .settingsPage[data-tab="updates"] #checkResourceAI8 {
+  min-height:40px; border:1px solid var(--brass) !important;
+  color:var(--brass-hi) !important; background:#283134 !important;
+}
+#arenaModal .settingsPage[data-tab="updates"] #checkResourceAI8:disabled {opacity:.65}
