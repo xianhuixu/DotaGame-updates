@@ -1,0 +1,64 @@
+#version 300 es
+// WebGL2 (GLSL ES 3.00) terrain fragment shader. Replaces the 10-way sampler
+// branch chain of ground.frag with a single TEXTURE_2D_ARRAY fetch per layer.
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+
+uniform highp sampler2DArray u_tilesets;
+uniform float u_baseTileset;
+uniform sampler2D u_bankGround;
+uniform sampler2D u_bankMask;
+
+in vec4 v_tilesets;
+in vec2 v_uv[4];
+in vec3 v_normal;
+in vec2 v_shadowUV;
+
+out vec4 fragColor;
+
+const vec3 lightDirection = normalize(vec3(-0.3, -0.3, 0.25));
+
+vec4 sampleLayer(float tileset, vec2 uv) {
+  // 1.0 - 1.0 == 0.0 is not always true.
+  int layer = int(tileset - 0.6) + int(u_baseTileset + 0.5);
+  return texture(u_tilesets, vec3(uv, float(layer)), -0.30);
+}
+
+vec4 blend(vec4 color, float tileset, vec2 uv) {
+  vec4 texel = sampleLayer(tileset, uv);
+
+  return mix(color, texel, texel.a);
+}
+
+/* hero-shadow-light */
+/* spell-guide */
+void main() {
+  vec4 color = sampleLayer(v_tilesets[0], v_uv[0]);
+
+  if (v_tilesets[1] > 0.5) {
+    color = blend(color, v_tilesets[1], v_uv[1]);
+  }
+
+  if (v_tilesets[2] > 0.5) {
+    color = blend(color, v_tilesets[2], v_uv[2]);
+  }
+
+  if (v_tilesets[3] > 0.5) {
+    color = blend(color, v_tilesets[3], v_uv[3]);
+  }
+
+  vec4 maskSample = texture(u_bankMask, v_shadowUV);
+  vec3 mask = maskSample.rgb;
+  // Preserve the original full-resolution riverbed tiles. Keep the ramp approach legible.
+  float bank = max(mask.b, mask.g * (1.0 - mask.r * .87));
+  if (bank > 0.01) color.rgb = mix(color.rgb, texture(u_bankGround, v_shadowUV).rgb, bank);
+  // Static terrain shade is packed into the bank-mask alpha channel at load.
+  float shade = maskSample.a;
+  color.rgb *= (1.0 - 0.42 * shade) * clamp(0.77 + 0.32 * dot(v_normal, lightDirection), 0.63, 1.0);
+
+  fragColor = vec4(color.rgb * (1.0 - heroShade()), 1.0);
+  fragColor.rgb = spellGuideColor(fragColor.rgb, v_shadowUV);
+}
