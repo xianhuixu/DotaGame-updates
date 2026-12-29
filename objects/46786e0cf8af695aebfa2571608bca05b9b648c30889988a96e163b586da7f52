@@ -674,8 +674,6 @@
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  -webkit-backdrop-filter: blur(8px) saturate(1.25);
-  backdrop-filter: blur(8px) saturate(1.25);
   transform: none;
   touch-action: none;
   pointer-events: auto;

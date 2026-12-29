@@ -74,7 +74,6 @@
   border:3px solid transparent;
   border-top-color:#fff9d6;border-right-color:#ffca28;
   border-bottom-color:rgba(255,202,40,.15);border-left-color:rgba(255,202,40,.15);
-  filter:drop-shadow(0 0 4px #ffd54f);
   animation:autocastSpin .95s linear infinite;
 }
 #arenaSkills button[aria-pressed="true"]::after {
@@ -430,13 +429,7 @@
 #arenaModal .gearLayoutKey:active {transform:translate(-50%,-50%)}
 body:has(#arenaModal[data-panel=gearLayout]:not([hidden])) #itemDock #useItems button {visibility:hidden}
 
-/* Landscape tablets have much more vertical room than the painted phone layout. r) minmax(0,.9fr) minmax(0,1.2fr);padding-bottom:max(3vh,env(safe-area-inset-bottom))}
-  #arenaHome .halio:290/129}
-  #arenaHome .hallLibrary imight:0}
-  #arenaHome .hallParty strong,#arenaHome .hallLibrary button{font-size:2.1vw}
-  #arenaHome .hallParty button{padding-inline:.45vw;fonh:4.8vw;aspect-ratio:1;object-fit:cover}
-  #arenaHome .hallFeature h1{font-size:6.3vw}
-}
+/* Landscape tablet layout rules are handled by hall-redesign.css and hud-redesign.css. */
 
 /* The battlefield is a touch surface; text editing belongs to form fields. */
 html,body,body *{

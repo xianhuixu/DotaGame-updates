@@ -522,12 +522,11 @@
   border-radius: 8px;
   background:
     radial-gradient(ellipse at 16% 50%, #163052cc 0%, transparent 62%),
-    linear-gradient(155deg, #0a182ce6 0%, #071120e0 60%, #081426d9 100%);
+    linear-gradient(155deg, #0a182cf2 0%, #071120ed 60%, #081426e8 100%);
   box-shadow:
     inset 0 1px 0 #ffe6aa33,
     inset 0 0 0 1px #050c17cc,
     0 10px 26px #01060ea6;
-  backdrop-filter: blur(5px);
   overflow: hidden;
   z-index: 2;
 }

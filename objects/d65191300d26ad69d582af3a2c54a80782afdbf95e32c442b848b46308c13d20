@@ -1,33 +1,29 @@
 #version 300 es
 // WebGL2 (GLSL ES 3.00) terrain fragment shader. Replaces the 10-way sampler
 // branch chain of ground.frag with a single TEXTURE_2D_ARRAY fetch per layer.
-#ifdef GL_FRAGMENT_PRECISION_HIGH
-precision highp float;
-#else
 precision mediump float;
-#endif
 
 uniform highp sampler2DArray u_tilesets;
-uniform float u_baseTileset;
+uniform highp float u_baseTileset;
 uniform sampler2D u_bankGround;
 uniform sampler2D u_bankMask;
 
 in vec4 v_tilesets;
-in vec2 v_uv[4];
+in highp vec2 v_uv[4];
 in vec3 v_normal;
-in vec2 v_shadowUV;
+in highp vec2 v_shadowUV;
 
 out vec4 fragColor;
 
 const vec3 lightDirection = normalize(vec3(-0.3, -0.3, 0.25));
 
-vec4 sampleLayer(float tileset, vec2 uv) {
+vec4 sampleLayer(float tileset, highp vec2 uv) {
   // 1.0 - 1.0 == 0.0 is not always true.
   int layer = int(tileset - 0.6) + int(u_baseTileset + 0.5);
-  return texture(u_tilesets, vec3(uv, float(layer)), -0.30);
+  return texture(u_tilesets, vec3(uv, float(layer)));
 }
 
-vec4 blend(vec4 color, float tileset, vec2 uv) {
+vec4 blend(vec4 color, float tileset, highp vec2 uv) {
   vec4 texel = sampleLayer(tileset, uv);
 
   return mix(color, texel, texel.a);
