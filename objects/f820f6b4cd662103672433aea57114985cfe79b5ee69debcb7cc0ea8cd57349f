@@ -891,26 +891,56 @@
     transform: translateY(0) scale(1);
   }
 }
-@media (max-height: 410px) {
-  #arenaHud #teamCmdDock {
-    top: calc(var(--hud-top) + var(--bar-key) + 52px);
-    gap: 3px;
-  }
-  #arenaHud #teamCmdDock .cmdRail {
-    gap: 3px;
-    padding: 2px 4px;
-  }
-  #arenaHud #teamCmdDock .cmdBtn {
-    width: 30px;
-    height: 30px;
-  }
-  #arenaHud #teamCmdDock .cmdBtn i {
-    width: 13px;
-    height: 13px;
-  }
-  #arenaHud #teamCmdDock .cmdBtn span {
-    font-size: 7.5px;
-  }
+/* The command column ends above the ultimate key. Keep the hit boxes
+   compact in short landscape windows, without moving the combat pad. */
+#arenaHud {
+  --cmd-width: clamp(47px, 13vh, 74px);
+  --cmd-edge: max(4px, env(safe-area-inset-right));
+}
+#arenaHud #teamCmdDock {
+  right: var(--cmd-edge);
+  top: calc(var(--hud-top) + var(--bar-key) + 6px);
+  align-items: flex-start;
+  gap: 3px;
+}
+#arenaHud #teamCmdDock .cmdRail {
+  flex-direction: column;
+  box-sizing: border-box;
+  width: var(--cmd-width);
+  gap: 2px;
+  padding: 2px;
+  border-radius: 13px;
+}
+#arenaHud #teamCmdDock .cmdBtn {
+  box-sizing: border-box;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  width: 100%;
+  height: min(42px, calc((100vh - var(--hud-top) - var(--bar-key) - 26 * var(--pad-unit) - 4vh - var(--padLift, 0vh) - 24px) / 6));
+  border-radius: 10px;
+}
+#arenaHud #teamCmdDock .cmdBtn i {
+  width: clamp(12px, 3.3vh, 18px);
+  height: clamp(12px, 3.3vh, 18px);
+}
+#arenaHud #teamCmdDock .cmdBtn span {font-size: clamp(9px, 2.2vh, 13px)}
+#arenaHud #teamCmdDock .cmdToggle {min-width: 28px}
+/* On shorter phones use the narrow strip to the right of the skill arc.
+   Leave the six touch targets tall enough to hit without scrolling. */
+@media (max-height: 490px) {
+  #arenaHud {--cmd-width: clamp(33px, 6.25vw, 46px)}
+  #arenaHud #teamCmdDock .cmdBtn {height: clamp(26px, 8vh, 36px);grid-template-columns: auto}
+  #arenaHud #teamCmdDock .cmdBtn i {display:none}
+  #arenaHud #teamCmdDock .cmdBtn span {font-size:clamp(10px, 2.8vh, 12px)}
+}
+#arenaHud #teamCmdDock[data-collapsed='1'] {top: 26vh}
+#arenaHud #teamCmdToast {top: 0;right: calc(100% + 6px)}
+#arenaHud:has(#teamCmdDock:not([hidden])) #arenaFeed,
+#arenaHud:has(#teamCmdDock:not([hidden])) #enemyPortraits {
+  right: calc(var(--cmd-edge) + var(--cmd-width) + 8px);
 }
 @media (prefers-reduced-motion: reduce) {
   #arenaHud #teamCmdDock .cmdBtn[data-active='1'],

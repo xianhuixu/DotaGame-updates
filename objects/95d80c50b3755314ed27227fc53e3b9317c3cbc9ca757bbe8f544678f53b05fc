@@ -642,15 +642,22 @@ img.armletLit {filter:sepia(1) saturate(5) hue-rotate(315deg) brightness(1.28)}
 }
 #itemDock .statusRail [data-stack]::before {position:absolute;top:0;left:0}
 
-/* Anchor active slots at the thumb side, filling the bottom row first. */
+/* Keep automatic slots in a single row, starting at the skill side.
+   Custom fixed-position keys remain out of the flex flow. */
+#itemDock {grid-template-columns:minmax(0,1fr)}
+@media (max-width:600px) {
+  #itemDock {right:calc(47vw + var(--padInset,0vw))}
+}
 #itemDock #useItems:not(:empty) {
   --active-size:clamp(38px,min(10vh,7.2vw),58px);
-  display:grid;grid-template-columns:repeat(3,var(--active-size));gap:4px;
-  align-items:end;justify-content:end;pointer-events:none;
+  display:flex;flex-flow:row-reverse nowrap;gap:clamp(2px,0.8vh,5px);
+  width:100%;align-items:end;justify-content:flex-start;pointer-events:none;
 }
 #itemDock #useItems button:not(.placedItem) {
-  width:var(--active-size);height:var(--active-size);pointer-events:auto;
+  flex:0 1 var(--active-size);min-width:0;min-height:0;
+  width:var(--active-size);height:auto;aspect-ratio:1;pointer-events:auto;
 }
+#itemDock #useItems button:not(.placedItem) img {position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px)}
 #itemDock #useItems button.placedItem {grid-area:auto!important;pointer-events:auto}
 #itemDock #useItems button.gearLowMana small {color:#95d9ff;background:#071631e8}
 #itemDock #useItems button[data-aim=true] {border-color:#bcffe9;box-shadow:0 0 9px #4eeaca}
