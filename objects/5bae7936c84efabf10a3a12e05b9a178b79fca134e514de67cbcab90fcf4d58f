@@ -149,6 +149,37 @@ button{background:#272820;color:#ebdec4;border:1px solid #605d4d;border-radius:2
     <button id="hallSettings" aria-label="设置"><svg viewBox="0 0 24 24"><path d="M10 2H14L15 5 18 6 21 6 23 10 20.5 12 21 14 22 16 19 20 16 19 14 20 14 22 10 22 9 19 6 18 3 19 1 15 3 12 1 9 3 5 6 6 9 5Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
     <button id="hallExit" aria-label="退出"><svg viewBox="0 0 24 24"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></svg></button>
   </header>
+  <section id="hallSpotlight" class="hallSpotlight" aria-label="随机英雄风采">
+    <div id="spotStage" class="spotStage" aria-label="英雄3D动态展示区">
+      <img id="spotPortrait" alt="" draggable="false">
+      <canvas id="spotCanvas" aria-hidden="true"></canvas>
+      <span class="spotCue" aria-hidden="true">拖动旋转 · 轻点出招</span>
+    </div>
+    <div class="spotBody">
+      <div class="spotHead">
+        <div class="spotIdentity">
+          <h2 id="spotName"></h2>
+          <small id="spotMeta"></small>
+        </div>
+        <div class="spotActions">
+          <button type="button" id="spotShuffle" aria-label="随机切换英雄">换一位</button>
+          <button type="button" id="spotTry" aria-label="试玩当前英雄">试玩</button>
+        </div>
+      </div>
+      <p id="spotBio"></p>
+      <div class="spotSkillsRow">
+        <div id="spotSkills" role="group" aria-label="随机英雄技能"></div>
+      </div>
+      <div id="spotSkillBox">
+        <div class="spotSkillHead">
+          <strong id="spotSkillName"></strong>
+          <span id="spotSkillCosts"></span>
+        </div>
+        <p id="spotSkillLevels"></p>
+        <p id="spotSkillDesc"></p>
+      </div>
+    </div>
+  </section>
   <article>
     <div class="hallTrialHead">
       <button id="hallTrial"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4.5V9h-4.5"/></svg>英雄试玩</button>

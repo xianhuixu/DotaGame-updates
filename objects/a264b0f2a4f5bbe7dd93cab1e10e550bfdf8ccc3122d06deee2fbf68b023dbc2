@@ -92,7 +92,7 @@
 #deathStrip .rosterToken small {position:absolute;top:0;left:-1px;padding:0 2px;border-radius:3px;background:#0c1c23ec;color:#fff1c1;font:700 clamp(8px,2.05vh,12px)/1.1 system-ui;font-variant-numeric:tabular-nums}
 #deathStrip .rosterToken b {top:0;right:0;bottom:auto;left:0;height:var(--face);text-shadow:0 1px 3px #000}
 #deathStrip .rosterToken b[hidden]{display:none}
-#deathStrip .rosterToken[data-ult=dead] img {filter:grayscale(1) brightness(.45)}
+#deathStrip .rosterToken[data-ult=dead] img {filter:grayscale(1) contrast(1.06) brightness(.76)}
 #deathStrip .ultMark {position:absolute;right:-1px;top:0;display:grid;place-items:center;width:clamp(8px,2.25vh,13px);aspect-ratio:1;background:#10202bea;border-radius:50%;color:#ffdc73}
 #deathStrip .ultMark:after {content:'';background:currentColor;width:70%;height:88%;clip-path:polygon(55% 0,100% 0,67% 40%,93% 40%,25% 100%,41% 55%,8% 55%)}
 #deathStrip [data-ult=passive] .ultMark:after {background:#9ce8b3;clip-path:polygon(50% 0,95% 50%,50% 100%,5% 50%)}
@@ -183,7 +183,7 @@
 #skillTooltip img {grid-row:span 2;width:clamp(28px,8vh,42px);aspect-ratio:1;border:1px solid #8d805f;border-radius:4px}
 #skillTooltip strong {font:700 clamp(14px,3.4vh,19px)/1.15 system-ui}
 #skillTooltip small {color:#cfbf9d;font:600 clamp(11px,2.5vh,14px)/1.25 system-ui}
-#skillTooltip p {grid-column:1/-1;margin:3px 0 0;font:500 clamp(12px,2.9vh,16px)/1.45 system-ui}
+#skillTooltip p {grid-column:1/-1;margin:3px 0 0;font:500 clamp(12px,2.9vh,16px)/1.45 system-ui;white-space:pre-line}
 #arenaActions #arenaSkills>div:nth-child(1) {--sx:16.80em;--sy:0.00em;--ux:22.26em;--uy:3.92em}
 #arenaActions #arenaSkills>div:nth-child(2) {--sx:14.09em;--sy:9.15em;--ux:18.74em;--uy:12.64em}
 #arenaActions #arenaSkills>div:nth-child(3) {--sx:8.14em;--sy:14.69em;--ux:12.31em;--uy:18.95em}

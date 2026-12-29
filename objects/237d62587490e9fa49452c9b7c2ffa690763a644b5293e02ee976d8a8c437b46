@@ -506,3 +506,295 @@
     margin-top: 0;
   }
 }
+
+/* --------------------------------- left middle: live 3D hero spotlight */
+#arenaShell #arenaHome.allstar .hallSpotlight {
+  position: absolute;
+  left: var(--hall-left);
+  top: calc(var(--hall-head) + 3.4vh + clamp(132px, min(17vw, 32vh), 330px) * .46 + 1.8vh + clamp(22px, 3.6vh, 38px) + 4px);
+  bottom: calc(max(2.8vh, env(safe-area-inset-bottom, 0px) + 8px) + min(46vw, 820px) / 5.45 + clamp(42px, 6.8vh, 66px));
+  width: min(52vw, calc(100vw - var(--hall-left) - var(--hall-right) - clamp(218px, 30vw, 560px) - 16px), 660px);
+  display: grid;
+  grid-template-columns: clamp(92px, min(15.5vw, 26vh), 190px) minmax(0, 1fr);
+  gap: clamp(8px, 1vw, 14px);
+  padding: clamp(7px, 1vh, 11px) clamp(8px, 1.1vw, 14px);
+  border: 1px solid #d9b87766;
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse at 16% 50%, #163052cc 0%, transparent 62%),
+    linear-gradient(155deg, #0a182ce6 0%, #071120e0 60%, #081426d9 100%);
+  box-shadow:
+    inset 0 1px 0 #ffe6aa33,
+    inset 0 0 0 1px #050c17cc,
+    0 10px 26px #01060ea6;
+  backdrop-filter: blur(5px);
+  overflow: hidden;
+  z-index: 2;
+}
+#arenaShell #arenaHome.allstar .spotStage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 6px;
+  border: 1px solid #c9a35e77;
+  background: radial-gradient(circle at 50% 62%, #132844, #07111f 74%);
+  box-shadow: inset 0 0 18px #020812cc, 0 2px 10px #000a;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+#arenaShell #arenaHome.allstar .spotStage:active {
+  cursor: grabbing;
+}
+#arenaShell #arenaHome.allstar #spotPortrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .55;
+  filter: saturate(1.05) contrast(1.04);
+  transition: opacity .25s ease;
+  pointer-events: none;
+}
+#arenaShell #arenaHome.allstar #spotCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity .25s ease;
+  pointer-events: none;
+}
+#arenaShell #arenaHome.allstar #spotCanvas[data-live='1'] {
+  opacity: 1;
+}
+#arenaShell #arenaHome.allstar .spotStage:has(#spotCanvas[data-live='1']) #spotPortrait {
+  opacity: 0;
+}
+#arenaShell #arenaHome.allstar .spotCue {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: #06101db8;
+  color: #e8cfa0;
+  font: 500 clamp(8px, 1.35vh, 10px) / 1.2 system-ui, sans-serif;
+  letter-spacing: .04em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+#arenaShell #arenaHome.allstar .spotBody {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3px, .65vh, 7px);
+}
+#arenaShell #arenaHome.allstar .spotHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex: none;
+}
+#arenaShell #arenaHome.allstar .spotIdentity {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+#arenaShell #arenaHome.allstar #spotName {
+  margin: 0;
+  color: #fff1cc;
+  font: 700 clamp(13px, min(1.85vw, 3vh), 22px) / 1.1 var(--serif);
+  letter-spacing: .05em;
+  text-shadow: 0 1px 4px #000c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#arenaShell #arenaHome.allstar #spotMeta {
+  color: #c8b286;
+  font: 500 clamp(9px, min(1.05vw, 1.7vh), 12px) / 1.15 system-ui, sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#arenaShell #arenaHome.allstar .spotActions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+#arenaShell #arenaHome.allstar #spotShuffle,
+#arenaShell #arenaHome.allstar #spotTry {
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(2px, .45vh, 5px) clamp(6px, .85vw, 11px);
+  border-radius: 4px;
+  font: 600 clamp(9px, min(1.1vw, 1.85vh), 13px) / 1.15 var(--serif);
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+#arenaShell #arenaHome.allstar #spotShuffle {
+  border: 1px solid #c9a35e88;
+  background: linear-gradient(180deg, #172b47f0, #0d1d34f0);
+  color: #f2dfb3;
+}
+#arenaShell #arenaHome.allstar #spotTry {
+  border: 1px solid #f4d38a;
+  background: linear-gradient(180deg, #e5be6d, #b68436);
+  color: #181108;
+}
+#arenaShell #arenaHome.allstar #spotBio {
+  margin: 0;
+  flex: none;
+  color: #d6e2f0;
+  font: 400 clamp(9.5px, min(1.12vw, 1.8vh), 12.5px) / 1.38 system-ui, "Microsoft YaHei", sans-serif;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+#arenaShell #arenaHome.allstar .spotSkillsRow {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+#arenaShell #arenaHome.allstar #spotSkills {
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, .6vw, 8px);
+}
+#arenaShell #arenaHome.allstar #spotSkills button {
+  position: relative;
+  width: clamp(24px, min(3.2vw, 5.2vh), 38px);
+  height: clamp(24px, min(3.2vw, 5.2vh), 38px);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 1.5px solid #8a7349;
+  border-radius: 5px;
+  background: #0a1423;
+  overflow: hidden;
+  transition: border-color .15s, box-shadow .15s, transform .12s;
+}
+#arenaShell #arenaHome.allstar #spotSkills button img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#arenaShell #arenaHome.allstar #spotSkills button[aria-pressed='true'] {
+  border-color: #ffe39e;
+  box-shadow: 0 0 0 1px #140f08, 0 0 10px #ffb947aa;
+  transform: translateY(-1px);
+}
+#arenaShell #arenaHome.allstar #spotSkillBox {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: clamp(4px, .65vh, 7px) clamp(6px, .8vw, 10px);
+  border-radius: 5px;
+  border: 1px solid #96815944;
+  background: #06101ecc;
+  touch-action: pan-y;
+}
+#arenaShell #arenaHome.allstar .spotSkillHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 8px;
+}
+#arenaShell #arenaHome.allstar #spotSkillName {
+  color: #ffe4a3;
+  font: 700 clamp(10px, min(1.22vw, 2vh), 14px) / 1.25 system-ui, sans-serif;
+}
+#arenaShell #arenaHome.allstar #spotSkillCosts {
+  color: #9dc7ee;
+  font: 500 clamp(9px, min(1.02vw, 1.65vh), 12px) / 1.2 system-ui, sans-serif;
+}
+#arenaShell #arenaHome.allstar #spotSkillLevels {
+  margin: 2px 0;
+  color: #ffd37a;
+  font: 600 clamp(9.5px, min(1.12vw, 1.8vh), 12.5px) / 1.35 system-ui, sans-serif;
+}
+#arenaShell #arenaHome.allstar #spotSkillDesc {
+  margin: 0;
+  color: #cfdceb;
+  font: 400 clamp(9px, min(1.08vw, 1.75vh), 12px) / 1.38 system-ui, sans-serif;
+}
+
+/* Shared per-level highlight styles across Draft, Trial Picker, and Hero Catalog */
+.skillLevels {
+  color: #ffd57e;
+  font-weight: 600;
+  font-style: normal;
+  display: block;
+  margin: 2px 0;
+  line-height: 1.38;
+}
+.skillCosts {
+  color: #9ac6ee;
+  font-size: .92em;
+  display: block;
+  margin: 0 0 3px;
+}
+#arenaLobby #draftBrief {
+  overflow-y: auto;
+  max-height: clamp(68px, 16vh, 132px);
+}
+#arenaLobby #draftBrief .skillLevels {
+  font-size: .95em;
+}
+#arenaLobby #draftBrief span {
+  -webkit-line-clamp: 3;
+}
+
+/* Compact landscape phones (e.g. 640x360, 800x360, 900x420) */
+@media (max-height: 440px) {
+  #arenaShell #starStage:not(.login) .starBrand {
+    top: calc(var(--hall-head) + 1.2vh);
+    width: clamp(104px, min(14vw, 24vh), 180px);
+  }
+  #arenaShell #starStage:not(.login) .starReel {
+    top: calc(var(--hall-head) + 1.2vh + clamp(104px, min(14vw, 24vh), 180px) * .46 + 1vh);
+  }
+  #arenaShell #arenaHome.allstar .hallSpotlight {
+    top: calc(var(--hall-head) + 1.2vh + clamp(104px, min(14vw, 24vh), 180px) * .46 + 1vh + clamp(22px, 3.6vh, 30px) + 4px);
+    bottom: calc(max(2.4vh, env(safe-area-inset-bottom, 0px) + 6px) + min(46vw, 820px) / 5.4 + 34px);
+    grid-template-columns: clamp(78px, 13vw, 114px) minmax(0, 1fr);
+    gap: 6px;
+    padding: 5px 7px;
+  }
+  #arenaShell #arenaHome.allstar .spotBody {
+    gap: 2px;
+  }
+  #arenaShell #arenaHome.allstar #spotMeta {
+    display: none;
+  }
+  #arenaShell #arenaHome.allstar #spotBio {
+    -webkit-line-clamp: 2;
+    font-size: 9.5px;
+    line-height: 1.28;
+  }
+  #arenaShell #arenaHome.allstar .spotCue {
+    display: none;
+  }
+  #arenaShell #arenaHome.allstar #spotSkills button {
+    width: 22px;
+    height: 22px;
+  }
+  #arenaShell #arenaHome.allstar #spotSkillBox {
+    padding: 3px 6px;
+  }
+}
