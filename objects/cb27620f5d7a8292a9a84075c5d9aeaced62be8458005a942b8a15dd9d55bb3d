@@ -893,34 +893,88 @@
 #arenaHud #arenaActions.battlePad {
   --cx:calc(7.8 * var(--pad-unit));
   --cy:calc(5.4 * var(--pad-unit));
-  --ord:clamp(32px,calc(4.25 * var(--pad-unit)),56px);
-  --ord-r:max(62px,calc(8.6 * var(--pad-unit)));
   --slot:max(46px,calc(6.5 * var(--pad-unit)));
   --slot-r:max(116px,calc(16.8 * var(--pad-unit)));
 }
 #arenaHud #arenaFollow {display:none !important}
-/* Compact command rings. Keep touch targets separate from the skill ring. */
-#arenaHud #arenaActions.battlePad :is(#arenaCreep,#arenaDeny,#arenaTower,#arenaStop) {
-  position:absolute;
-  width:var(--ord);height:var(--ord);
-  min-width:0;min-height:0;
-  right:calc(var(--cx) + var(--ord-r) * var(--kx) - var(--ord) / 2);
-  bottom:calc(var(--cy) + var(--ord-r) * var(--ky) - var(--ord) / 2);
-  display:grid;place-items:center;padding:0;
-  background:linear-gradient(#203532d9,#08161be6) !important;
-  border:1px solid #eccb87aa !important;border-radius:50% !important;
-  color:#fff2cc !important;pointer-events:auto;touch-action:none;
-  font:700 clamp(13px,3vh,21px)/1 system-ui;
-  box-shadow:inset 0 0 0 2px #06111777 !important;
+/* Concentric liquid-glass ring around the attack key: bottom aligns with Skill 1
+   bottom tangent, right aligns with Skill 4 right tangent, with a clear gap
+   between the ring's inner edge and the attack button. */
+#arenaHud #arenaActions.battlePad {
+  --order-radius: 11.75em;
+  --attack-radius: max(4.5em, 32px);
 }
-#arenaHud #arenaActions.battlePad :is(#arenaCreep,#arenaDeny) span {font:inherit}
-#arenaHud #arenaActions.battlePad #arenaTower::after {content:none}
-#arenaHud #arenaActions.battlePad #arenaCreep[data-mode='camp'] {border-color:#8bd395 !important}
 #arenaHud #arenaActions.battlePad #arenaAttack {
-  background:radial-gradient(circle at 45% 30%,#997333cf,#362412ee) !important;
-  border-color:#ffe3a2 !important;
+  right: calc(var(--cx) - var(--attack-radius));
+  bottom: calc(var(--cy) - var(--attack-radius));
+  z-index: 2;
 }
-#arenaHud :is(#miniZoom,#quickBag,#cameraHome,#drawerToggle,#quickDrawer button) {
+#arenaHud #arenaActions.battlePad #arenaCreep {
+  clip-path: url(#farmArc);
+  --label-x: 71.8%;
+  --label-y: 22.5%;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1000 1000%27%3E%3Cdefs%3E%3ClinearGradient id=%27r%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23ffffff%27 stop-opacity=%27.41%27/%3E%3Cstop offset=%27.3%27 stop-color=%27%23ebd298%27 stop-opacity=%27.28%27/%3E%3Cstop offset=%27.68%27 stop-color=%27%239db2bf%27 stop-opacity=%27.18%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff4d4%27 stop-opacity=%27.34%27/%3E%3C/linearGradient%3E%3CradialGradient id=%27g%27 cx=%27783.3%27 cy=%27783.3%27 r=%27780%27 gradientUnits=%27userSpaceOnUse%27%3E%3Cstop offset=%27.42%27 stop-color=%27%230c2333%27 stop-opacity=%27.21%27/%3E%3Cstop offset=%27.68%27 stop-color=%27%231b5578%27 stop-opacity=%27.12%27/%3E%3Cstop offset=%27.9%27 stop-color=%27%232b7ca8%27 stop-opacity=%27.17%27/%3E%3Cstop offset=%27.98%27 stop-color=%27%239ae4ff%27 stop-opacity=%27.26%27/%3E%3C/radialGradient%3E%3ClinearGradient id=%27c%27 x1=%270%27 y1=%270%27 x2=%27.78%27 y2=%27.78%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.17%27/%3E%3Cstop offset=%27.32%27 stop-color=%27%23fff%27 stop-opacity=%27.065%27/%3E%3Cstop offset=%27.62%27 stop-color=%27%23fff%27 stop-opacity=%27.01%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%270%27/%3E%3C/linearGradient%3E%3ClinearGradient id=%27m%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.22%27/%3E%3Cstop offset=%27.5%27 stop-color=%27%23fff%27 stop-opacity=%27.06%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%27.12%27/%3E%3C/linearGradient%3E%3CradialGradient id=%27s%27 cx=%27718%27 cy=%27225%27 r=%27185%27 gradientUnits=%27userSpaceOnUse%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.07%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%270%27/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%27M360.51 125.1A782.33 782.33 0 0 1 999 31.31L999 502.19A354.33 354.33 0 0 0 592.29 484.91Z%27 fill=%27none%27 stroke=%27%23040a10%27 stroke-opacity=%27.21%27 stroke-width=%274%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M364.66 126.01A779.33 779.33 0 0 1 996 33.58L996 496.17A357.33 357.33 0 0 0 593.2 480.78Z%27 fill=%27url(%23g)%27/%3E%3Cpath d=%27M364.66 126.01A779.33 779.33 0 0 1 996 33.58L996 496.17A357.33 357.33 0 0 0 593.2 480.78Z%27 fill=%27url(%23c)%27/%3E%3Cpath d=%27M364.66 126.01A779.33 779.33 0 0 1 996 33.58L996 496.17A357.33 357.33 0 0 0 593.2 480.78Z%27 fill=%27url(%23s)%27/%3E%3Cpath d=%27M374.37 128.16A772.33 772.33 0 0 1 989 38.89L989 482.6A364.33 364.33 0 0 0 595.37 471.23Z%27 fill=%27none%27 stroke=%27url(%23m)%27 stroke-width=%273.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M364.66 126.01A779.33 779.33 0 0 1 996 33.58L996 496.17A357.33 357.33 0 0 0 593.2 480.78Z%27 fill=%27none%27 stroke=%27url(%23r)%27 stroke-width=%275.5%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center / 100% 100% no-repeat !important;
+}
+#arenaHud #arenaActions.battlePad #arenaCreep[data-mode='camp'] {
+  background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1000 1000%27%3E%3Cdefs%3E%3ClinearGradient id=%27r%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23ffffff%27 stop-opacity=%27.41%27/%3E%3Cstop offset=%27.3%27 stop-color=%27%23ebd298%27 stop-opacity=%27.28%27/%3E%3Cstop offset=%27.68%27 stop-color=%27%239db2bf%27 stop-opacity=%27.18%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff4d4%27 stop-opacity=%27.34%27/%3E%3C/linearGradient%3E%3CradialGradient id=%27g%27 cx=%27783.3%27 cy=%27783.3%27 r=%27780%27 gradientUnits=%27userSpaceOnUse%27%3E%3Cstop offset=%27.42%27 stop-color=%27%230b2620%27 stop-opacity=%27.21%27/%3E%3Cstop offset=%27.68%27 stop-color=%27%231b594b%27 stop-opacity=%27.12%27/%3E%3Cstop offset=%27.9%27 stop-color=%27%23297d6a%27 stop-opacity=%27.17%27/%3E%3Cstop offset=%27.98%27 stop-color=%27%239bf2ca%27 stop-opacity=%27.26%27/%3E%3C/radialGradient%3E%3ClinearGradient id=%27c%27 x1=%270%27 y1=%270%27 x2=%27.78%27 y2=%27.78%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.17%27/%3E%3Cstop offset=%27.32%27 stop-color=%27%23fff%27 stop-opacity=%27.065%27/%3E%3Cstop offset=%27.62%27 stop-color=%27%23fff%27 stop-opacity=%27.01%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%270%27/%3E%3C/linearGradient%3E%3ClinearGradient id=%27m%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.22%27/%3E%3Cstop offset=%27.5%27 stop-color=%27%23fff%27 stop-opacity=%27.06%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%27.12%27/%3E%3C/linearGradient%3E%3CradialGradient id=%27s%27 cx=%27718%27 cy=%27225%27 r=%27185%27 gradientUnits=%27userSpaceOnUse%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.07%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%270%27/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%27M360.51 125.1A782.33 782.33 0 0 1 999 31.31L999 502.19A354.33 354.33 0 0 0 592.29 484.91Z%27 fill=%27none%27 stroke=%27%23040a10%27 stroke-opacity=%27.21%27 stroke-width=%274%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M364.66 126.01A779.33 779.33 0 0 1 996 33.58L996 496.17A357.33 357.33 0 0 0 593.2 480.78Z%27 fill=%27url(%23g)%27/%3E%3Cpath d=%27M364.66 126.01A779.33 779.33 0 0 1 996 33.58L996 496.17A357.33 357.33 0 0 0 593.2 480.78Z%27 fill=%27url(%23c)%27/%3E%3Cpath d=%27M364.66 126.01A779.33 779.33 0 0 1 996 33.58L996 496.17A357.33 357.33 0 0 0 593.2 480.78Z%27 fill=%27url(%23s)%27/%3E%3Cpath d=%27M374.37 128.16A772.33 772.33 0 0 1 989 38.89L989 482.6A364.33 364.33 0 0 0 595.37 471.23Z%27 fill=%27none%27 stroke=%27url(%23m)%27 stroke-width=%273.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M364.66 126.01A779.33 779.33 0 0 1 996 33.58L996 496.17A357.33 357.33 0 0 0 593.2 480.78Z%27 fill=%27none%27 stroke=%27url(%23r)%27 stroke-width=%275.5%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center / 100% 100% no-repeat !important;
+}
+#arenaHud #arenaActions.battlePad #arenaTower {
+  clip-path: url(#towerArc);
+  --label-x: 37.8%;
+  --label-y: 37.8%;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1000 1000%27%3E%3Cdefs%3E%3ClinearGradient id=%27r%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23ffffff%27 stop-opacity=%27.41%27/%3E%3Cstop offset=%27.3%27 stop-color=%27%23ebd298%27 stop-opacity=%27.28%27/%3E%3Cstop offset=%27.68%27 stop-color=%27%239db2bf%27 stop-opacity=%27.18%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff4d4%27 stop-opacity=%27.34%27/%3E%3C/linearGradient%3E%3CradialGradient id=%27g%27 cx=%27783.3%27 cy=%27783.3%27 r=%27780%27 gradientUnits=%27userSpaceOnUse%27%3E%3Cstop offset=%27.42%27 stop-color=%27%23241809%27 stop-opacity=%27.21%27/%3E%3Cstop offset=%27.68%27 stop-color=%27%23694c24%27 stop-opacity=%27.12%27/%3E%3Cstop offset=%27.9%27 stop-color=%27%23946b32%27 stop-opacity=%27.17%27/%3E%3Cstop offset=%27.98%27 stop-color=%27%23ffe59c%27 stop-opacity=%27.26%27/%3E%3C/radialGradient%3E%3ClinearGradient id=%27c%27 x1=%270%27 y1=%270%27 x2=%27.78%27 y2=%27.78%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.17%27/%3E%3Cstop offset=%27.32%27 stop-color=%27%23fff%27 stop-opacity=%27.065%27/%3E%3Cstop offset=%27.62%27 stop-color=%27%23fff%27 stop-opacity=%27.01%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%270%27/%3E%3C/linearGradient%3E%3ClinearGradient id=%27m%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.22%27/%3E%3Cstop offset=%27.5%27 stop-color=%27%23fff%27 stop-opacity=%27.06%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%27.12%27/%3E%3C/linearGradient%3E%3CradialGradient id=%27s%27 cx=%27378%27 cy=%27378%27 r=%27185%27 gradientUnits=%27userSpaceOnUse%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.07%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%270%27/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%27M126.19 358.83A782.33 782.33 0 0 1 358.83 126.19L590.61 486A354.33 354.33 0 0 0 486 590.61Z%27 fill=%27none%27 stroke=%27%23040a10%27 stroke-opacity=%27.21%27 stroke-width=%274%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M130.34 357.94A779.33 779.33 0 0 1 357.94 130.34L586.47 485.12A357.33 357.33 0 0 0 485.12 586.47Z%27 fill=%27url(%23g)%27/%3E%3Cpath d=%27M130.34 357.94A779.33 779.33 0 0 1 357.94 130.34L586.47 485.12A357.33 357.33 0 0 0 485.12 586.47Z%27 fill=%27url(%23c)%27/%3E%3Cpath d=%27M130.34 357.94A779.33 779.33 0 0 1 357.94 130.34L586.47 485.12A357.33 357.33 0 0 0 485.12 586.47Z%27 fill=%27url(%23s)%27/%3E%3Cpath d=%27M140.08 355.88A772.33 772.33 0 0 1 355.88 140.08L576.87 483.14A364.33 364.33 0 0 0 483.14 576.87Z%27 fill=%27none%27 stroke=%27url(%23m)%27 stroke-width=%273.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M130.34 357.94A779.33 779.33 0 0 1 357.94 130.34L586.47 485.12A357.33 357.33 0 0 0 485.12 586.47Z%27 fill=%27none%27 stroke=%27url(%23r)%27 stroke-width=%275.5%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center / 100% 100% no-repeat !important;
+}
+#arenaHud #arenaActions.battlePad #arenaDeny {
+  clip-path: url(#denyArc);
+  --label-x: 22.5%;
+  --label-y: 71.8%;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1000 1000%27%3E%3Cdefs%3E%3ClinearGradient id=%27r%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23ffffff%27 stop-opacity=%27.41%27/%3E%3Cstop offset=%27.3%27 stop-color=%27%23ebd298%27 stop-opacity=%27.28%27/%3E%3Cstop offset=%27.68%27 stop-color=%27%239db2bf%27 stop-opacity=%27.18%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff4d4%27 stop-opacity=%27.34%27/%3E%3C/linearGradient%3E%3CradialGradient id=%27g%27 cx=%27783.3%27 cy=%27783.3%27 r=%27780%27 gradientUnits=%27userSpaceOnUse%27%3E%3Cstop offset=%27.42%27 stop-color=%27%23240c12%27 stop-opacity=%27.21%27/%3E%3Cstop offset=%27.68%27 stop-color=%27%2366252f%27 stop-opacity=%27.12%27/%3E%3Cstop offset=%27.9%27 stop-color=%27%238a3642%27 stop-opacity=%27.17%27/%3E%3Cstop offset=%27.98%27 stop-color=%27%23ffad99%27 stop-opacity=%27.26%27/%3E%3C/radialGradient%3E%3ClinearGradient id=%27c%27 x1=%270%27 y1=%270%27 x2=%27.78%27 y2=%27.78%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.17%27/%3E%3Cstop offset=%27.32%27 stop-color=%27%23fff%27 stop-opacity=%27.065%27/%3E%3Cstop offset=%27.62%27 stop-color=%27%23fff%27 stop-opacity=%27.01%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%270%27/%3E%3C/linearGradient%3E%3ClinearGradient id=%27m%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.22%27/%3E%3Cstop offset=%27.5%27 stop-color=%27%23fff%27 stop-opacity=%27.06%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%27.12%27/%3E%3C/linearGradient%3E%3CradialGradient id=%27s%27 cx=%27225%27 cy=%27718%27 r=%27185%27 gradientUnits=%27userSpaceOnUse%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27 stop-opacity=%27.07%27/%3E%3Cstop offset=%271%27 stop-color=%27%23fff%27 stop-opacity=%270%27/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%27M31.31 999A782.33 782.33 0 0 1 125.1 360.51L484.91 592.29A354.33 354.33 0 0 0 502.19 999Z%27 fill=%27none%27 stroke=%27%23040a10%27 stroke-opacity=%27.21%27 stroke-width=%274%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M33.58 996A779.33 779.33 0 0 1 126.01 364.66L480.78 593.2A357.33 357.33 0 0 0 496.17 996Z%27 fill=%27url(%23g)%27/%3E%3Cpath d=%27M33.58 996A779.33 779.33 0 0 1 126.01 364.66L480.78 593.2A357.33 357.33 0 0 0 496.17 996Z%27 fill=%27url(%23c)%27/%3E%3Cpath d=%27M33.58 996A779.33 779.33 0 0 1 126.01 364.66L480.78 593.2A357.33 357.33 0 0 0 496.17 996Z%27 fill=%27url(%23s)%27/%3E%3Cpath d=%27M38.89 989A772.33 772.33 0 0 1 128.16 374.37L471.23 595.37A364.33 364.33 0 0 0 482.6 989Z%27 fill=%27none%27 stroke=%27url(%23m)%27 stroke-width=%273.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M33.58 996A779.33 779.33 0 0 1 126.01 364.66L480.78 593.2A357.33 357.33 0 0 0 496.17 996Z%27 fill=%27none%27 stroke=%27url(%23r)%27 stroke-width=%275.5%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center / 100% 100% no-repeat !important;
+}
+#arenaHud #arenaActions.battlePad :is(#arenaCreep, #arenaDeny, #arenaTower) {
+  right: calc(var(--cx) - var(--slot) / 2);
+  bottom: calc(var(--cy) - var(--slot) / 2);
+  width: calc(var(--order-radius) + var(--slot) / 2);
+  height: calc(var(--order-radius) + var(--slot) / 2);
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transform: none;
+  touch-action: none;
+  pointer-events: auto;
+  z-index: 1;
+}
+#arenaHud #arenaActions.battlePad :is(#arenaCreep, #arenaDeny) > span,
+#arenaHud #arenaActions.battlePad #arenaTower::after {
+  position: absolute;
+  inset: var(--label-y) auto auto var(--label-x);
+  transform: translate(-50%, -50%);
+  color: #faf7f0;
+  font: 800 max(20px, 2.5em)/1 system-ui;
+  text-shadow: 0 1px 4px #04080e, 0 0 12px #04080ecc;
+  pointer-events: none;
+}
+#arenaHud #arenaActions.battlePad #arenaTower::after {
+  content: '';
+  width: 21%;
+  height: 21%;
+  background: url(hud-icons/tower.png) center / contain no-repeat;
+  filter: drop-shadow(0 1px 4px #06090f);
+  opacity: 0.95;
+}
+/* Never scale the hit target under a held finger. */
+#arenaHud #arenaActions.battlePad :is(#arenaCreep, #arenaDeny, #arenaTower):active {
+  transform: none;
+  filter: brightness(1.45);
+}
+/* Frame-rate guard: once the adaptive governor shrinks the render scale the
+   glass ring stops sampling the WebGL frame for backdrop blur, so the
+   compositor no longer re-blurs the whole battlefield every tick. */
+#arenaHud[data-perf='1'] #arenaActions.battlePad :is(#arenaCreep, #arenaDeny, #arenaTower) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+#arenaHud :is(#miniZoom,#quickBag,#cameraHome) {
   position:absolute;pointer-events:auto;touch-action:manipulation;
   min-width:0;min-height:0;z-index:7;display:grid;place-items:center;
   border-radius:50% !important;background:linear-gradient(#162d39e6,#091921ed) !important;
@@ -928,7 +982,7 @@
   box-shadow:0 2px 4px #03080d66 !important;
   padding:0;width:var(--gear);height:var(--gear);
 }
-#arenaHud :is(#miniZoom,#cameraHome,#drawerToggle) svg {width:70%;height:70%}
+#arenaHud :is(#miniZoom,#cameraHome) svg {width:70%;height:70%}
 #arenaHud #arenaMini {border-radius:10% !important;touch-action:none;z-index:5}
 #arenaHud #miniZoom {left:calc(var(--hud-left) + var(--mini) + 9px);top:calc(var(--hud-top) + var(--roster-h) + var(--gear) + 10px)}
 #arenaHud #arenaLeftRail #arenaGlyph {
@@ -951,17 +1005,6 @@
  color:#ffe7ab !important;font:600 clamp(10px,2.1vh,13px)/1 system-ui;
 }
 #arenaHud #cameraHome {left:calc(48% - var(--gear) / 2);bottom:15vh}
-#arenaHud #arenaActions #drawerToggle {
-  right:calc(var(--cx) + var(--slot-r) + var(--slot) / 2 + 6px);
-  bottom:calc(var(--cy) - var(--gear) / 2);
-}
-#arenaHud #drawerToggle[aria-expanded=true] svg {transform:rotate(180deg)}
-#arenaHud #quickDrawer:not([hidden]) {
-  position:absolute;right:calc(var(--cx) + var(--slot-r) + var(--slot) / 2 + 6px);
-  bottom:calc(var(--cy) + var(--gear) / 2 + 6px);
-  display:grid;gap:4px;z-index:10;pointer-events:auto;
-}
-#arenaHud #quickDrawer button {position:static;font:600 11px system-ui;color:#ffe7ab !important}
 #arenaHud #teamCmdDock .cmdRail {background:none;box-shadow:none;border:0;gap:4px}
 #arenaHud #teamCmdDock :is(.cmdBtn,.cmdToggle) {
   box-sizing:border-box; width:var(--cmd-width);height:var(--cmd-width);
@@ -978,7 +1021,6 @@
 }
 #arenaHud #teamCmdDock .cmdMore .cmdBtn span {display:inline;font-size:12px}
 @media (max-width:529px) {
-  #arenaHud #arenaActions.battlePad #arenaStop {--kx:-0.065;--ky:0.998}
   #arenaHud #arenaActions.battlePad {--cx:calc(7.8 * var(--pad-unit) + 8px)}
   #arenaHud #cameraHome {left:42vw}
 }
@@ -992,4 +1034,46 @@
 }
 #arenaHud #miniLive.expandedMap {
   width:var(--zoom-map);height:var(--zoom-map);border-radius:5%;z-index:12;
+}
+
+/* One physical slot. Never leave a transparent button over the command rail. */
+#arenaHud #arenaActions.battlePad #arenaGrowth {
+  right:calc(var(--cx) + var(--slot-r) + var(--slot) / 2 + 6px);
+  bottom:calc(var(--cy) - var(--gear) / 2);
+  width:var(--gear);height:var(--gear);z-index:8;box-sizing:border-box;
+}
+#arenaHud #arenaActions.battlePad #arenaGrowth[hidden],
+#arenaHud #teamCmdDock .cmdMore[hidden] {display:none !important}
+#arenaHud #teamCmdDock .cmdMore:not([hidden]) {
+  display:grid;grid-template-columns:repeat(2,clamp(72px,12vw,98px));
+  gap:5px;right:calc(100% + 7px);top:0;padding:7px;
+  background:linear-gradient(145deg,#132934f7,#07131ff7);
+  border:1px solid #a7c9d761;border-radius:15px;box-shadow:0 4px 14px #0006;
+}
+#arenaHud #teamCmdDock .cmdMore .cmdBtn {
+  width:100%;height:clamp(32px,8vh,44px);padding:0 4px;justify-content:center;
+  gap:5px;border-radius:9px;white-space:nowrap;
+}
+#arenaHud #teamCmdDock .cmdMore .cmdBtn i {width:18px;height:18px}
+#arenaHud #teamCmdDock .cmdMore .cmdBtn span {color:#f4f8fa;font-weight:600}
+#arenaHud #mapPerformance {pointer-events:auto;cursor:pointer;touch-action:manipulation}
+#perfHud {
+  position:fixed;top:calc(var(--hud-top,4px) + var(--bar-key,36px) + 10px);
+  left:50%;transform:translateX(-50%);z-index:32;display:grid;
+  grid-template-columns:1fr auto auto;align-items:center;gap:5px;
+  padding:8px 10px;border-radius:12px;border:1px solid #73abbb88;
+  color:#dceff9;background:#061521e8;pointer-events:none;max-height:65vh;
+  font:600 clamp(10px,1.95vh,13px)/1.35 system-ui;
+}
+#perfHud strong {color:#77e6cb}
+#arenaHud #perfHud button {position:static;pointer-events:auto;touch-action:manipulation;
+  min-width:36px;min-height:25px;width:auto;height:auto;padding:4px 7px;
+  font:inherit;border:1px solid #6f93a5;border-radius:7px;color:#ffe3a1;background:#152938}
+#perfHud pre,#perfHud textarea {grid-column:1/-1;margin:0;font:inherit;font-variant-numeric:tabular-nums}
+#perfHud textarea {pointer-events:auto;user-select:text;-webkit-user-select:text;max-height:12vh}
+#arenaHud #arenaActions.battlePad #arenaSkills > div:first-child {
+  --uy:calc(var(--up-r) * 0.1735 + 11px);
+}
+#arenaHud #arenaActions.battlePad #arenaGrowth[data-extra="1"] {
+  right:calc(var(--cx) + var(--slot-r) * 1.2857 + var(--slot) / 2 + 6px);
 }
