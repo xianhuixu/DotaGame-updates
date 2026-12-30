@@ -974,7 +974,7 @@
   backdrop-filter: none;
 }
 
-#arenaHud :is(#miniZoom,#quickBag,#cameraHome) {
+#arenaHud #miniZoom {
   position:absolute;pointer-events:auto;touch-action:manipulation;
   min-width:0;min-height:0;z-index:7;display:grid;place-items:center;
   border-radius:50% !important;background:linear-gradient(#162d39e6,#091921ed) !important;
@@ -982,7 +982,7 @@
   box-shadow:0 2px 4px #03080d66 !important;
   padding:0;width:var(--gear);height:var(--gear);
 }
-#arenaHud :is(#miniZoom,#cameraHome) svg {width:70%;height:70%}
+#arenaHud #miniZoom svg {width:70%;height:70%}
 #arenaHud #arenaMini {border-radius:10% !important;touch-action:none;z-index:5}
 #arenaHud #miniZoom {left:calc(var(--hud-left) + var(--mini) + 9px);top:calc(var(--hud-top) + var(--roster-h) + var(--gear) + 10px)}
 #arenaHud #arenaLeftRail #arenaGlyph {
@@ -999,12 +999,6 @@
 #arenaHud #matchVitals .resourceBar.mana i {background:linear-gradient(#6bbfff,#236cd8)}
 #arenaHud #arenaMove {height:40vh;width:calc(2 * var(--stick-x));z-index:3}
 #arenaHud #arenaMove i {left:50%;top:50%;width:22vh;height:22vh}
-#arenaHud #quickBag {
- left:calc(var(--stick-x) + 11.5vh);bottom:13vh;
- width:auto;height:clamp(26px,6vh,34px);padding:0 7px;border-radius:9px !important;
- color:#ffe7ab !important;font:600 clamp(10px,2.1vh,13px)/1 system-ui;
-}
-#arenaHud #cameraHome {left:calc(48% - var(--gear) / 2);bottom:15vh}
 #arenaHud #teamCmdDock .cmdRail {background:none;box-shadow:none;border:0;gap:4px}
 #arenaHud #teamCmdDock :is(.cmdBtn,.cmdToggle) {
   box-sizing:border-box; width:var(--cmd-width);height:var(--cmd-width);
@@ -1022,7 +1016,6 @@
 #arenaHud #teamCmdDock .cmdMore .cmdBtn span {display:inline;font-size:12px}
 @media (max-width:529px) {
   #arenaHud #arenaActions.battlePad {--cx:calc(7.8 * var(--pad-unit) + 8px)}
-  #arenaHud #cameraHome {left:42vw}
 }
 #arenaTools #itemDock {
   right:max(40vw,min(53vw,calc(8px + var(--padInset,0vw) + 32 * var(--pad-unit, 2.4vh))));
