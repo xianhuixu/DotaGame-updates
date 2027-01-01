@@ -1,0 +1,31 @@
+precision mediump float;
+uniform sampler2D u_texture1, u_texture2;
+uniform sampler2D u_bankGround, u_shadow, u_fogMap;
+uniform float u_fogEnabled;
+uniform highp vec2 u_centerOffset;
+uniform highp vec2 u_extent;
+varying vec3 v_normal;
+varying highp vec2 v_uv;
+varying float v_texture;
+varying highp vec3 v_position;
+const vec3 lightDirection = normalize(vec3(-.3, -.3, .25));
+/* hero-shadow-light */
+/* spell-guide */
+void main(){
+    highp vec2 mapUV=(v_position.xy-u_centerOffset)/u_extent;
+    vec3 n=normalize(v_normal);
+    vec3 rock=v_texture<0.5?texture2D(u_texture1,v_uv).rgb:texture2D(u_texture2,v_uv).rgb;
+    float top=smoothstep(0.45,0.94,n.z);
+    vec3 base=rock;
+    if (top > 0.01) base=mix(rock,texture2D(u_bankGround,mapUV).rgb,top);
+    float light=clamp(.77+.32*dot(n,lightDirection),.63,1.);
+    float shade=texture2D(u_shadow,mapUV).r;
+    vec3 color=base*light*(1.-.42*shade)*(1.-heroShade());
+    color=spellGuideColor(color,mapUV);
+    if (u_fogEnabled > 0.5) {
+      float vis = texture2D(u_fogMap, mapUV).r;
+      float fogAlpha = vis < 0.25 ? (208.0 / 255.0) : (vis < 0.75 ? (133.0 / 255.0) : 0.0);
+      color = mix(color, vec3(9.0 / 255.0, 17.0 / 255.0, 27.0 / 255.0), fogAlpha);
+    }
+    gl_FragColor=vec4(color,1.);
+}
