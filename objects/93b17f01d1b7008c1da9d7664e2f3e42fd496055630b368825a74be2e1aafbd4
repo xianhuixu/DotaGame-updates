@@ -1190,3 +1190,67 @@ button:focus-visible { outline: 1px solid var(--brass-hi); outline-offset: -2px;
 #arenaShell #arenaHome.allstar #soloRoom:active:not(:disabled) {
   transform: scale(0.96);
 }
+
+/* Phase 1: Performance-Power Balance Hub */
+#arenaModal .powerSection {
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(217, 184, 119, 0.24);
+  border-radius: 6px;
+  background: rgba(9, 20, 30, 0.65);
+}
+#arenaModal .powerSectionTitle {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e9c88a;
+  letter-spacing: 0.04em;
+}
+#arenaModal .powerPresetGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: 8px;
+  margin: 6px 0 2px;
+}
+#arenaModal .powerPresetCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  min-height: 54px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #38556a;
+  border-radius: 6px;
+  background: rgba(11, 24, 35, 0.85);
+  color: #dce6ee;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+}
+#arenaModal .powerPresetCard strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f3e4c2;
+  line-height: 1.25;
+}
+#arenaModal .powerPresetCard small {
+  font-size: 11px;
+  color: #9cb4c5;
+  line-height: 1.25;
+}
+#arenaModal .powerPresetCard:hover {
+  border-color: #7ea1ba;
+}
+#arenaModal .powerPresetCard[data-active="true"] {
+  border-color: #e9c88a;
+  background: rgba(233, 200, 138, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(233, 200, 138, 0.35), 0 0 12px rgba(233, 200, 138, 0.18);
+}
+#arenaModal .powerPresetCard[data-active="true"] strong {
+  color: #fff3d2;
+}
+#arenaModal .powerPresetCard[data-active="true"] small {
+  color: #e7d8b5;
+}
