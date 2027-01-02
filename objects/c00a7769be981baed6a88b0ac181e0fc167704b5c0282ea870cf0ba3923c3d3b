@@ -302,8 +302,6 @@ button:focus-visible { outline:2px solid var(--gold);outline-offset:2px }
 #arenaModal:is([data-panel=trial],[data-panel=create]) footer { display:contents }
 #arenaModal:is([data-panel=trial],[data-panel=create]) footer button:first-child { position:absolute;top:0;left:max(1vw,env(safe-area-inset-left));padding:.5vh 1.2vw;font:600 4.6vh var(--classic-type);background:#0a1d24a8;border:0;border-bottom:1px solid var(--brass);color:#f7dfb2 }
 .trialPicker { position:absolute;top:0;right:0;bottom:0;left:0;background:#17313c url(ref-ui/altar.webp) center/cover }
-.trialPicker[data-hero=Nfir] { background-image:url(ref-ui/picker.webp) }
-.trialFigure { position:absolute;top:11%;right:23%;bottom:10%;left:30%;width:47%;height:79%;object-fit:contain }
 .pickShelf,.pickDetails,#arenaModal[data-panel=score] article,#arenaModal[data-panel=settings] article,#statsPanel { background:#121e22 url(ref-ui/panel-tile.webp) center/125px;border:8px solid transparent;border-image:var(--frame) }
 .pickShelf { position:absolute;left:1.4%;top:12%;bottom:11%;width:30%;padding:1vh .9vw;display:flex;flex-direction:column }
 .pickShelf nav,#draftFilters { display:flex;min-height:7vh }
@@ -314,15 +312,10 @@ button:focus-visible { outline:2px solid var(--gold);outline-offset:2px }
 #arenaModal .trialRoster button img { width:100%;height:100%;object-fit:cover }
 #arenaModal .trialRoster button[aria-pressed=true],#arenaModal .pickSkills [aria-pressed=true] { border-color:#ffd374;box-shadow:0 0 7px #ffc447 }
 .pickDetails { position:absolute;right:0;top:6%;bottom:9%;width:26%;padding:4vh 2vw;background:#0b2027dc;border:0 }
-.pickDetails h3 { margin:0;color:#ffebc8;font:600 8.5vh/1.2 var(--classic-type) }
-.pickDetails>small { font:3.1vh var(--classic-type) }
-.pickDetails p,.pickDetails h4 { font:3.1vh var(--classic-type);border-top:1px solid #af965a;padding-top:1vh;margin:1.5vh 0 }
 .pickSkills { display:flex;gap:.35vw }
 #arenaModal .pickSkills button { width:25%;aspect-ratio:1;padding:0;border:2px ridge #c9af71;border-radius:2px;margin:0;background:transparent }
 .pickSkills img { width:100%;height:100%;display:block }
-.pickDetails>strong { display:block;font:600 3.7vh var(--classic-type);margin:3.5vh 0 .6vh }
 .pickDescription { font:2.6vh/1.45 var(--classic-type) }
-#arenaModal[data-panel=trial] footer button:last-child { position:absolute;right:2.4%;bottom:11.5%;width:20.5%;height:13%;background:transparent url(ref-ui/confirm.webp) center/100% 100%;border:0;font-size:0 }
 #arenaModal[data-panel=create] #modalBody:after { content:"经典战场 / DotA Allstars · 6.83d";position:absolute;bottom:5%;left:3%;font:600 3.7vh var(--classic-type);color:#ffe7b6;text-shadow:1px 2px 4px black }
 #arenaLobby { display:block;padding:0;overflow:hidden;background:#15222c url(ref-ui/draft.webp) center/cover no-repeat }
 #arenaLobby .arenaHeader { display:block;padding:0;border:0;text-align:center;height:18%;pointer-events:none }
@@ -476,7 +469,6 @@ button:focus-visible { outline:2px solid var(--gold);outline-offset:2px }
 #arenaLobby #roomAction { background:#dfc186;border:3px ridge #f2cf80 }
 #arenaLobby:has(#draftTimer[data-timed=true]) #roomAction { background:transparent url(ref-ui/lock.webp) center/100% 100%;border:0;font-size:0 }
 #arenaModal .settingsPage .settingOptions button[aria-pressed=true] { background:#685023;border:2px ridge #e8c06b;color:#fff2cf }
-#arenaModal[data-panel=trial] footer button:nth-child(2) { position:absolute;left:36%;bottom:4%;padding:.8vh 1.5vw;color:#ffe4af;background:#17292d;border:1px solid #a38c60 }
 .botHeroGrid { display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px }
 #arenaModal .botHeroGrid button { display:flex;align-items:center;gap:5px;margin:0;min-height:40px;padding:4px;text-align:left;font-size:12px }
 .botHeroGrid img { width:28px;height:28px }
@@ -1253,4 +1245,84 @@ button:focus-visible { outline: 1px solid var(--brass-hi); outline-offset: -2px;
 }
 #arenaModal .powerPresetCard[data-active="true"] small {
   color: #e7d8b5;
+}
+
+/* Hero gallery. Both side panels reserve space for their own actions. */
+#arenaModal[data-panel=trial] {
+  --inset-l:max(2vw,env(safe-area-inset-left));
+  --inset-r:max(2vw,env(safe-area-inset-right));
+  --edge:max(3.5vh,env(safe-area-inset-bottom));
+  --shelf:27vw;
+  --info:28vw;
+  --pad:clamp(8px,1.35vw,24px);
+  --action:clamp(34px,8.8vh,64px);
+  --copy:clamp(12px,min(1.65vw,2.45vh),21px);
+  --hairline:rgba(224,190,124,.36);
+  font-size:var(--copy);
+}
+#arenaModal[data-panel=trial] .trialPicker {
+  background:linear-gradient(90deg,#030e1bd4,#07182826 40%,#07182826 60%,#030e1bd4),
+    linear-gradient(0deg,#02101bde,transparent 25%,#04152522),#071828 url(ref-ui/altar.webp) center/cover;
+  display:block; color:#f3e6ca;
+}
+#arenaModal[data-panel=trial] :is(.pickShelf,.pickDetails) {
+  position:absolute; top:var(--edge); bottom:var(--edge); box-sizing:border-box;
+  display:flex;flex-direction:column;align-items:stretch;
+  background:linear-gradient(165deg,#102535f7,#071423fa 56%,#06111ff5);
+  border:1px solid #ae935e;border-radius:7px;
+  box-shadow:inset 0 0 0 3px #091722,inset 0 0 0 4px #d2ae6433,0 10px 34px #0007;
+  padding:var(--pad);min-width:0;overflow:hidden;
+}
+#arenaModal[data-panel=trial] .pickShelf { left:var(--inset-l);width:var(--shelf);padding-top:clamp(6px,1.6vh,18px); }
+#arenaModal[data-panel=trial] .pickShelf header { display:flex;justify-content:flex-end;align-items:center;gap:.5em;height:clamp(28px,6vh,52px);flex:none;font:600 1.08em var(--serif); }
+#arenaModal[data-panel=trial] .pickShelf small { font:500 .78em system-ui;letter-spacing:0;color:#a9bec9;font-variant-numeric:tabular-nums; }
+#arenaModal[data-panel=trial] button { min-height:0; min-width:0; touch-action:manipulation; }
+#arenaModal[data-panel=trial] .pickShelf nav {display:flex;min-height:clamp(27px,6.5vh,53px);margin:.6vh 0 1vh;}
+#arenaModal[data-panel=trial] .pickShelf nav button { font:500 1em system-ui;color:#a4becd;background:none;border-radius:3px 3px 0 0;border-color:#7995a644; }
+#arenaModal[data-panel=trial] .pickShelf nav [aria-pressed=true] {color:#ffe3a4;background:linear-gradient(transparent,#ad813839);border-color:#e5bf73;}
+#arenaModal[data-panel=trial] .trialSearch {flex:none;height:clamp(27px,6.4vh,52px);background:#030f1c99;color:#f4ead6;font:400 .93em system-ui;border:1px solid #779db64f;margin:0;padding:0 .8em;}
+#arenaModal[data-panel=trial] .trialSearch::placeholder {color:#829bac}
+#arenaModal[data-panel=trial] .trialRoster {padding:1.7vh 3px 5px;gap:clamp(4px,.58vw,10px);scrollbar-width:thin;scrollbar-color:#8f7e5c #06111e;}
+#arenaModal[data-panel=trial] .trialRoster>span {grid-column:1/-1;text-align:center;color:#a0bbcf;margin-top:2em;}
+#arenaModal[data-panel=trial] :is(.trialRoster,.pickSkills) button {box-sizing:border-box;border:1px solid #887b61;border-radius:4px;background:#04101a;overflow:hidden;touch-action:pan-y;}
+#arenaModal[data-panel=trial] :is(.trialRoster,.pickSkills) button[aria-pressed=true] {border-color:#ffda83;box-shadow:0 0 0 1px #ffda83,0 0 10px #ffc14e88;}
+#arenaModal[data-panel=trial] .trialRoster button[aria-pressed=true]::after {content:'';position:absolute;right:0;bottom:0;border:clamp(5px,.7vw,10px) solid;border-color:transparent #ffda83 #ffda83 transparent;}
+#arenaModal[data-panel=trial] .pickDetails {right:var(--inset-r);width:var(--info);padding-bottom:calc(var(--action) + var(--pad) + 1.7vh);text-align:left;}
+#arenaModal[data-panel=trial] .pickDetails>* {flex:none;min-width:0;}
+#arenaModal[data-panel=trial] .pickDetails h3 { margin:0;color:#ffe8b3;font:700 clamp(17px,min(3vw,4.6vh),42px)/1.22 var(--serif);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+#arenaModal[data-panel=trial] .pickDetails small {margin:.4vh 0 1.3vh;color:#afc5d2;font:400 .92em Georgia,serif;letter-spacing:.06em;}
+#arenaModal[data-panel=trial] .pickDetails p {margin:0 0 1.8vh;padding:0 0 1.4vh;border:0;border-bottom:1px solid var(--hairline);font:500 .95em system-ui;color:#f0cd86;}
+#arenaModal[data-panel=trial] .pickDetails h4 {padding:0;margin:0 0 1.3vh;border:0;font:500 .9em system-ui;letter-spacing:.12em;color:#acc4d1;}
+#arenaModal[data-panel=trial] .pickSkills {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8vw;width:min(100%,46vh);}
+#arenaModal[data-panel=trial] .pickSkills button {display:block;width:100%;height:auto;padding:0;aspect-ratio:1;}
+#arenaModal[data-panel=trial] .pickDetails strong {margin:2.2vh 0 .8vh;color:#ffdfa0;font:700 1.22em/1.25 var(--serif);}
+#arenaModal[data-panel=trial] .pickDescription {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#877b59 #091320;color:#d6e2e9;font:400 1em/1.55 system-ui;overflow-wrap:anywhere;padding-right:3px;}
+#arenaModal[data-panel=trial] .pickDescription .skillCosts {margin:.65vh 0 1.25vh;color:#99d5ec;}
+#arenaModal[data-panel=trial] .trialStage {position:absolute;left:calc(var(--inset-l) + var(--shelf));right:calc(var(--inset-r) + var(--info));top:3vh;bottom:calc(var(--edge) + var(--action) + 2vh);touch-action:none;cursor:grab;user-select:none;display:grid;place-items:center;}
+.trialStage canvas {position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;mask-image:radial-gradient(ellipse 52% 53%,black 65%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 52% 53%,black 65%,transparent 100%);}
+.trialStage canvas[data-live="1"] {opacity:1;transition:opacity .22s ease;}
+.trialStage canvas[data-live="1"]+.trialStatus,.trialStage canvas:not([data-live="1"])~.trialCue {display:none}
+.trialStage .trialCue,.trialStage .trialStatus {position:relative;color:#e1ebed;text-shadow:0 1px 5px black;font:.95em system-ui;letter-spacing:.06em;}
+.trialStage .trialCue {position:absolute;bottom:0;font-size:.9em;pointer-events:none;background:linear-gradient(90deg,transparent,#04151fd9 22% 78%,transparent);padding:.25em 1.6em;}
+#arenaModal[data-panel=trial] #modalActions button {position:absolute;box-sizing:border-box;bottom:calc(var(--edge) + var(--pad));height:var(--action);padding:0 .6em;border-radius:4px;color:#f7e1ae;background:linear-gradient(#173042,#091929);border:1px solid #ad905a;font:600 1.1em var(--serif);white-space:nowrap;}
+#arenaModal[data-panel=trial] #modalActions button:first-child {top:calc(var(--edge) + clamp(6px,1.6vh,18px));left:calc(var(--inset-l) + var(--pad));bottom:auto;height:clamp(28px,6vh,52px);color:#edd09a;border:0;background:none;padding:0;font-size:1em;}
+#arenaModal[data-panel=trial] #modalActions button:nth-child(2) {left:calc((100% + var(--inset-l) + var(--shelf) - var(--inset-r) - var(--info))/2);translate:-50% 0;bottom:var(--edge);padding:0 1.35em;}
+#arenaModal[data-panel=trial] #modalActions button:last-child {right:calc(var(--inset-r) + var(--pad));width:calc(var(--info) - 2 * var(--pad));color:#302110;background:linear-gradient(175deg,#fff0bf,#ebc679 53%,#ce9b51);border-color:#ffe6a4;box-shadow:inset 0 0 0 2px #79552888,0 2px 12px #02080e;letter-spacing:.08em;}
+#arenaModal[data-panel=trial] #modalActions button:active {filter:brightness(1.15);}
+@media(max-aspect-ratio: 3/2) {
+  #arenaModal[data-panel=trial] {--shelf:27vw;--info:30vw;--copy:clamp(11px,1.8vw,21px);}
+  #arenaModal[data-panel=trial] .pickDetails h3 {font-size:3.3vw;}
+}
+@media(max-height:420px) {
+  #arenaModal[data-panel=trial] .pickDetails h4 {display:none;}
+  #arenaModal[data-panel=trial] .pickShelf header b {font-size:.92em;}
+}
+#arenaShell #arenaHome.allstar .soloTitle {font:700 clamp(12px,min(1.65vw,3vh),23px) var(--serif);color:#fae9c5;letter-spacing:.055em;white-space:nowrap;}
+#arenaShell #arenaHome.allstar #hallTrial {padding:0 .94em;min-height:clamp(24px,4.7vh,40px);border:1px solid #ffe19a;border-radius:4px;background:linear-gradient(#ffe9af,#d8a554);box-shadow:inset 0 0 0 2px #80552144,0 0 12px #f9bf4a44;color:#312312;font:700 clamp(11px,min(1.36vw,2.32vh),18px) system-ui;letter-spacing:.04em;}
+#arenaShell #arenaHome.allstar #hallTrial svg {stroke:currentColor;fill:none;}
+#arenaShell #arenaHome.allstar #hallTrial:active {filter:brightness(1.22);}
+#arenaShell #arenaHome.allstar #hallFaces span {max-width:118%;overflow:hidden;text-overflow:ellipsis;}
+@media(prefers-reduced-motion:no-preference) {
+  #arenaShell #arenaHome.allstar #hallFaces button {animation:soloDeal .22s ease-out;}
+  @keyframes soloDeal {from {opacity:.3;transform:translateY(4px)}}
 }

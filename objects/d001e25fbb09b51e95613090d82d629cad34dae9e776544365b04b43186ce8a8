@@ -177,11 +177,11 @@
   </section>
   <article>
     <div class="hallTrialHead">
-      <button id="hallTrial"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4.5V9h-4.5"/></svg>英雄试玩</button>
-      <span class="hallModeTag">SOLO · 中路 1V1</span>
+      <b class="soloTitle">SOLO 建议</b>
+      <button id="hallTrial" aria-label="随机换一批 SOLO 英雄"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4.5V9h-4.5"/></svg>换一批</button>
       <button id="hallAllHeroes">全部英雄<svg viewBox="0 0 20 20"><path d="M7 4l6 6-6 6"/></svg></button>
     </div>
-    <div id="hallFaces" aria-label="快捷试玩英雄"></div>
+    <div id="hallFaces" aria-label="SOLO 推荐英雄"></div>
   </article>
   <aside><p id="homeNotice" role="status"></p></aside>
   <section class="hallPractice" aria-label="人机练习">
